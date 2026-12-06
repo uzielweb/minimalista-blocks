@@ -1,12 +1,12 @@
 # Minimalista Blocks (`pkg_minimalistablocks`)
 
-Construtor universal de blocos de conteúdo em **JLayouts**, **gerenciador de layouts reutilizáveis no administrador** e **30 presets nativos em Bootstrap 5.3 puro** para **qualquer extensão do Joomla 6+** que suporte plugins de conteúdo (`com_content`, `mod_custom`, categorias, contatos e componentes de terceiros), com **53 blocos** (37 blocos completos + 16 blocos Bootstrap 5.3 puros), **1 biblioteca compartilhada**, **1 componente** e **6 plugins**, sem *page builders* pesados, sem módulos extras e sem *child theme* obrigatório. Totalmente compatível com [uzielweb/minimalista](https://github.com/uzielweb/minimalista), **Cassiopeia** e qualquer template **Bootstrap 5.3**.
+Construtor visual inline Bootstrap 5.3, blocos de conteúdo em **Joomla Layouts**, **gerenciador de layouts reutilizáveis no administrador** e **30 presets nativos em Bootstrap 5.3 puro** para **qualquer extensão do Joomla 6+** que suporte plugins de conteúdo (`com_content`, `mod_custom`, categorias, contatos e componentes de terceiros), com **54 blocos** (37 blocos completos + 17 blocos Bootstrap 5.3 puros), **1 biblioteca compartilhada**, **1 componente** e **6 plugins**, sem *page builders* pesados, sem módulos extras e sem *child theme* obrigatório. Totalmente compatível com [uzielweb/minimalista](https://github.com/uzielweb/minimalista), **Cassiopeia** e qualquer template **Bootstrap 5.3**.
 
 ---
 
 ## English Summary
 
-**Minimalista Blocks** (`pkg_minimalistablocks`) is a universal, open-source (GPL-3.0) content block builder, reusable layout manager, and complete **Bootstrap 5.3** preset suite for **Joomla 6+** (`PHP 8.3+`). It works across **any extension supporting Joomla content plugins** (`onContentPrepare`, `onContentPrepareForm`, `editors-xtd`), delivering **53 overridable JLayouts** (37 full-featured blocks + 16 pure Bootstrap 5.3 blocks), **30 pure Bootstrap 5.3 HTML presets** inserted directly in any editor, and an admin **Layouts Manager** inside `com_minimalistablocks`.
+**Minimalista Blocks** (`pkg_minimalistablocks`) is a universal, open-source (GPL-3.0) visual Bootstrap 5.3 editor, content block builder, reusable layout manager, and preset suite for **Joomla 6+** (`PHP 8.3+`). It works across **any extension supporting Joomla content plugins** (`onContentPrepare`, `onContentPrepareForm`, `editors-xtd`), delivering **54 overridable Joomla Layouts** (37 full-featured blocks + 17 pure Bootstrap 5.3 blocks), **30 pure Bootstrap 5.3 HTML presets** inserted directly in any editor, and an admin **Layouts Manager** inside `com_minimalistablocks`.
 
 ---
 
@@ -24,7 +24,7 @@ Construtor universal de blocos de conteúdo em **JLayouts**, **gerenciador de la
 
 ### 1. Biblioteca Compartilhada (`lib_minimalistablocks`)
 - **`BlockRegistry`**: Catálogo declarativo dos **53 blocos de conteúdo** e dos **30 presets HTML Bootstrap 5.3 puros**.
-- **`BlockRenderer`**: Renderizador semântico unificado com modo **`pure_bootstrap`** (omite wrapper `.mblock-section` para saída Bootstrap 5.3 pura e carrega sob demanda componentes JS nativos do Bootstrap 5.3 via `HTMLHelper::_('bootstrap.*')`) ou wrapper completo (`section`/`aside`/`div`), ID, classes, largura (`container` vs `full-width`), largura máxima (`30/45/60/75rem`), visibilidade responsiva, espaçamentos Bootstrap (`0`–`5`), esquema de cor (`inherit`/`light`/`dark`), fundo (cor, gradiente, imagem com ponto focal + overlay + validação de contraste WCAG 2.2 AA), animações e parallax, delegando cada bloco a um **JLayout sobrescrevível** em `layouts/minimalista_blocks/blocks/<tipo>.php`.
+- **`BlockRenderer`**: Renderizador semântico unificado com modo **`pure_bootstrap`** (omite wrapper `.mblock-section` para saída Bootstrap 5.3 pura e carrega sob demanda componentes JS nativos do Bootstrap 5.3 via `HTMLHelper::_('bootstrap.*')`) ou wrapper completo (`section`/`aside`/`div`), ID, classes, largura (`container` vs `full-width`), largura máxima (`30/45/60/75rem`), visibilidade responsiva, espaçamentos Bootstrap (`0`–`5`), esquema de cor (`inherit`/`light`/`dark`), fundo (cor, gradiente, imagem com ponto focal + overlay + validação de contraste WCAG 2.2 AA), animações e parallax, delegando cada bloco a um **Joomla Layout sobrescrevível** em `layouts/minimalista_blocks/blocks/<tipo>.php`.
 - **Utilitários:** `ContrastHelper` (WCAG 2.2 AA), `ImageHelper` (WebP/AVIF + strip EXIF), `ConsentHelper` (LGPD/GDPR), `DividerSvgHelper` (7 formas vetoriais entre faixas), `ChartSvgHelper` (gráficos SVG server-side sem JS + tabela acessível) e `CryptoHelper` (`sodium_crypto_secretbox`).
 
 ### 2. Componente Único (`com_minimalistablocks`)
@@ -41,7 +41,7 @@ Construtor universal de blocos de conteúdo em **JLayouts**, **gerenciador de la
 - **`plg_task_minimalistablocks`**: Tarefa nativa do Joomla Task Scheduler para expiração de cache e limpeza de mídias temporárias.
 - **`plg_privacy_minimalistablocks`**: Declaração de capacidades de privacidade no painel nativo do Joomla.
 
-### 4. Os 53 Blocos de Conteúdo em JLayouts
+### 4. Os 54 Blocos de Conteúdo em Joomla Layouts
 
 | Categoria | Blocos Disponíveis |
 | :--- | :--- |
@@ -55,7 +55,7 @@ Construtor universal de blocos de conteúdo em **JLayouts**, **gerenciador de la
 
 ## Instalação / Installation
 
-1. Baixe `pkg_minimalistablocks-0.0.10.zip` na página de [Releases](https://github.com/uzielweb/minimalista-blocks/releases).
+1. Baixe `pkg_minimalistablocks-0.0.11.zip` na página de [Releases](https://github.com/uzielweb/minimalista-blocks/releases).
 2. No painel administrativo do Joomla 6, acesse **Sistema > Instalar > Extensões**.
 3. Envie o arquivo `.zip` para instalar biblioteca, componente, plugins e layouts em um único passo.
 4. Acesse **Componentes > Minimalista Blocks** para criar seus Layouts reutilizáveis ou use o botão e a aba **Minimalista Blocks** em qualquer artigo/módulo/conteúdo.

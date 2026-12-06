@@ -602,6 +602,105 @@
     color: #ffffff;
 }
 
+.mb-ve-comp-popover {
+    position: fixed;
+    left: var(--mb-cpop-left, 16px);
+    top: var(--mb-cpop-top, 16px);
+    width: 288px;
+    padding: 8px;
+    background-color: rgba(17, 24, 39, 0.96);
+    color: #e5e7eb;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+    pointer-events: auto;
+    z-index: 1060;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+.mb-ve-adp-section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 5px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mb-ve-adp-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: #9ca3af;
+}
+
+.mb-ve-adp-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+
+.mb-ve-adp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 6px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #e5e7eb;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.mb-ve-adp-btn:hover {
+    background-color: rgba(99, 102, 241, 0.35);
+    border-color: rgba(99, 102, 241, 0.75);
+    color: #ffffff;
+}
+
+.mb-ve-adp-btn-danger:hover {
+    background-color: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+}
+
+.mb-ve-adp-pill {
+    font-weight: 500;
+    border-radius: 999px;
+}
+
+.mb-ve-adp-pill.is-active {
+    background-color: #4f46e5;
+    border-color: #6366f1;
+    color: #ffffff;
+}
+
+.mb-ve-adp-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 23px;
+    padding: 2px 6px;
+    font-size: 11px;
+    color: #f9fafb;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 4px;
+    outline: none;
+}
+
+.mb-ve-adp-input:focus {
+    border-color: #6366f1;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
 .mb-ve-hidden {
     display: none;
 }

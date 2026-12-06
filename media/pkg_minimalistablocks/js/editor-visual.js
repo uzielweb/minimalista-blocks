@@ -9,7 +9,7 @@
     const GRID_STYLE_ID = 'mb-inline-grid-css';
     const HEADING_REGEX = /^H[1-6]$/;
     const ITEM_TAGS = new Set(['SECTION', 'P', 'A', 'IMG', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'TABLE', 'UL', 'OL', 'BLOCKQUOTE']);
-    const ITEM_CLASSES = ['container', 'container-fluid', 'card', 'alert', 'accordion', 'list-group', 'badge'];
+    const ITEM_CLASSES = ['container', 'container-fluid', 'card', 'alert', 'accordion', 'list-group', 'badge', 'carousel', 'nav-tabs', 'nav-pills', 'nav-underline', 'tab-content'];
 
     function getCatalog() {
         return window.MinimalistaBsCatalog || {
@@ -758,6 +758,21 @@
         itemTag.className = 'mb-ve-item-tag';
         itemTag.textContent = 'p';
 
+        const itemConfigBtn = createActionButton(
+            'mb-ve-mini-btn mb-ve-hidden',
+            '',
+            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_BTN', 'Configure component'),
+            function (e) {
+                if (activeItem && window.MinimalistaBsAdapters) {
+                    const match = window.MinimalistaBsAdapters.detectInTree(activeItem, editor.getBody());
+                    if (match) {
+                        toggleCompPopover(match, e.currentTarget);
+                    }
+                }
+            },
+            'fa-solid fa-sliders'
+        );
+
         const itemClassesBtn = createActionButton(
             'mb-ve-mini-btn',
             '',
@@ -779,6 +794,7 @@
                     return;
                 }
                 closeInspector();
+                closeCompPopover();
                 const target = activeItem;
                 activeItem = null;
                 editor.undoManager.transact(function () {
@@ -790,6 +806,7 @@
         );
 
         itemChip.appendChild(itemTag);
+        itemChip.appendChild(itemConfigBtn);
         itemChip.appendChild(itemClassesBtn);
         itemChip.appendChild(itemDelBtn);
         itemBox.appendChild(itemChip);
@@ -861,15 +878,40 @@
         classPopover.appendChild(classChipsWrap);
         document.body.appendChild(classPopover);
 
+        // Component Settings Studio Popover (fixed in document.body)
+        const compPopover = document.createElement('div');
+        compPopover.className = 'mb-ve-comp-popover mb-ve-hidden';
+        const compHead = document.createElement('div');
+        compHead.className = 'mb-ve-pop-head';
+        const compTitle = document.createElement('span');
+        compTitle.className = 'mb-ve-pop-target';
+        const compClose = createActionButton(
+            'mb-ve-mini-btn',
+            '×',
+            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_CLOSE_INSPECTOR', 'Close inspector'),
+            function () {
+                closeCompPopover();
+            }
+        );
+        compHead.appendChild(compTitle);
+        compHead.appendChild(compClose);
+        const compBody = document.createElement('div');
+        compPopover.appendChild(compHead);
+        compPopover.appendChild(compBody);
+        document.body.appendChild(compPopover);
+
         let activeRow = null;
         let activeCol = null;
         let activeItem = null;
         let inspectTargetEl = null;
         let inspectTargetKind = 'col';
         let inspectTriggerBtn = null;
+        let compMatchRoot = null;
+        let compTriggerBtn = null;
         let hoverCount = 0;
         let isInteracting = false;
         let isPopoverOpen = false;
+        let isCompOpen = false;
         let hideTimer = null;
         let rafPending = false;
         let acMatches = [];
@@ -1029,35 +1071,34 @@
             }
         }
 
-        function positionPopover(triggerEl) {
-            const popW = 264;
-            const popH = 260;
+        function positionFloatingBox(boxEl, triggerEl, boxW, boxH, leftVar, topVar) {
             const margin = 8;
             let left = margin;
             let top = margin;
 
             if (triggerEl && typeof triggerEl.getBoundingClientRect === 'function') {
                 const r = triggerEl.getBoundingClientRect();
-                left = r.right - popW;
+                left = r.right - boxW;
                 top = r.bottom + 6;
                 if (left < margin) {
                     left = r.left;
                 }
-                if (top + popH > window.innerHeight - margin) {
-                    top = Math.max(margin, r.top - popH - 6);
+                if (top + boxH > window.innerHeight - margin) {
+                    top = Math.max(margin, r.top - boxH - 6);
                 }
             }
 
-            left = Math.max(margin, Math.min(window.innerWidth - popW - margin, left));
-            top = Math.max(margin, Math.min(window.innerHeight - popH - margin, top));
-            classPopover.style.setProperty('--mb-pop-left', Math.round(left) + 'px');
-            classPopover.style.setProperty('--mb-pop-top', Math.round(top) + 'px');
+            left = Math.max(margin, Math.min(window.innerWidth - boxW - margin, left));
+            top = Math.max(margin, Math.min(window.innerHeight - boxH - margin, top));
+            boxEl.style.setProperty(leftVar, Math.round(left) + 'px');
+            boxEl.style.setProperty(topVar, Math.round(top) + 'px');
         }
 
         function openInspector(targetEl, kind, triggerBtn) {
             if (!targetEl) {
                 return;
             }
+            closeCompPopover();
             cancelHide();
             inspectTargetEl = targetEl;
             inspectTargetKind = kind;
@@ -1069,9 +1110,9 @@
             classInput.value = getEditableClasses(targetEl, kind).join(' ');
             hideAutocomplete();
             renderInspectorTabsAndChips();
-            positionPopover(triggerBtn);
+            positionFloatingBox(classPopover, triggerBtn, 264, 260, '--mb-pop-left', '--mb-pop-top');
             classPopover.classList.remove('mb-ve-hidden');
-            positionPopover(triggerBtn);
+            positionFloatingBox(classPopover, triggerBtn, 264, 260, '--mb-pop-left', '--mb-pop-top');
 
             window.setTimeout(function () {
                 classInput.focus();
@@ -1087,6 +1128,40 @@
             classPopover.classList.add('mb-ve-hidden');
         }
 
+        function openCompPopover(match, triggerBtn) {
+            if (!match || !match.root || !window.MinimalistaBsAdapters) {
+                return;
+            }
+            closeInspector();
+            cancelHide();
+            compMatchRoot = match.root;
+            compTriggerBtn = triggerBtn || null;
+            isCompOpen = true;
+            compTitle.textContent = t(match.key, match.fallback);
+            window.MinimalistaBsAdapters.renderPanel(compBody, match, editor, {
+                t: t,
+                sync: syncOverlay
+            });
+            positionFloatingBox(compPopover, triggerBtn, 288, 340, '--mb-cpop-left', '--mb-cpop-top');
+            compPopover.classList.remove('mb-ve-hidden');
+            positionFloatingBox(compPopover, triggerBtn, 288, 340, '--mb-cpop-left', '--mb-cpop-top');
+        }
+
+        function closeCompPopover() {
+            isCompOpen = false;
+            compMatchRoot = null;
+            compTriggerBtn = null;
+            compPopover.classList.add('mb-ve-hidden');
+        }
+
+        function toggleCompPopover(match, triggerBtn) {
+            if (isCompOpen && compMatchRoot === match.root) {
+                closeCompPopover();
+            } else {
+                openCompPopover(match, triggerBtn);
+            }
+        }
+
         function toggleInspectorFor(targetEl, kind, triggerBtn) {
             if (isPopoverOpen && inspectTargetEl === targetEl) {
                 closeInspector();
@@ -1094,6 +1169,16 @@
                 openInspector(targetEl, kind, triggerBtn);
             }
         }
+
+        compPopover.addEventListener('pointerdown', function (e) {
+            e.stopPropagation();
+        });
+        compPopover.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closeCompPopover();
+            }
+        });
 
         classPopover.addEventListener('pointerdown', function (e) {
             e.stopPropagation();
@@ -1181,12 +1266,12 @@
         }
 
         function scheduleHide() {
-            if (isPopoverOpen) {
+            if (isPopoverOpen || isCompOpen) {
                 return;
             }
             cancelHide();
             hideTimer = window.setTimeout(function () {
-                if (hoverCount === 0 && !isInteracting && !isPopoverOpen) {
+                if (hoverCount === 0 && !isInteracting && !isPopoverOpen && !isCompOpen) {
                     activeRow = null;
                     activeCol = null;
                     activeItem = null;
@@ -1195,14 +1280,14 @@
             }, 180);
         }
 
-        [rowSide, midTopBtn, midBottomBtn, colChip, resizeHandle, itemChip, classPopover].forEach(function (handle) {
+        [rowSide, midTopBtn, midBottomBtn, colChip, resizeHandle, itemChip, classPopover, compPopover].forEach(function (handle) {
             handle.addEventListener('pointerenter', function () {
                 hoverCount += 1;
                 cancelHide();
             });
             handle.addEventListener('pointerleave', function () {
                 hoverCount = Math.max(0, hoverCount - 1);
-                if (hoverCount === 0 && !isInteracting && !isPopoverOpen) {
+                if (hoverCount === 0 && !isInteracting && !isPopoverOpen && !isCompOpen) {
                     scheduleHide();
                 }
             });
@@ -1262,6 +1347,15 @@
                 const iRect = activeItem.getBoundingClientRect();
                 if (iRect.bottom >= 0 && iRect.top <= iframeRect.height && iRect.width > 0 && iRect.height > 0) {
                     itemTag.textContent = getItemBadgeText(activeItem);
+                    const adpMatch = window.MinimalistaBsAdapters ? window.MinimalistaBsAdapters.detectInTree(activeItem, body) : null;
+                    if (adpMatch) {
+                        const adpTitle = t(adpMatch.key, adpMatch.fallback);
+                        itemConfigBtn.title = adpTitle;
+                        itemConfigBtn.setAttribute('aria-label', adpTitle);
+                        itemConfigBtn.classList.remove('mb-ve-hidden');
+                    } else {
+                        itemConfigBtn.classList.add('mb-ve-hidden');
+                    }
                     itemBox.classList.remove('mb-ve-hidden');
                     setBoxVars(itemBox, iRect.left, iRect.top, iRect.width, iRect.height);
                 } else {
@@ -1272,20 +1366,23 @@
             }
 
             if (isPopoverOpen && inspectTriggerBtn) {
-                positionPopover(inspectTriggerBtn);
+                positionFloatingBox(classPopover, inspectTriggerBtn, 264, 260, '--mb-pop-left', '--mb-pop-top');
+            }
+            if (isCompOpen && compTriggerBtn) {
+                positionFloatingBox(compPopover, compTriggerBtn, 288, 340, '--mb-cpop-left', '--mb-cpop-top');
             }
         }
 
         const editorDoc = editor.getDoc();
         if (editorDoc) {
             editorDoc.addEventListener('mousemove', function (e) {
-                if (isInteracting || isPopoverOpen || rafPending) {
+                if (isInteracting || isPopoverOpen || isCompOpen || rafPending) {
                     return;
                 }
                 rafPending = true;
                 window.requestAnimationFrame(function () {
                     rafPending = false;
-                    if (isInteracting || isPopoverOpen) {
+                    if (isInteracting || isPopoverOpen || isCompOpen) {
                         return;
                     }
                     ensureEditorGridCss(editor);
@@ -1309,10 +1406,13 @@
                 if (isPopoverOpen) {
                     closeInspector();
                 }
+                if (isCompOpen) {
+                    closeCompPopover();
+                }
             }, { passive: true });
 
             editorDoc.addEventListener('mouseleave', function () {
-                if (!isInteracting && !isPopoverOpen && hoverCount === 0) {
+                if (!isInteracting && !isPopoverOpen && !isCompOpen && hoverCount === 0) {
                     scheduleHide();
                 }
             }, { passive: true });
@@ -1324,6 +1424,9 @@
             }
             if (isPopoverOpen && !classPopover.contains(e.target) && (!inspectTriggerBtn || !inspectTriggerBtn.contains(e.target))) {
                 closeInspector();
+            }
+            if (isCompOpen && !compPopover.contains(e.target) && (!compTriggerBtn || !compTriggerBtn.contains(e.target))) {
+                closeCompPopover();
             }
         }
         document.addEventListener('pointerdown', onOutsidePointerDown, true);
@@ -1487,7 +1590,7 @@
         });
 
         editor.on('NodeChange keyup focus SetContent', function () {
-            if (isInteracting || isPopoverOpen) {
+            if (isInteracting || isPopoverOpen || isCompOpen) {
                 return;
             }
             ensureEditorGridCss(editor);
@@ -1517,6 +1620,9 @@
             document.removeEventListener('pointerdown', onOutsidePointerDown, true);
             window.removeEventListener('scroll', syncOverlay, true);
             window.removeEventListener('resize', syncOverlay, { passive: true });
+            if (compPopover.parentNode) {
+                compPopover.parentNode.removeChild(compPopover);
+            }
             if (classPopover.parentNode) {
                 classPopover.parentNode.removeChild(classPopover);
             }

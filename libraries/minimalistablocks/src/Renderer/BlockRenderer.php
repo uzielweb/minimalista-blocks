@@ -19,7 +19,7 @@ use Uzielweb\Library\MinimalistaBlocks\Media\ImageHelper;
 \defined('_JEXEC') or die;
 
 /**
- * Semantic block & pure Bootstrap 5.3 renderer using overridable JLayouts.
+ * Semantic block & pure Bootstrap 5.3 renderer using overridable Joomla Layouts.
  */
 final class BlockRenderer
 {
@@ -62,7 +62,7 @@ final class BlockRenderer
     }
 
     /**
-     * Render a single block via JLayout (layouts/minimalista_blocks/blocks/<type>.php).
+     * Render a single block via Joomla Layout (layouts/minimalista_blocks/blocks/<type>.php).
      *
      * @param array<string, mixed> $block
      */

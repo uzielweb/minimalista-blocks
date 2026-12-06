@@ -251,6 +251,50 @@
             }
         },
         {
+            id: 'carousel',
+            icon: 'fa-solid fa-images',
+            key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_CAROUSEL',
+            fallback: 'Carousel',
+            buildHtml: function (t) {
+                const carId = nextUid('mbCar');
+                const s1 = escapeHtml(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_SLIDE_1', 'First slide'));
+                const d1 = escapeHtml(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_SLIDE_1_DESC', 'Main carousel highlight ready to edit.'));
+                const s2 = escapeHtml(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_SLIDE_2', 'Second slide'));
+                const d2 = escapeHtml(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_SLIDE_2_DESC', 'Second rotating banner with smooth transition.'));
+                return '<div id="' + carId + '" class="carousel slide mb-3" data-bs-ride="carousel">' +
+                    '<div class="carousel-indicators">' +
+                    '<button type="button" data-bs-target="#' + carId + '" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>' +
+                    '<button type="button" data-bs-target="#' + carId + '" data-bs-slide-to="1" aria-label="Slide 2"></button>' +
+                    '</div><div class="carousel-inner rounded-3">' +
+                    '<div class="carousel-item active p-5 text-center bg-body-tertiary"><h3>' + s1 + '</h3><p class="mb-0">' + d1 + '</p></div>' +
+                    '<div class="carousel-item p-5 text-center bg-body-tertiary"><h3>' + s2 + '</h3><p class="mb-0">' + d2 + '</p></div>' +
+                    '</div>' +
+                    '<button class="carousel-control-prev" type="button" data-bs-target="#' + carId + '" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span></button>' +
+                    '<button class="carousel-control-next" type="button" data-bs-target="#' + carId + '" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span></button>' +
+                    '</div>';
+            }
+        },
+        {
+            id: 'tabs',
+            icon: 'fa-solid fa-folder-tree',
+            key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_TABS',
+            fallback: 'Tabs / Pills',
+            buildHtml: function (t) {
+                const tabId = nextUid('mbTab');
+                const t1 = escapeHtml(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_TAB_1', 'Tab 1'));
+                const b1 = escapeHtml(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_TAB_1_BODY', 'First tab panel content.'));
+                const t2 = escapeHtml(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_TAB_2', 'Tab 2'));
+                const b2 = escapeHtml(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_TAB_2_BODY', 'Second tab panel content.'));
+                return '<ul class="nav nav-tabs mb-0" role="tablist">' +
+                    '<li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#' + tabId + '-1" type="button" role="tab" aria-selected="true">' + t1 + '</button></li>' +
+                    '<li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#' + tabId + '-2" type="button" role="tab" aria-selected="false">' + t2 + '</button></li>' +
+                    '</ul><div class="tab-content border border-top-0 p-3 mb-3">' +
+                    '<div id="' + tabId + '-1" class="tab-pane fade show active" role="tabpanel"><p class="mb-0">' + b1 + '</p></div>' +
+                    '<div id="' + tabId + '-2" class="tab-pane fade" role="tabpanel"><p class="mb-0">' + b2 + '</p></div>' +
+                    '</div>';
+            }
+        },
+        {
             id: 'section',
             icon: 'fa-regular fa-object-group',
             key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_SECTION',
@@ -430,10 +474,42 @@
             '.table-bordered th, .table-bordered td { border: 1px solid rgba(128, 128, 128, 0.25); }',
             '.table-striped tbody tr:nth-of-type(odd) { background-color: rgba(128, 128, 128, 0.08); }',
             '.list-group { display: flex; flex-direction: column; padding-left: 0; margin-bottom: 0; border-radius: 0.375rem; }',
+            '.list-group-horizontal-md { flex-direction: row; }',
             '.list-group-item { padding: 0.5rem 0.85rem; border: 1px solid rgba(128, 128, 128, 0.25); list-style: none; }',
+            '.list-group-flush > .list-group-item { border-width: 0 0 1px; border-radius: 0; }',
+            '.list-group-item.active { background-color: #0d6efd; border-color: #0d6efd; color: #fff; }',
+            '.list-group-item.disabled { opacity: 0.55; }',
+            '.list-group-item-primary { background-color: #cfe2ff; color: #084298; }',
+            '.list-group-item-secondary { background-color: #e2e3e5; color: #41464b; }',
+            '.list-group-item-success { background-color: #d1e7dd; color: #0f5132; }',
+            '.list-group-item-danger { background-color: #f8d7da; color: #842029; }',
+            '.list-group-item-warning { background-color: #fff3cd; color: #664d03; }',
+            '.list-group-item-info { background-color: #cff4fc; color: #055160; }',
+            '.list-group-item-dark { background-color: #d3d3d4; color: #141619; }',
             '.accordion { border: 1px solid rgba(128, 128, 128, 0.28); border-radius: 0.375rem; }',
             '.accordion-item { border-bottom: 1px solid rgba(128, 128, 128, 0.2); padding: 0.5rem 0.85rem; }',
-            '.accordion-button { font-weight: 600; background: transparent; border: 0; color: inherit; width: 100%; text-align: left; padding: 0.25rem 0; }'
+            '.accordion-button { font-weight: 600; background: transparent; border: 0; color: inherit; width: 100%; text-align: left; padding: 0.25rem 0; }',
+            '.accordion-collapse:not(.show) { display: none; }',
+            '.accordion-collapse.show { display: block; padding-top: 0.35rem; }',
+            '.carousel { position: relative; border: 1px solid rgba(128, 128, 128, 0.25); border-radius: 0.375rem; overflow: hidden; }',
+            '.carousel-inner { position: relative; width: 100%; overflow: hidden; }',
+            '.carousel-item { display: none; position: relative; width: 100%; }',
+            '.carousel-item.active { display: block; }',
+            '.carousel-caption { background: rgba(0, 0, 0, 0.45); color: #fff; padding: 0.5rem 0.75rem; border-radius: 0.25rem; margin-top: 0.5rem; }',
+            '.carousel-indicators { display: flex; justify-content: center; gap: 6px; padding: 0.4rem 0; }',
+            '.carousel-indicators button { width: 18px; height: 4px; border: 0; background: rgba(128, 128, 128, 0.45); border-radius: 2px; }',
+            '.carousel-indicators button.active { background: #0d6efd; }',
+            '.carousel-control-prev, .carousel-control-next { display: none; }',
+            '.nav { display: flex; flex-wrap: wrap; list-style: none; padding-left: 0; margin-bottom: 0; gap: 0.25rem; }',
+            '.nav-tabs { border-bottom: 1px solid rgba(128, 128, 128, 0.3); }',
+            '.nav-fill > .nav-item { flex: 1 1 auto; text-align: center; }',
+            '.nav-justified > .nav-item { flex-basis: 0; flex-grow: 1; text-align: center; }',
+            '.nav-link { display: block; padding: 0.45rem 0.85rem; border: 1px solid transparent; border-radius: 0.35rem; background: transparent; color: inherit; text-decoration: none; }',
+            '.nav-tabs .nav-link.active { border-color: rgba(128, 128, 128, 0.35) rgba(128, 128, 128, 0.35) transparent; font-weight: 600; }',
+            '.nav-pills .nav-link.active { background-color: #0d6efd; color: #fff; }',
+            '.nav-underline .nav-link.active { border-bottom: 2px solid #0d6efd; font-weight: 600; border-radius: 0; }',
+            '.tab-content > .tab-pane { display: none; }',
+            '.tab-content > .tab-pane.active { display: block; }'
         );
 
         return rules.join('\n');
