@@ -276,6 +276,9 @@ final class MinimalistaBlocks extends CMSPlugin implements SubscriberInterface
 
     private function processInlineBlockShortcodes(string $text): string
     {
+        // Unwrap standalone <p>{mblock ...}{/mblock}</p> added by WYSIWYG editors to avoid invalid nested block markup
+        $text = preg_replace('/<p(?:\s[^>]*)?>\s*(\{mblock\s+[^}]+\}.*?\{\/mblock\})\s*<\/p>/is', '$1', $text) ?? $text;
+
         return preg_replace_callback(
             '/\{mblock\s+([^}]+)\}(.*?)\{\/mblock\}/is',
             static function (array $matches): string {
@@ -285,7 +288,8 @@ final class MinimalistaBlocks extends CMSPlugin implements SubscriberInterface
                     return '';
                 }
 
-                unset($attrs['type']);
+                $bare = !empty($attrs['bare']) && $attrs['bare'] !== '0';
+                unset($attrs['type'], $attrs['bare']);
                 $body = trim($matches[2]);
                 if ($body !== '' && !isset($attrs['content']) && !isset($attrs['text']) && !isset($attrs['html'])) {
                     $attrs['content'] = $body;
@@ -301,6 +305,7 @@ final class MinimalistaBlocks extends CMSPlugin implements SubscriberInterface
                     'layout'    => [
                         'wrapper'        => 'section',
                         'pure_bootstrap' => str_starts_with($type, 'bs_') ? '1' : '0',
+                        'bare'           => $bare ? '1' : '0',
                     ],
                 ];
 

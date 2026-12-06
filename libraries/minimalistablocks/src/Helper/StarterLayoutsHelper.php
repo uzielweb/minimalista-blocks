@@ -23,8 +23,15 @@ use Joomla\Database\ParameterType;
  */
 final class StarterLayoutsHelper
 {
+    private const LEGACY_FORM_MARKERS = [
+        'mailto:contato@empresa.com.br',
+        'href="#newsletter"',
+        'Você pode substituir este bloco pelo shortcode',
+    ];
+
     /**
-     * Install any missing starter layouts into #__mblocks_layouts (idempotent by alias).
+     * Install any missing starter layouts into #__mblocks_layouts and upgrade
+     * unchanged legacy fake-form starter layouts (idempotent by alias).
      */
     public static function installDefaults(DatabaseInterface $db): int
     {
@@ -36,20 +43,46 @@ final class StarterLayoutsHelper
             // Ignore in early bootstrap if language service is unavailable.
         }
 
-        $existing = $db->setQuery(
+        $rows = $db->setQuery(
             $db->getQuery(true)
-                ->select($db->quoteName('alias'))
+                ->select([
+                    $db->quoteName('id'),
+                    $db->quoteName('alias'),
+                    $db->quoteName('html_code'),
+                ])
                 ->from($db->quoteName('#__mblocks_layouts'))
-        )->loadColumn() ?: [];
+        )->loadObjectList() ?: [];
 
-        $existingMap = array_flip(array_map('strval', $existing));
-        $catId       = self::resolveDefaultCategoryId($db);
-        $now         = Factory::getDate()->toSql();
-        $inserted    = 0;
+        $existingByAlias = [];
+        foreach ($rows as $row) {
+            $existingByAlias[(string) $row->alias] = $row;
+        }
+
+        $catId    = self::resolveDefaultCategoryId($db);
+        $now      = Factory::getDate()->toSql();
+        $affected = 0;
 
         foreach (self::getDefinitions() as $def) {
             $alias = $def['alias'];
-            if (isset($existingMap[$alias])) {
+            $html  = $def['html'];
+
+            if (isset($existingByAlias[$alias])) {
+                $existingRow  = $existingByAlias[$alias];
+                $existingHtml = (string) ($existingRow->html_code ?? '');
+                if (self::containsLegacyFormMarkup($existingHtml) && $existingHtml !== $html) {
+                    $rowId = (int) $existingRow->id;
+                    $upd   = $db->getQuery(true)
+                        ->update($db->quoteName('#__mblocks_layouts'))
+                        ->set($db->quoteName('html_code') . ' = :html')
+                        ->set($db->quoteName('modified') . ' = :modified')
+                        ->where($db->quoteName('id') . ' = :id')
+                        ->bind(':html', $html, ParameterType::STRING)
+                        ->bind(':modified', $now, ParameterType::STRING)
+                        ->bind(':id', $rowId, ParameterType::INTEGER);
+                    $db->setQuery($upd)->execute();
+                    $affected++;
+                }
+
                 continue;
             }
 
@@ -66,7 +99,6 @@ final class StarterLayoutsHelper
             $category = $def['category'];
             $mode     = 'bootstrap';
             $emptyArr = '[]';
-            $html     = $def['html'];
             $thumb    = '';
             $pub      = 1;
 
@@ -101,10 +133,21 @@ final class StarterLayoutsHelper
                 ->bind(':modified', $now, ParameterType::STRING);
 
             $db->setQuery($query)->execute();
-            $inserted++;
+            $affected++;
         }
 
-        return $inserted;
+        return $affected;
+    }
+
+    private static function containsLegacyFormMarkup(string $html): bool
+    {
+        foreach (self::LEGACY_FORM_MARKERS as $marker) {
+            if (str_contains($html, $marker)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static function resolveDefaultCategoryId(DatabaseInterface $db): int
@@ -706,10 +749,21 @@ HTML;
 HTML;
     }
 
-    private static function secContactSplit(): string
-    {
-        return <<<'HTML'
-<section class="py-5" id="contato">
+    private static function secContactSplit(
+        string $sectionId = 'contato',
+        string $formHeading = 'Envie sua mensagem',
+        string $preset = 'contact',
+        string $subject = 'Contato pelo site',
+        string $submitText = 'Enviar mensagem'
+    ): string {
+        $safeId      = htmlspecialchars($sectionId, \ENT_QUOTES, 'UTF-8');
+        $safeHeading = htmlspecialchars($formHeading, \ENT_QUOTES, 'UTF-8');
+        $safePreset  = htmlspecialchars($preset, \ENT_QUOTES, 'UTF-8');
+        $safeSubject = htmlspecialchars($subject, \ENT_QUOTES, 'UTF-8');
+        $safeSubmit  = htmlspecialchars($submitText, \ENT_QUOTES, 'UTF-8');
+
+        return <<<HTML
+<section class="py-5" id="{$safeId}">
   <div class="container">
     <div class="row g-4 align-items-stretch">
       <div class="col-lg-5">
@@ -727,22 +781,8 @@ HTML;
       <div class="col-lg-7">
         <div class="card h-100 border">
           <div class="card-body p-4">
-            <h3 class="h5 fw-bold mb-3">Envie sua mensagem</h3>
-            <p class="small text-body-secondary mb-3">Você pode substituir este bloco pelo shortcode <code>{mblock type="form"}</code> ou pelo link do seu formulário Joomla.</p>
-            <div class="row g-3">
-              <div class="col-md-6">
-                <div class="p-3 border rounded bg-body-tertiary small text-body-secondary">Nome completo</div>
-              </div>
-              <div class="col-md-6">
-                <div class="p-3 border rounded bg-body-tertiary small text-body-secondary">E-mail corporativo</div>
-              </div>
-              <div class="col-12">
-                <div class="p-4 border rounded bg-body-tertiary small text-body-secondary">Descreva sua necessidade ou projeto...</div>
-              </div>
-              <div class="col-12">
-                <a href="mailto:contato@empresa.com.br" class="btn btn-primary">Solicitar contato</a>
-              </div>
-            </div>
+            <h3 class="h5 fw-bold mb-3">{$safeHeading}</h3>
+            {mblock type="form" bare="1" preset="{$safePreset}" subject="{$safeSubject}" submit_text="{$safeSubmit}"}{/mblock}
           </div>
         </div>
       </div>
@@ -810,7 +850,7 @@ HTML;
             . "\n" . $mission
             . "\n" . self::secStatsKpi()
             . "\n" . self::secTeam4Col()
-            . "\n" . self::secContactSplit();
+            . "\n" . self::secContactSplit('contato', 'Envie sua mensagem', 'contact', 'Contato Institucional', 'Enviar mensagem');
     }
 
     private static function pageAgencyPortfolio(): string
@@ -950,7 +990,7 @@ HTML;
   </div>
 </section>
 HTML
-            . "\n" . self::secContactSplit();
+            . "\n" . self::secContactSplit('reserva', 'Solicitar reserva de mesa', 'reservation', 'Solicitação de reserva de mesa', 'Solicitar reserva');
     }
 
     private static function pageClinicHealth(): string
@@ -995,7 +1035,7 @@ HTML
 </section>
 HTML
             . "\n" . self::secTeam4Col()
-            . "\n" . self::secContactSplit();
+            . "\n" . self::secContactSplit('contato', 'Agendar consulta', 'appointment', 'Solicitação de agendamento de consulta', 'Solicitar agendamento');
     }
 
     private static function pageCourseEducation(): string
@@ -1064,7 +1104,7 @@ HTML
 </section>
 HTML
             . "\n" . self::secStatsKpi()
-            . "\n" . self::secContactSplit();
+            . "\n" . self::secContactSplit('contato', 'Agendar visita ao decorado', 'property', 'Agendamento de visita ao decorado', 'Agendar visita');
     }
 
     private static function pageBlogPortal(): string
@@ -1101,7 +1141,7 @@ HTML
           <div class="card-body">
             <h3 class="h6 fw-bold mb-2">Resumo Semanal por E-mail</h3>
             <p class="small text-body-secondary mb-3">Receba nossas principais reportagens toda sexta-feira pela manhã.</p>
-            <a href="#newsletter" class="btn btn-outline-primary btn-sm w-100">Inscrever-se gratuitamente</a>
+            {mblock type="form" bare="1" preset="newsletter" subject="Inscrição na Newsletter" submit_text="Inscrever-se gratuitamente"}{/mblock}
           </div>
         </div>
       </aside>

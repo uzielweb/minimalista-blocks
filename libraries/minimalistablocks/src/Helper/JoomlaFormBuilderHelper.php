@@ -10,7 +10,9 @@ declare(strict_types=1);
 
 namespace Uzielweb\Library\MinimalistaBlocks\Helper;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
+use Joomla\CMS\Language\Text;
 
 \defined('_JEXEC') or die;
 
@@ -52,6 +54,228 @@ final class JoomlaFormBuilderHelper
     public static function isAllowedType(string $type): bool
     {
         return \in_array(strtolower(trim($type)), self::ALLOWED_TYPES, true);
+    }
+
+    /**
+     * Return i18n-backed field definitions for starter/domain form presets.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function getPresetFields(string $preset): array
+    {
+        $key = strtolower(trim($preset));
+        if ($key === '') {
+            return [];
+        }
+
+        try {
+            $lang = Factory::getApplication()->getLanguage();
+            $lang->load('lib_minimalistablocks', JPATH_SITE);
+        } catch (\Throwable) {
+            // Keep running if language service is unavailable in minimal test contexts.
+        }
+
+        return match ($key) {
+            'contact' => [
+                [
+                    'label'       => Text::_('LIB_MBLOCKS_FIELD_NAME'),
+                    'field_type'  => 'text',
+                    'col_width'   => '6',
+                    'placeholder' => Text::_('LIB_MBLOCKS_FORM_PRESET_NAME_PH'),
+                    'required'    => '1',
+                ],
+                [
+                    'label'       => Text::_('LIB_MBLOCKS_FORM_EMAIL'),
+                    'field_type'  => 'email',
+                    'col_width'   => '6',
+                    'placeholder' => Text::_('LIB_MBLOCKS_FORM_PRESET_EMAIL_PH'),
+                    'required'    => '1',
+                ],
+                [
+                    'label'       => Text::_('LIB_MBLOCKS_FORM_PRESET_PHONE'),
+                    'field_type'  => 'tel',
+                    'col_width'   => '6',
+                    'placeholder' => Text::_('LIB_MBLOCKS_FORM_PRESET_PHONE_PH'),
+                    'required'    => '0',
+                ],
+                [
+                    'label'       => Text::_('LIB_MBLOCKS_FORM_PRESET_SUBJECT'),
+                    'field_type'  => 'text',
+                    'col_width'   => '6',
+                    'placeholder' => Text::_('LIB_MBLOCKS_FORM_PRESET_SUBJECT_PH'),
+                    'required'    => '0',
+                ],
+                [
+                    'label'       => Text::_('LIB_MBLOCKS_FIELD_MESSAGE'),
+                    'field_type'  => 'textarea',
+                    'col_width'   => '12',
+                    'placeholder' => Text::_('LIB_MBLOCKS_FORM_PRESET_MSG_PH'),
+                    'required'    => '1',
+                ],
+            ],
+            'reservation' => [
+                [
+                    'label'       => Text::_('LIB_MBLOCKS_FIELD_NAME'),
+                    'field_type'  => 'text',
+                    'col_width'   => '6',
+                    'placeholder' => Text::_('LIB_MBLOCKS_FORM_PRESET_NAME_PH'),
+                    'required'    => '1',
+                ],
+                [
+                    'label'       => Text::_('LIB_MBLOCKS_FORM_EMAIL'),
+                    'field_type'  => 'email',
+                    'col_width'   => '6',
+                    'placeholder' => Text::_('LIB_MBLOCKS_FORM_PRESET_EMAIL_PH'),
+                    'required'    => '1',
+                ],
+                [
+                    'label'       => Text::_('LIB_MBLOCKS_FORM_PRESET_PHONE'),
+                    'field_type'  => 'tel',
+                    'col_width'   => '4',
+                    'placeholder' => Text::_('LIB_MBLOCKS_FORM_PRESET_PHONE_PH'),
+                    'required'    => '1',
+                ],
+                [
+                    'label'      => Text::_('LIB_MBLOCKS_FORM_PRESET_DATE'),
+                    'field_type' => 'calendar',
+                    'col_width'  => '4',
+                    'required'   => '1',
+                ],
+                [
+                    'label'      => Text::_('LIB_MBLOCKS_FORM_PRESET_TIME'),
+                    'field_type' => 'time',
+                    'col_width'  => '4',
+                    'required'   => '1',
+                ],
+                [
+                    'label'         => Text::_('LIB_MBLOCKS_FORM_PRESET_GUESTS'),
+                    'field_type'    => 'number',
+                    'col_width'     => '4',
+                    'min_val'       => '1',
+                    'max_val'       => '20',
+                    'default_value' => '2',
+                    'required'      => '1',
+                ],
+                [
+                    'label'       => Text::_('LIB_MBLOCKS_FORM_PRESET_NOTES'),
+                    'field_type'  => 'textarea',
+                    'col_width'   => '8',
+                    'placeholder' => Text::_('LIB_MBLOCKS_FORM_PRESET_NOTES_PH'),
+                    'required'    => '0',
+                ],
+            ],
+            'appointment' => [
+                [
+                    'label'       => Text::_('LIB_MBLOCKS_FIELD_NAME'),
+                    'field_type'  => 'text',
+                    'col_width'   => '6',
+                    'placeholder' => Text::_('LIB_MBLOCKS_FORM_PRESET_NAME_PH'),
+                    'required'    => '1',
+                ],
+                [
+                    'label'       => Text::_('LIB_MBLOCKS_FORM_EMAIL'),
+                    'field_type'  => 'email',
+                    'col_width'   => '6',
+                    'placeholder' => Text::_('LIB_MBLOCKS_FORM_PRESET_EMAIL_PH'),
+                    'required'    => '1',
+                ],
+                [
+                    'label'       => Text::_('LIB_MBLOCKS_FORM_PRESET_PHONE'),
+                    'field_type'  => 'tel',
+                    'col_width'   => '6',
+                    'placeholder' => Text::_('LIB_MBLOCKS_FORM_PRESET_PHONE_PH'),
+                    'required'    => '1',
+                ],
+                [
+                    'label'        => Text::_('LIB_MBLOCKS_FORM_PRESET_SPECIALTY'),
+                    'field_type'   => 'list',
+                    'col_width'    => '6',
+                    'options_list' => implode("\n", [
+                        'clinic=' . Text::_('LIB_MBLOCKS_FORM_PRESET_SPEC_CLINIC'),
+                        'cardiology=' . Text::_('LIB_MBLOCKS_FORM_PRESET_SPEC_CARDIO'),
+                        'pediatrics=' . Text::_('LIB_MBLOCKS_FORM_PRESET_SPEC_PEDIATRICS'),
+                    ]),
+                    'required'     => '1',
+                ],
+                [
+                    'label'      => Text::_('LIB_MBLOCKS_FORM_PRESET_PREF_DATE'),
+                    'field_type' => 'calendar',
+                    'col_width'  => '6',
+                    'required'   => '1',
+                ],
+                [
+                    'label'       => Text::_('LIB_MBLOCKS_FORM_PRESET_NOTES'),
+                    'field_type'  => 'textarea',
+                    'col_width'   => '12',
+                    'placeholder' => Text::_('LIB_MBLOCKS_FORM_PRESET_APPT_NOTES_PH'),
+                    'required'    => '0',
+                ],
+            ],
+            'property' => [
+                [
+                    'label'       => Text::_('LIB_MBLOCKS_FIELD_NAME'),
+                    'field_type'  => 'text',
+                    'col_width'   => '6',
+                    'placeholder' => Text::_('LIB_MBLOCKS_FORM_PRESET_NAME_PH'),
+                    'required'    => '1',
+                ],
+                [
+                    'label'       => Text::_('LIB_MBLOCKS_FORM_EMAIL'),
+                    'field_type'  => 'email',
+                    'col_width'   => '6',
+                    'placeholder' => Text::_('LIB_MBLOCKS_FORM_PRESET_EMAIL_PH'),
+                    'required'    => '1',
+                ],
+                [
+                    'label'       => Text::_('LIB_MBLOCKS_FORM_PRESET_PHONE'),
+                    'field_type'  => 'tel',
+                    'col_width'   => '6',
+                    'placeholder' => Text::_('LIB_MBLOCKS_FORM_PRESET_PHONE_PH'),
+                    'required'    => '1',
+                ],
+                [
+                    'label'        => Text::_('LIB_MBLOCKS_FORM_PRESET_UNIT_TYPE'),
+                    'field_type'   => 'list',
+                    'col_width'    => '6',
+                    'options_list' => implode("\n", [
+                        '2suites=' . Text::_('LIB_MBLOCKS_FORM_PRESET_UNIT_2SUITES'),
+                        '3suites=' . Text::_('LIB_MBLOCKS_FORM_PRESET_UNIT_3SUITES'),
+                        'penthouse=' . Text::_('LIB_MBLOCKS_FORM_PRESET_UNIT_PENTHOUSE'),
+                    ]),
+                    'required'     => '1',
+                ],
+                [
+                    'label'      => Text::_('LIB_MBLOCKS_FORM_PRESET_VISIT_DATE'),
+                    'field_type' => 'calendar',
+                    'col_width'  => '6',
+                    'required'   => '0',
+                ],
+                [
+                    'label'       => Text::_('LIB_MBLOCKS_FIELD_MESSAGE'),
+                    'field_type'  => 'textarea',
+                    'col_width'   => '12',
+                    'placeholder' => Text::_('LIB_MBLOCKS_FORM_PRESET_PROP_MSG_PH'),
+                    'required'    => '0',
+                ],
+            ],
+            'newsletter' => [
+                [
+                    'label'       => Text::_('LIB_MBLOCKS_FIELD_NAME'),
+                    'field_type'  => 'text',
+                    'col_width'   => '12',
+                    'placeholder' => Text::_('LIB_MBLOCKS_FORM_PRESET_NAME_PH'),
+                    'required'    => '1',
+                ],
+                [
+                    'label'       => Text::_('LIB_MBLOCKS_FORM_EMAIL'),
+                    'field_type'  => 'email',
+                    'col_width'   => '12',
+                    'placeholder' => Text::_('LIB_MBLOCKS_FORM_PRESET_EMAIL_PH'),
+                    'required'    => '1',
+                ],
+            ],
+            default => [],
+        };
     }
 
     /**

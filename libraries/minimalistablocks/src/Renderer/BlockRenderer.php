@@ -92,6 +92,11 @@ final class BlockRenderer
             return '';
         }
 
+        // Bare mode renders inline inside cards/columns without outer <section><div class="container">
+        if (!empty($layoutCfg['bare']) && $layoutCfg['bare'] !== '0') {
+            return '<div class="mblock-inline mblock-type-' . $type . '">' . $innerHtml . '</div>';
+        }
+
         // Pure Bootstrap mode omits proprietary wrapper unless user wants semantic framing
         $isPureBootstrap = !empty($layoutCfg['pure_bootstrap']) && $layoutCfg['pure_bootstrap'] !== '0';
         if ($isPureBootstrap) {

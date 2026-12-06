@@ -8,6 +8,7 @@
 
 declare(strict_types=1);
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
@@ -15,6 +16,12 @@ use Uzielweb\Library\MinimalistaBlocks\Helper\JoomlaFormBuilderHelper;
 use Uzielweb\Library\MinimalistaBlocks\Security\CaptchaHelper;
 
 \defined('_JEXEC') or die;
+
+try {
+    Factory::getApplication()->getLanguage()->load('lib_minimalistablocks', JPATH_SITE);
+} catch (\Throwable) {
+    // Ignore in unit contexts.
+}
 
 /** @var array $displayData */
 $uid          = (string) ($displayData['uid'] ?? 'mb_form');
@@ -25,6 +32,13 @@ $subject      = trim((string) ($data['subject'] ?? ''));
 $submitText   = trim((string) ($data['submit_text'] ?? ''));
 $privacyCheck = !isset($data['privacy_check']) || (!empty($data['privacy_check']) && $data['privacy_check'] !== '0');
 $fields       = \array_slice(\is_array($data['fields'] ?? null) ? $data['fields'] : [], 0, 30);
+
+if ($fields === []) {
+    $preset = trim((string) ($data['preset'] ?? ''));
+    if ($preset !== '') {
+        $fields = JoomlaFormBuilderHelper::getPresetFields($preset);
+    }
+}
 
 if ($fields === []) {
     $fields = [
