@@ -48,7 +48,18 @@
             '.row > [class*="col-"] > p:first-child { margin-top: 0; }',
             '.row > .col > p:last-child,',
             '.row > [class*="col-"] > p:last-child { margin-bottom: 0; }',
-            '.col { flex: 1 0 0%; }'
+            '.col { flex: 1 0 0%; }',
+            '.text-center { text-align: center; }',
+            '.text-end { text-align: right; }',
+            '.p-3 { padding: 1rem !important; }',
+            '.p-4 { padding: 1.5rem !important; }',
+            '.border { border: 1px solid rgba(128, 128, 128, 0.4) !important; }',
+            '.rounded-3 { border-radius: 0.5rem !important; }',
+            '.shadow-sm { box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.15) !important; }',
+            '.bg-light { background-color: #f8f9fa !important; color: #212529 !important; }',
+            '.bg-dark { background-color: #212529 !important; color: #f8f9fa !important; }',
+            '.d-flex { display: flex !important; flex-direction: column; }',
+            '.align-items-center { align-items: center !important; }'
         ];
 
         for (let i = 1; i <= 12; i += 1) {
@@ -194,6 +205,46 @@
             const extra = (idx === cols.length - 1 && remainder > 0) ? remainder : 0;
             setColSpan(colEl, even + extra);
         });
+    }
+
+    function getCustomColClasses(colEl) {
+        if (!colEl || !colEl.classList) {
+            return [];
+        }
+        const custom = [];
+        for (let i = 0; i < colEl.classList.length; i += 1) {
+            const cls = colEl.classList[i];
+            if (cls !== 'col' && !COL_CLASS_REGEX.test(cls)) {
+                custom.push(cls);
+            }
+        }
+        return custom;
+    }
+
+    function applyCustomColClasses(colEl, rawText) {
+        if (!colEl || !colEl.classList) {
+            return [];
+        }
+        const gridClasses = [];
+        for (let i = 0; i < colEl.classList.length; i += 1) {
+            const cls = colEl.classList[i];
+            if (cls === 'col' || COL_CLASS_REGEX.test(cls)) {
+                gridClasses.push(cls);
+            }
+        }
+
+        const seen = Object.create(null);
+        const cleanCustom = [];
+        String(rawText || '').split(/\s+/).forEach(function (token) {
+            const clean = token.replace(/[^a-zA-Z0-9_-]/g, '');
+            if (clean && clean !== 'col' && !COL_CLASS_REGEX.test(clean) && !seen[clean]) {
+                seen[clean] = true;
+                cleanCustom.push(clean);
+            }
+        });
+
+        colEl.className = gridClasses.concat(cleanCustom).join(' ');
+        return cleanCustom;
     }
 
     function createColumnElement(doc, span) {
@@ -462,6 +513,22 @@
 
         colChip.appendChild(colDragHandle);
         colChip.appendChild(spanBadge);
+
+        const classToggleBtn = createActionButton(
+            'mb-ve-mini-btn',
+            '',
+            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COL_CLASSES', 'Column CSS classes'),
+            function () {
+                if (isPopoverOpen) {
+                    closeClassPopover();
+                } else {
+                    openClassPopover();
+                }
+            },
+            'fa-solid fa-code'
+        );
+        colChip.appendChild(classToggleBtn);
+
         colChip.appendChild(createActionButton(
             'mb-ve-mini-btn',
             '+',
@@ -526,8 +593,116 @@
         const dropLine = document.createElement('div');
         dropLine.className = 'mb-ve-drop-line mb-ve-hidden';
 
+        const classPopover = document.createElement('div');
+        classPopover.className = 'mb-ve-class-popover mb-ve-hidden';
+
+        const classRow = document.createElement('div');
+        classRow.className = 'mb-ve-class-row';
+
+        const classInput = document.createElement('input');
+        classInput.type = 'text';
+        classInput.className = 'mb-ve-class-input';
+        classInput.placeholder = t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COL_CLASSES_PLACEHOLDER', 'e.g. p-4 rounded-3 shadow-sm');
+
+        const classApplyBtn = document.createElement('button');
+        classApplyBtn.type = 'button';
+        classApplyBtn.className = 'mb-ve-class-apply';
+        classApplyBtn.textContent = t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_APPLY', 'Apply');
+
+        classRow.appendChild(classInput);
+        classRow.appendChild(classApplyBtn);
+        classPopover.appendChild(classRow);
+
+        const classChipsWrap = document.createElement('div');
+        classChipsWrap.className = 'mb-ve-class-chips';
+        const utilityPresets = [
+            'p-3',
+            'p-4',
+            'border',
+            'rounded-3',
+            'shadow-sm',
+            'text-center',
+            'bg-light',
+            'bg-dark',
+            'd-flex',
+            'align-items-center'
+        ];
+        const chipButtons = [];
+
+        function syncClassChips() {
+            const activeTokens = classInput.value.trim() ? classInput.value.trim().split(/\s+/) : [];
+            chipButtons.forEach(function (chipBtn) {
+                const clsName = chipBtn.getAttribute('data-class-name');
+                chipBtn.classList.toggle('is-active', activeTokens.indexOf(clsName) !== -1);
+            });
+        }
+
+        function commitClassInput(shouldClose) {
+            if (!activeCol) {
+                return;
+            }
+            let updated = [];
+            editor.undoManager.transact(function () {
+                updated = applyCustomColClasses(activeCol, classInput.value);
+            });
+            classInput.value = updated.join(' ');
+            syncClassChips();
+            editor.nodeChanged();
+            syncOverlay();
+            if (shouldClose) {
+                closeClassPopover();
+            }
+        }
+
+        utilityPresets.forEach(function (clsName) {
+            const chipBtn = document.createElement('button');
+            chipBtn.type = 'button';
+            chipBtn.className = 'mb-ve-class-chip';
+            chipBtn.textContent = clsName;
+            chipBtn.setAttribute('data-class-name', clsName);
+            chipBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (!activeCol) {
+                    return;
+                }
+                const tokens = classInput.value.trim() ? classInput.value.trim().split(/\s+/) : [];
+                const idx = tokens.indexOf(clsName);
+                if (idx === -1) {
+                    tokens.push(clsName);
+                } else {
+                    tokens.splice(idx, 1);
+                }
+                classInput.value = tokens.join(' ');
+                commitClassInput(false);
+            });
+            chipButtons.push(chipBtn);
+            classChipsWrap.appendChild(chipBtn);
+        });
+
+        classPopover.appendChild(classChipsWrap);
+
+        classPopover.addEventListener('pointerdown', function (e) {
+            e.stopPropagation();
+        });
+        classInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                commitClassInput(true);
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                closeClassPopover();
+            }
+        });
+        classApplyBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            commitClassInput(true);
+        });
+
         colBox.appendChild(colChip);
         colBox.appendChild(resizeHandle);
+        colBox.appendChild(classPopover);
         overlay.appendChild(colBox);
         overlay.appendChild(dropLine);
 
@@ -535,8 +710,29 @@
         let activeCol = null;
         let hoverCount = 0;
         let isInteracting = false;
+        let isPopoverOpen = false;
         let hideTimer = null;
         let rafPending = false;
+
+        function openClassPopover() {
+            if (!activeCol) {
+                return;
+            }
+            cancelHide();
+            isPopoverOpen = true;
+            classInput.value = getCustomColClasses(activeCol).join(' ');
+            syncClassChips();
+            classPopover.classList.remove('mb-ve-hidden');
+            window.setTimeout(function () {
+                classInput.focus();
+                classInput.select();
+            }, 0);
+        }
+
+        function closeClassPopover() {
+            isPopoverOpen = false;
+            classPopover.classList.add('mb-ve-hidden');
+        }
 
         function insertRowPreset(spans, refRow, position) {
             ensureEditorGridCss(editor);
@@ -586,9 +782,12 @@
         }
 
         function scheduleHide() {
+            if (isPopoverOpen) {
+                return;
+            }
             cancelHide();
             hideTimer = window.setTimeout(function () {
-                if (hoverCount === 0 && !isInteracting) {
+                if (hoverCount === 0 && !isInteracting && !isPopoverOpen) {
                     activeRow = null;
                     activeCol = null;
                     syncOverlay();
@@ -596,14 +795,14 @@
             }, 180);
         }
 
-        [rowSide, midTopBtn, midBottomBtn, colChip, resizeHandle].forEach(function (handle) {
+        [rowSide, midTopBtn, midBottomBtn, colChip, resizeHandle, classPopover].forEach(function (handle) {
             handle.addEventListener('pointerenter', function () {
                 hoverCount += 1;
                 cancelHide();
             });
             handle.addEventListener('pointerleave', function () {
                 hoverCount = Math.max(0, hoverCount - 1);
-                if (hoverCount === 0 && !isInteracting) {
+                if (hoverCount === 0 && !isInteracting && !isPopoverOpen) {
                     scheduleHide();
                 }
             });
@@ -662,13 +861,13 @@
         const editorDoc = editor.getDoc();
         if (editorDoc) {
             editorDoc.addEventListener('mousemove', function (e) {
-                if (isInteracting || rafPending) {
+                if (isInteracting || isPopoverOpen || rafPending) {
                     return;
                 }
                 rafPending = true;
                 window.requestAnimationFrame(function () {
                     rafPending = false;
-                    if (isInteracting) {
+                    if (isInteracting || isPopoverOpen) {
                         return;
                     }
                     ensureEditorGridCss(editor);
@@ -684,12 +883,25 @@
                 });
             }, { passive: true });
 
+            editorDoc.addEventListener('pointerdown', function () {
+                if (isPopoverOpen) {
+                    closeClassPopover();
+                }
+            }, { passive: true });
+
             editorDoc.addEventListener('mouseleave', function () {
-                if (!isInteracting && hoverCount === 0) {
+                if (!isInteracting && !isPopoverOpen && hoverCount === 0) {
                     scheduleHide();
                 }
             }, { passive: true });
         }
+
+        function onOutsidePointerDown(e) {
+            if (isPopoverOpen && !classPopover.contains(e.target) && !classToggleBtn.contains(e.target)) {
+                closeClassPopover();
+            }
+        }
+        document.addEventListener('pointerdown', onOutsidePointerDown, true);
 
         // Smooth edge-drag resize shielded from iframe pointer capture issues
         resizeHandle.addEventListener('pointerdown', function (e) {
@@ -876,6 +1088,7 @@
         });
 
         editor.on('remove', function () {
+            document.removeEventListener('pointerdown', onOutsidePointerDown, true);
             window.removeEventListener('scroll', syncOverlay, true);
             window.removeEventListener('resize', syncOverlay, { passive: true });
             if (overlay.parentNode) {
