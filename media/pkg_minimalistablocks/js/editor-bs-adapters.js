@@ -2003,7 +2003,7 @@
         }
         const ytMatch = val.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
         if (ytMatch) {
-            return { kind: 'iframe', src: 'https://www.youtube-nocookie.com/embed/' + ytMatch[1] };
+            return { kind: 'iframe', src: 'https://www.youtube.com/embed/' + ytMatch[1] };
         }
         const vmMatch = val.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([a-zA-Z0-9]+))?/);
         if (vmMatch) {
@@ -2171,7 +2171,7 @@
                             replaceInnerChild(box);
                         } else if (kd.id === 'video') {
                             const ifr = doc.createElement('iframe');
-                            ifr.setAttribute('src', 'https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ');
+                            ifr.setAttribute('src', 'https://www.youtube.com/embed/aqz-KE-bpKQ');
                             ifr.setAttribute('title', t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RATIO_TYPE_VIDEO', 'Video'));
                             ifr.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
                             ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');

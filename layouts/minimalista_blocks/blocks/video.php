@@ -60,7 +60,7 @@ $embedUrl      = $url;
 $providerLabel = 'Video';
 
 if ($provider === 'youtube' && preg_match('~(?:youtube\.com/(?:watch\?.*v=|embed/|shorts/|live/)|youtu\.be/)([a-zA-Z0-9_-]{6,})~', $url, $m)) {
-    $embedUrl      = 'https://www.youtube-nocookie.com/embed/' . $m[1];
+    $embedUrl      = 'https://www.youtube.com/embed/' . $m[1];
     $providerLabel = 'YouTube';
 } elseif ($provider === 'vimeo' && preg_match('~vimeo\.com/(?:video/)?(\d+)(?:/([a-zA-Z0-9]+))?~', $url, $m)) {
     $embedUrl      = 'https://player.vimeo.com/video/' . $m[1] . (!empty($m[2]) ? '?h=' . $m[2] : '');

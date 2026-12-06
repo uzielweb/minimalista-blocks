@@ -47,7 +47,7 @@
     const ytMatch = val.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
     const attrs = 'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"';
     if (ytMatch) {
-      return '<div class="' + cls + '"><iframe src="https://www.youtube-nocookie.com/embed/' + ytMatch[1] + '" title="YouTube" ' + attrs + '></iframe></div>';
+      return '<div class="' + cls + '"><iframe src="https://www.youtube.com/embed/' + ytMatch[1] + '" title="YouTube" ' + attrs + '></iframe></div>';
     }
     const vmMatch = val.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([a-zA-Z0-9]+))?/);
     if (vmMatch) {
