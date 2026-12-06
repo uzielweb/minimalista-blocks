@@ -96,6 +96,8 @@ final class MinimalistaBlocks extends CMSPlugin implements SubscriberInterface
                 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_PRESET_8_4',
                 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_ROW_LABEL',
                 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADD_COL',
+                'PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADD_COL_AFTER',
+                'PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADD_ROW_ABOVE',
                 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_EQUALIZE',
                 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_EQUALIZE_TITLE',
                 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADD_ROW_BELOW',
@@ -105,6 +107,7 @@ final class MinimalistaBlocks extends CMSPlugin implements SubscriberInterface
                 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COL_LEFT',
                 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COL_RIGHT',
                 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_DEL_COL',
+                'PLG_SYSTEM_MINIMALISTABLOCKS_VE_DRAG_COL',
                 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_DRAG_RESIZE',
                 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COL_PLACEHOLDER',
             ] as $key) {

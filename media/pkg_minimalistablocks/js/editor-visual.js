@@ -1,5 +1,5 @@
 /**
- * Minimalista Blocks - Inline Visual Bootstrap 5.3 Row & Column Editor for TinyMCE
+ * Minimalista Blocks - Minimal Hover-Activated Bootstrap 5.3 Visual Grid Editor for TinyMCE
  */
 (function () {
     'use strict';
@@ -25,7 +25,7 @@
             '  margin-left: -0.5rem;',
             '  margin-right: -0.5rem;',
             '  padding: 0.45rem;',
-            '  outline: 1px dashed rgba(13, 110, 253, 0.35);',
+            '  outline: 1px dashed rgba(13, 110, 253, 0.32);',
             '  outline-offset: -2px;',
             '  border-radius: 0.25rem;',
             '  min-height: 2.5rem;',
@@ -40,7 +40,7 @@
             '}',
             '.row > .col,',
             '.row > [class*="col-"] {',
-            '  outline: 1px dotted rgba(108, 117, 125, 0.45);',
+            '  outline: 1px dotted rgba(108, 117, 125, 0.4);',
             '  outline-offset: -3px;',
             '  min-height: 2.25rem;',
             '  padding-top: 0.35rem;',
@@ -65,10 +65,7 @@
 
     function ensureEditorGridCss(editor) {
         const doc = editor.getDoc();
-        if (!doc || !doc.head) {
-            return;
-        }
-        if (doc.getElementById(GRID_STYLE_ID)) {
+        if (!doc || !doc.head || doc.getElementById(GRID_STYLE_ID)) {
             return;
         }
         const style = doc.createElement('style');
@@ -159,14 +156,12 @@
                 continue;
             }
             const bp = m[1] || '';
-            if (bp === 'md' || bp === 'lg' || bp === 'xl' || bp === 'xxl' || bp === 'sm') {
+            if (bp === 'sm' || bp === 'md' || bp === 'lg' || bp === 'xl' || bp === 'xxl') {
                 toRemove.push(cls);
-            } else if (!bp) {
-                if (cls === 'col-12') {
-                    hasBaseCol12 = true;
-                } else {
-                    toRemove.push(cls);
-                }
+            } else if (cls === 'col-12') {
+                hasBaseCol12 = true;
+            } else {
+                toRemove.push(cls);
             }
         }
 
@@ -178,6 +173,25 @@
         }
         colEl.classList.add('col-md-' + clamped);
         return clamped;
+    }
+
+    function balanceRowWidths(rowEl) {
+        const cols = getDirectColumns(rowEl);
+        if (!cols.length) {
+            return;
+        }
+        const total = cols.reduce(function (sum, c) {
+            return sum + getColSpan(c);
+        }, 0);
+        if (total <= 12) {
+            return;
+        }
+        const even = Math.max(1, Math.floor(12 / cols.length));
+        const remainder = 12 - (even * cols.length);
+        cols.forEach(function (colEl, idx) {
+            const extra = (idx === cols.length - 1 && remainder > 0) ? remainder : 0;
+            setColSpan(colEl, even + extra);
+        });
     }
 
     function createColumnElement(doc, span) {
@@ -198,16 +212,13 @@
         return row;
     }
 
-    function findActiveGridContext(editor) {
-        const body = editor.getBody();
-        const node = editor.selection ? editor.selection.getNode() : null;
+    function findGridFromNode(body, node) {
         if (!body || !node || !body.contains(node)) {
             return { row: null, col: null };
         }
-
         let col = null;
         let row = null;
-        let cur = node;
+        let cur = node.nodeType === 1 ? node : node.parentElement;
 
         while (cur && cur !== body) {
             if (!col && isColElement(cur) && cur.parentElement && cur.parentElement.classList && cur.parentElement.classList.contains('row')) {
@@ -219,11 +230,10 @@
             }
             cur = cur.parentElement;
         }
-
         return { row: row, col: col };
     }
 
-    function createButton(className, label, title, onClick, iconClass) {
+    function createActionButton(className, label, title, onClick, iconClass) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = className;
@@ -236,11 +246,8 @@
             icon.className = iconClass;
             icon.setAttribute('aria-hidden', 'true');
             btn.appendChild(icon);
-        }
-        if (label) {
-            const text = document.createElement('span');
-            text.textContent = label;
-            btn.appendChild(text);
+        } else if (label) {
+            btn.textContent = label;
         }
         btn.addEventListener('mousedown', function (e) {
             e.preventDefault();
@@ -252,6 +259,13 @@
             onClick(e);
         });
         return btn;
+    }
+
+    function setBoxVars(el, left, top, width, height) {
+        el.style.setProperty('--mb-left', Math.round(left) + 'px');
+        el.style.setProperty('--mb-top', Math.round(top) + 'px');
+        el.style.setProperty('--mb-width', Math.max(0, Math.round(width)) + 'px');
+        el.style.setProperty('--mb-height', Math.max(0, Math.round(height)) + 'px');
     }
 
     function attachVisualEditor(editor) {
@@ -266,7 +280,7 @@
         editor.mbVisualAttached = true;
         ensureEditorGridCss(editor);
 
-        // Quickbar above TinyMCE container
+        // Quickbar inserted cleanly BEFORE TinyMCE container (never reparenting container)
         const quickbar = document.createElement('div');
         quickbar.className = 'mb-ve-quickbar';
 
@@ -289,16 +303,194 @@
             { spans: [8, 4], key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_PRESET_8_4', fallback: '+ 8 + 4' }
         ];
 
-        function insertRowPreset(spans, afterRow) {
+        container.parentNode.insertBefore(quickbar, container);
+
+        // Overlay mounted directly in document.body to never disturb the iframe DOM
+        const overlay = document.createElement('div');
+        overlay.className = 'mb-ve-overlay';
+        document.body.appendChild(overlay);
+
+        const rowBox = document.createElement('div');
+        rowBox.className = 'mb-ve-row-box mb-ve-hidden';
+
+        const midTopBtn = createActionButton(
+            'mb-ve-mid-top',
+            '+',
+            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADD_ROW_ABOVE', '+ Row above'),
+            function () {
+                if (activeRow) {
+                    insertRowPreset([6, 6], activeRow, 'before');
+                }
+            }
+        );
+
+        const midBottomBtn = createActionButton(
+            'mb-ve-mid-bottom',
+            '+',
+            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADD_ROW_BELOW', '+ Row below'),
+            function () {
+                if (activeRow) {
+                    insertRowPreset([6, 6], activeRow, 'after');
+                }
+            }
+        );
+
+        const rowCornerTL = document.createElement('div');
+        rowCornerTL.className = 'mb-ve-corner-tl';
+        rowCornerTL.appendChild(createActionButton(
+            'mb-ve-mini-btn',
+            '+',
+            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADD_COL', '+ Column'),
+            function () {
+                if (!activeRow) {
+                    return;
+                }
+                const doc = editor.getDoc();
+                const count = getDirectColumns(activeRow).length + 1;
+                const span = Math.max(1, Math.min(12, Math.floor(12 / count)));
+                let newCol = null;
+                editor.undoManager.transact(function () {
+                    newCol = createColumnElement(doc, span);
+                    activeRow.appendChild(newCol);
+                    balanceRowWidths(activeRow);
+                });
+                activeCol = newCol;
+                editor.nodeChanged();
+                syncOverlay();
+            }
+        ));
+        rowCornerTL.appendChild(createActionButton(
+            'mb-ve-mini-btn mb-ve-mini-btn-danger',
+            '×',
+            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_DEL_ROW', 'Delete row'),
+            function () {
+                if (!activeRow || !activeRow.parentNode) {
+                    return;
+                }
+                const target = activeRow;
+                activeRow = null;
+                activeCol = null;
+                editor.undoManager.transact(function () {
+                    target.parentNode.removeChild(target);
+                });
+                editor.nodeChanged();
+                syncOverlay();
+            }
+        ));
+
+        rowBox.appendChild(midTopBtn);
+        rowBox.appendChild(midBottomBtn);
+        rowBox.appendChild(rowCornerTL);
+        overlay.appendChild(rowBox);
+
+        const colBox = document.createElement('div');
+        colBox.className = 'mb-ve-col-box mb-ve-hidden';
+
+        const colDragHandle = document.createElement('div');
+        colDragHandle.className = 'mb-ve-col-drag';
+        colDragHandle.title = t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_DRAG_COL', 'Drag to reorder column');
+        const dragIcon = document.createElement('span');
+        dragIcon.className = 'fa-solid fa-grip-vertical';
+        dragIcon.setAttribute('aria-hidden', 'true');
+        colDragHandle.appendChild(dragIcon);
+
+        const colCornerTR = document.createElement('div');
+        colCornerTR.className = 'mb-ve-corner-tr';
+
+        const spanBadge = document.createElement('span');
+        spanBadge.className = 'mb-ve-span-badge';
+        spanBadge.textContent = '12';
+
+        colCornerTR.appendChild(spanBadge);
+        colCornerTR.appendChild(createActionButton(
+            'mb-ve-mini-btn',
+            '+',
+            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADD_COL_AFTER', '+ Column next'),
+            function () {
+                if (!activeCol || !activeRow) {
+                    return;
+                }
+                const doc = editor.getDoc();
+                const currentSpan = getColSpan(activeCol);
+                let newCol = null;
+                editor.undoManager.transact(function () {
+                    if (currentSpan >= 2) {
+                        const firstHalf = Math.ceil(currentSpan / 2);
+                        const secondHalf = currentSpan - firstHalf;
+                        setColSpan(activeCol, firstHalf);
+                        newCol = createColumnElement(doc, secondHalf);
+                    } else {
+                        newCol = createColumnElement(doc, 1);
+                    }
+                    activeRow.insertBefore(newCol, activeCol.nextSibling);
+                    balanceRowWidths(activeRow);
+                });
+                activeCol = newCol;
+                editor.nodeChanged();
+                syncOverlay();
+            }
+        ));
+        colCornerTR.appendChild(createActionButton(
+            'mb-ve-mini-btn mb-ve-mini-btn-danger',
+            '×',
+            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_DEL_COL', 'Delete column'),
+            function () {
+                if (!activeCol || !activeRow) {
+                    return;
+                }
+                const colTarget = activeCol;
+                const rowTarget = activeRow;
+                const sibling = colTarget.previousElementSibling || colTarget.nextElementSibling;
+                activeCol = isColElement(sibling) ? sibling : null;
+                editor.undoManager.transact(function () {
+                    rowTarget.removeChild(colTarget);
+                    if (!getDirectColumns(rowTarget).length && rowTarget.parentNode) {
+                        rowTarget.parentNode.removeChild(rowTarget);
+                        activeRow = null;
+                        activeCol = null;
+                    }
+                });
+                editor.nodeChanged();
+                syncOverlay();
+            }
+        ));
+
+        const resizeHandle = document.createElement('div');
+        resizeHandle.className = 'mb-ve-resize-handle';
+        resizeHandle.title = t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_DRAG_RESIZE', 'Drag to resize column');
+
+        const dragTooltip = document.createElement('span');
+        dragTooltip.className = 'mb-ve-drag-tooltip mb-ve-hidden';
+        resizeHandle.appendChild(dragTooltip);
+
+        const dropLine = document.createElement('div');
+        dropLine.className = 'mb-ve-drop-line mb-ve-hidden';
+
+        colBox.appendChild(colDragHandle);
+        colBox.appendChild(colCornerTR);
+        colBox.appendChild(resizeHandle);
+        overlay.appendChild(colBox);
+        overlay.appendChild(dropLine);
+
+        let activeRow = null;
+        let activeCol = null;
+        let pointerInOverlay = false;
+        let isInteracting = false;
+        let hideTimer = null;
+        let rafPending = false;
+
+        function insertRowPreset(spans, refRow, position) {
             ensureEditorGridCss(editor);
             const doc = editor.getDoc();
             const newRow = createRowElement(doc, spans);
 
             editor.undoManager.transact(function () {
-                if (afterRow && afterRow.parentNode) {
-                    afterRow.parentNode.insertBefore(newRow, afterRow.nextSibling);
+                if (refRow && refRow.parentNode) {
+                    const insertAt = position === 'before' ? refRow : refRow.nextSibling;
+                    refRow.parentNode.insertBefore(newRow, insertAt);
                 } else {
-                    const ctx = findActiveGridContext(editor);
+                    const body = editor.getBody();
+                    const ctx = findGridFromNode(body, editor.selection ? editor.selection.getNode() : null);
                     if (ctx.row && ctx.row.parentNode) {
                         ctx.row.parentNode.insertBefore(newRow, ctx.row.nextSibling);
                     } else {
@@ -310,322 +502,136 @@
 
             const firstCol = getDirectColumns(newRow)[0];
             if (firstCol && editor.selection) {
-                const targetP = firstCol.querySelector('p') || firstCol;
-                editor.selection.select(targetP, true);
+                const p = firstCol.querySelector('p') || firstCol;
+                editor.selection.select(p, true);
                 editor.selection.collapse(true);
             }
+            activeRow = newRow;
+            activeCol = firstCol || null;
             editor.nodeChanged();
             syncOverlay();
         }
 
         presets.forEach(function (preset) {
             const label = t(preset.key, preset.fallback);
-            quickbar.appendChild(createButton('mb-ve-btn', label, label, function () {
-                insertRowPreset(preset.spans, null);
+            quickbar.appendChild(createActionButton('mb-ve-btn', label, label, function () {
+                insertRowPreset(preset.spans, null, 'after');
             }));
         });
 
-        // Stage wrapper + overlay container sitting cleanly on top of TinyMCE
-        const stage = document.createElement('div');
-        stage.className = 'mb-ve-stage';
-        container.parentNode.insertBefore(quickbar, container);
-        container.parentNode.insertBefore(stage, container);
-        stage.appendChild(container);
-
-        const overlay = document.createElement('div');
-        overlay.className = 'mb-ve-overlay';
-        stage.appendChild(overlay);
-
-        // Active Row outline + toolbar
-        const rowBox = document.createElement('div');
-        rowBox.className = 'mb-ve-row-box mb-ve-hidden';
-        const rowBar = document.createElement('div');
-        rowBar.className = 'mb-ve-bar mb-ve-row-bar';
-
-        const rowTag = document.createElement('span');
-        rowTag.className = 'mb-ve-tag mb-ve-tag-row';
-        rowTag.textContent = t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ROW_LABEL', 'Row');
-        rowBar.appendChild(rowTag);
-
-        let activeRow = null;
-        let activeCol = null;
-        let isDragging = false;
-
-        rowBar.appendChild(createButton(
-            'mb-ve-icon-btn',
-            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADD_COL', '+ Column'),
-            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADD_COL', '+ Column'),
-            function () {
-                if (!activeRow) {
-                    return;
-                }
-                const doc = editor.getDoc();
-                const cols = getDirectColumns(activeRow);
-                const newCount = cols.length + 1;
-                const autoSpan = Math.max(1, Math.min(12, Math.floor(12 / newCount)));
-                let addedCol = null;
-                editor.undoManager.transact(function () {
-                    addedCol = createColumnElement(doc, autoSpan);
-                    activeRow.appendChild(addedCol);
-                });
-                if (addedCol && editor.selection) {
-                    editor.selection.select(addedCol.querySelector('p') || addedCol, true);
-                    editor.selection.collapse(true);
-                }
-                editor.nodeChanged();
-                syncOverlay();
+        function cancelHide() {
+            if (hideTimer !== null) {
+                window.clearTimeout(hideTimer);
+                hideTimer = null;
             }
-        ));
+        }
 
-        rowBar.appendChild(createButton(
-            'mb-ve-icon-btn',
-            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_EQUALIZE', 'Equalize'),
-            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_EQUALIZE_TITLE', 'Distribute widths evenly in row'),
-            function () {
-                if (!activeRow) {
-                    return;
+        function scheduleHide() {
+            cancelHide();
+            hideTimer = window.setTimeout(function () {
+                if (!pointerInOverlay && !isInteracting) {
+                    activeRow = null;
+                    activeCol = null;
+                    syncOverlay();
                 }
-                const cols = getDirectColumns(activeRow);
-                if (!cols.length) {
-                    return;
-                }
-                const even = Math.max(1, Math.min(12, Math.floor(12 / cols.length)));
-                const remainder = 12 - (even * cols.length);
-                editor.undoManager.transact(function () {
-                    cols.forEach(function (colEl, idx) {
-                        const target = idx === cols.length - 1 && even * cols.length <= 12
-                            ? even + Math.max(0, remainder)
-                            : even;
-                        setColSpan(colEl, target);
-                    });
-                });
-                editor.nodeChanged();
-                syncOverlay();
-            }
-        ));
-
-        rowBar.appendChild(createButton(
-            'mb-ve-icon-btn',
-            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADD_ROW_BELOW', '+ Row below'),
-            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADD_ROW_BELOW', '+ Row below'),
-            function () {
-                if (!activeRow) {
-                    return;
-                }
-                insertRowPreset([6, 6], activeRow);
-            }
-        ));
-
-        rowBar.appendChild(createButton(
-            'mb-ve-icon-btn mb-ve-icon-btn-danger',
-            '',
-            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_DEL_ROW', 'Delete row'),
-            function () {
-                if (!activeRow || !activeRow.parentNode) {
-                    return;
-                }
-                const rowToRemove = activeRow;
-                activeRow = null;
-                activeCol = null;
-                editor.undoManager.transact(function () {
-                    rowToRemove.parentNode.removeChild(rowToRemove);
-                });
-                editor.nodeChanged();
-                syncOverlay();
-            },
-            'fa-solid fa-trash'
-        ));
-
-        rowBox.appendChild(rowBar);
-        overlay.appendChild(rowBox);
-
-        // Active Column outline + toolbar + drag handle
-        const colBox = document.createElement('div');
-        colBox.className = 'mb-ve-col-box mb-ve-hidden';
-        const colBar = document.createElement('div');
-        colBar.className = 'mb-ve-bar mb-ve-col-bar';
-
-        const colTag = document.createElement('span');
-        colTag.className = 'mb-ve-tag';
-        colTag.textContent = 'col-md-12';
-
-        colBar.appendChild(createButton(
-            'mb-ve-icon-btn',
-            '-',
-            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COL_DEC', 'Decrease column width'),
-            function () {
-                if (!activeCol) {
-                    return;
-                }
-                const next = Math.max(1, getColSpan(activeCol) - 1);
-                editor.undoManager.transact(function () {
-                    setColSpan(activeCol, next);
-                });
-                editor.nodeChanged();
-                syncOverlay();
-            }
-        ));
-
-        colBar.appendChild(colTag);
-
-        colBar.appendChild(createButton(
-            'mb-ve-icon-btn',
-            '+',
-            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COL_INC', 'Increase column width'),
-            function () {
-                if (!activeCol) {
-                    return;
-                }
-                const next = Math.min(12, getColSpan(activeCol) + 1);
-                editor.undoManager.transact(function () {
-                    setColSpan(activeCol, next);
-                });
-                editor.nodeChanged();
-                syncOverlay();
-            }
-        ));
-
-        colBar.appendChild(createButton(
-            'mb-ve-icon-btn',
-            '',
-            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COL_LEFT', 'Move column left'),
-            function () {
-                if (!activeCol || !activeRow) {
-                    return;
-                }
-                const prev = activeCol.previousElementSibling;
-                if (!prev || !isColElement(prev)) {
-                    return;
-                }
-                editor.undoManager.transact(function () {
-                    activeRow.insertBefore(activeCol, prev);
-                });
-                editor.nodeChanged();
-                syncOverlay();
-            },
-            'fa-solid fa-arrow-left'
-        ));
-
-        colBar.appendChild(createButton(
-            'mb-ve-icon-btn',
-            '',
-            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COL_RIGHT', 'Move column right'),
-            function () {
-                if (!activeCol || !activeRow) {
-                    return;
-                }
-                const next = activeCol.nextElementSibling;
-                if (!next || !isColElement(next)) {
-                    return;
-                }
-                editor.undoManager.transact(function () {
-                    activeRow.insertBefore(next, activeCol);
-                });
-                editor.nodeChanged();
-                syncOverlay();
-            },
-            'fa-solid fa-arrow-right'
-        ));
-
-        colBar.appendChild(createButton(
-            'mb-ve-icon-btn mb-ve-icon-btn-danger',
-            '',
-            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_DEL_COL', 'Delete column'),
-            function () {
-                if (!activeCol || !activeRow) {
-                    return;
-                }
-                const colToRemove = activeCol;
-                const sibling = colToRemove.previousElementSibling || colToRemove.nextElementSibling;
-                const parentRow = activeRow;
-                activeCol = null;
-                editor.undoManager.transact(function () {
-                    parentRow.removeChild(colToRemove);
-                    if (!getDirectColumns(parentRow).length && parentRow.parentNode) {
-                        parentRow.parentNode.removeChild(parentRow);
-                        activeRow = null;
-                    }
-                });
-                if (sibling && isColElement(sibling) && editor.selection) {
-                    editor.selection.select(sibling, true);
-                    editor.selection.collapse(true);
-                }
-                editor.nodeChanged();
-                syncOverlay();
-            },
-            'fa-solid fa-xmark'
-        ));
-
-        const resizeHandle = document.createElement('div');
-        resizeHandle.className = 'mb-ve-resize-handle';
-        resizeHandle.title = t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_DRAG_RESIZE', 'Drag to resize column');
-        resizeHandle.setAttribute('role', 'separator');
-        resizeHandle.setAttribute('aria-orientation', 'vertical');
-
-        const dragTooltip = document.createElement('span');
-        dragTooltip.className = 'mb-ve-drag-tooltip mb-ve-hidden';
-        resizeHandle.appendChild(dragTooltip);
-
-        colBox.appendChild(colBar);
-        colBox.appendChild(resizeHandle);
-        overlay.appendChild(colBox);
-
-        function setBoxVars(el, left, top, width, height) {
-            el.style.setProperty('--mb-left', Math.round(left) + 'px');
-            el.style.setProperty('--mb-top', Math.round(top) + 'px');
-            el.style.setProperty('--mb-width', Math.max(0, Math.round(width)) + 'px');
-            el.style.setProperty('--mb-height', Math.max(0, Math.round(height)) + 'px');
+            }, 200);
         }
 
         function syncOverlay() {
             const iframe = editor.iframeElement || (editor.getWin() && editor.getWin().frameElement);
-            if (!iframe || !activeRow || !editor.getBody().contains(activeRow)) {
-                if (!isDragging) {
-                    const ctx = findActiveGridContext(editor);
-                    activeRow = ctx.row;
-                    activeCol = ctx.col;
-                }
-            }
-
-            if (!iframe || !activeRow || !editor.getBody().contains(activeRow)) {
+            const body = editor.getBody();
+            if (!iframe || !body) {
                 rowBox.classList.add('mb-ve-hidden');
                 colBox.classList.add('mb-ve-hidden');
                 return;
             }
 
-            const stageRect = stage.getBoundingClientRect();
             const iframeRect = iframe.getBoundingClientRect();
-            const offsetX = iframeRect.left - stageRect.left;
-            const offsetY = iframeRect.top - stageRect.top;
+            if (iframeRect.width === 0 || iframeRect.height === 0) {
+                rowBox.classList.add('mb-ve-hidden');
+                colBox.classList.add('mb-ve-hidden');
+                return;
+            }
+
+            overlay.style.setProperty('--mb-vp-left', Math.round(iframeRect.left) + 'px');
+            overlay.style.setProperty('--mb-vp-top', Math.round(iframeRect.top) + 'px');
+            overlay.style.setProperty('--mb-vp-w', Math.round(iframeRect.width) + 'px');
+            overlay.style.setProperty('--mb-vp-h', Math.round(iframeRect.height) + 'px');
+
+            if (!activeRow || !body.contains(activeRow)) {
+                rowBox.classList.add('mb-ve-hidden');
+                colBox.classList.add('mb-ve-hidden');
+                return;
+            }
 
             const rRect = activeRow.getBoundingClientRect();
-            rowBox.classList.remove('mb-ve-hidden');
-            setBoxVars(rowBox, offsetX + rRect.left, offsetY + rRect.top, rRect.width, rRect.height);
+            if (rRect.bottom < 0 || rRect.top > iframeRect.height) {
+                rowBox.classList.add('mb-ve-hidden');
+                colBox.classList.add('mb-ve-hidden');
+                return;
+            }
 
-            if (activeCol && editor.getBody().contains(activeCol)) {
+            rowBox.classList.remove('mb-ve-hidden');
+            setBoxVars(rowBox, rRect.left, rRect.top, rRect.width, rRect.height);
+
+            if (activeCol && body.contains(activeCol)) {
                 const cRect = activeCol.getBoundingClientRect();
                 const span = getColSpan(activeCol);
-                colTag.textContent = 'col-md-' + span;
-                dragTooltip.textContent = 'col-md-' + span + ' (' + span + '/12)';
+                spanBadge.textContent = String(span);
+                dragTooltip.textContent = span + '/12';
                 colBox.classList.remove('mb-ve-hidden');
-                setBoxVars(colBox, offsetX + cRect.left, offsetY + cRect.top, cRect.width, cRect.height);
+                setBoxVars(colBox, cRect.left, cRect.top, cRect.width, cRect.height);
             } else {
                 colBox.classList.add('mb-ve-hidden');
             }
         }
 
-        function refreshSelection() {
-            if (isDragging) {
-                return;
-            }
-            ensureEditorGridCss(editor);
-            const ctx = findActiveGridContext(editor);
-            activeRow = ctx.row;
-            activeCol = ctx.col;
-            syncOverlay();
+        // Hover activation inside editor iframe
+        const editorDoc = editor.getDoc();
+        if (editorDoc) {
+            editorDoc.addEventListener('mousemove', function (e) {
+                if (isInteracting || rafPending) {
+                    return;
+                }
+                rafPending = true;
+                window.requestAnimationFrame(function () {
+                    rafPending = false;
+                    if (isInteracting) {
+                        return;
+                    }
+                    ensureEditorGridCss(editor);
+                    const ctx = findGridFromNode(editor.getBody(), e.target);
+                    if (ctx.row) {
+                        cancelHide();
+                        activeRow = ctx.row;
+                        activeCol = ctx.col;
+                        syncOverlay();
+                    } else if (!pointerInOverlay) {
+                        scheduleHide();
+                    }
+                });
+            }, { passive: true });
+
+            editorDoc.addEventListener('mouseleave', function () {
+                if (!isInteracting && !pointerInOverlay) {
+                    scheduleHide();
+                }
+            }, { passive: true });
         }
 
-        // Dynamic edge-drag column resizing
+        overlay.addEventListener('pointerenter', function () {
+            pointerInOverlay = true;
+            cancelHide();
+        });
+
+        overlay.addEventListener('pointerleave', function () {
+            pointerInOverlay = false;
+            if (!isInteracting) {
+                scheduleHide();
+            }
+        });
+
+        // Right-midpoint fluid resize (cooperatively adjusts adjacent sibling if present unless Shift is held)
         resizeHandle.addEventListener('pointerdown', function (e) {
             if (!activeCol || !activeRow) {
                 return;
@@ -633,7 +639,7 @@
             e.preventDefault();
             e.stopPropagation();
 
-            isDragging = true;
+            isInteracting = true;
             resizeHandle.classList.add('is-dragging');
             dragTooltip.classList.remove('mb-ve-hidden');
 
@@ -641,15 +647,30 @@
             const targetRow = activeRow;
             const startX = e.clientX;
             const startSpan = getColSpan(targetCol);
+            const nextSibling = targetCol.nextElementSibling;
+            const nextCol = (nextSibling && isColElement(nextSibling)) ? nextSibling : null;
+            const nextStartSpan = nextCol ? getColSpan(nextCol) : 0;
             const rowWidth = Math.max(120, targetRow.getBoundingClientRect().width);
             const stepPx = rowWidth / 12;
             let lastSpan = startSpan;
 
             function onMove(moveEvent) {
-                const deltaCols = Math.round((moveEvent.clientX - startX) / stepPx);
-                const nextSpan = Math.max(1, Math.min(12, startSpan + deltaCols));
-                if (nextSpan !== lastSpan) {
-                    lastSpan = setColSpan(targetCol, nextSpan);
+                const rawDelta = Math.round((moveEvent.clientX - startX) / stepPx);
+                let nextTargetSpan;
+
+                if (nextCol && !moveEvent.shiftKey && (startSpan + nextStartSpan) <= 12) {
+                    const combined = startSpan + nextStartSpan;
+                    nextTargetSpan = Math.max(1, Math.min(combined - 1, startSpan + rawDelta));
+                    const nextSiblingSpan = combined - nextTargetSpan;
+                    if (nextTargetSpan !== lastSpan) {
+                        lastSpan = setColSpan(targetCol, nextTargetSpan);
+                        setColSpan(nextCol, nextSiblingSpan);
+                    }
+                } else {
+                    nextTargetSpan = Math.max(1, Math.min(12, startSpan + rawDelta));
+                    if (nextTargetSpan !== lastSpan) {
+                        lastSpan = setColSpan(targetCol, nextTargetSpan);
+                    }
                 }
                 syncOverlay();
             }
@@ -658,7 +679,7 @@
                 window.removeEventListener('pointermove', onMove, true);
                 window.removeEventListener('pointerup', onUp, true);
                 window.removeEventListener('pointercancel', onUp, true);
-                isDragging = false;
+                isInteracting = false;
                 resizeHandle.classList.remove('is-dragging');
                 dragTooltip.classList.add('mb-ve-hidden');
 
@@ -674,28 +695,124 @@
             window.addEventListener('pointercancel', onUp, true);
         });
 
-        editor.on('NodeChange keyup click focus SetContent', refreshSelection);
+        // Drag-and-drop column reordering inside the row
+        colDragHandle.addEventListener('pointerdown', function (e) {
+            if (!activeCol || !activeRow) {
+                return;
+            }
+            const cols = getDirectColumns(activeRow);
+            if (cols.length < 2) {
+                return;
+            }
+            e.preventDefault();
+            e.stopPropagation();
+
+            isInteracting = true;
+            colDragHandle.classList.add('is-dragging');
+
+            const draggedCol = activeCol;
+            const parentRow = activeRow;
+            const iframe = editor.iframeElement || (editor.getWin() && editor.getWin().frameElement);
+            const iframeRect = iframe.getBoundingClientRect();
+            let dropTargetCol = null;
+            let insertBefore = true;
+
+            function onMove(moveEvent) {
+                const cursorX = moveEvent.clientX - iframeRect.left;
+                const currentCols = getDirectColumns(parentRow);
+                let bestCol = null;
+                let bestBefore = true;
+                let bestDist = Infinity;
+
+                currentCols.forEach(function (col) {
+                    const rect = col.getBoundingClientRect();
+                    const distLeft = Math.abs(cursorX - rect.left);
+                    const distRight = Math.abs(cursorX - rect.right);
+                    if (distLeft < bestDist) {
+                        bestDist = distLeft;
+                        bestCol = col;
+                        bestBefore = true;
+                    }
+                    if (distRight < bestDist) {
+                        bestDist = distRight;
+                        bestCol = col;
+                        bestBefore = false;
+                    }
+                });
+
+                if (bestCol) {
+                    dropTargetCol = bestCol;
+                    insertBefore = bestBefore;
+                    const rect = bestCol.getBoundingClientRect();
+                    const lineX = bestBefore ? rect.left : rect.right;
+                    dropLine.style.setProperty('--mb-drop-left', Math.round(lineX - 1) + 'px');
+                    dropLine.style.setProperty('--mb-drop-top', Math.round(rect.top) + 'px');
+                    dropLine.style.setProperty('--mb-drop-height', Math.round(rect.height) + 'px');
+                    dropLine.classList.remove('mb-ve-hidden');
+                }
+            }
+
+            function onUp() {
+                window.removeEventListener('pointermove', onMove, true);
+                window.removeEventListener('pointerup', onUp, true);
+                window.removeEventListener('pointercancel', onUp, true);
+                isInteracting = false;
+                colDragHandle.classList.remove('is-dragging');
+                dropLine.classList.add('mb-ve-hidden');
+
+                if (dropTargetCol && dropTargetCol !== draggedCol) {
+                    const refNode = insertBefore ? dropTargetCol : dropTargetCol.nextSibling;
+                    if (refNode !== draggedCol) {
+                        editor.undoManager.transact(function () {
+                            parentRow.insertBefore(draggedCol, refNode);
+                        });
+                        editor.nodeChanged();
+                    }
+                }
+                syncOverlay();
+            }
+
+            window.addEventListener('pointermove', onMove, true);
+            window.addEventListener('pointerup', onUp, true);
+            window.addEventListener('pointercancel', onUp, true);
+        });
+
+        editor.on('NodeChange keyup focus SetContent', function () {
+            if (isInteracting) {
+                return;
+            }
+            ensureEditorGridCss(editor);
+            const ctx = findGridFromNode(editor.getBody(), editor.selection ? editor.selection.getNode() : null);
+            if (ctx.row) {
+                activeRow = ctx.row;
+                activeCol = ctx.col;
+                syncOverlay();
+            }
+        });
 
         const editorWin = editor.getWin();
         if (editorWin) {
             editorWin.addEventListener('scroll', syncOverlay, { passive: true });
         }
-        window.addEventListener('scroll', syncOverlay, { passive: true });
+        window.addEventListener('scroll', syncOverlay, true);
         window.addEventListener('resize', syncOverlay, { passive: true });
 
-        if (typeof ResizeObserver === 'function') {
-            const ro = new ResizeObserver(syncOverlay);
-            ro.observe(stage);
-        }
-
-        // Remove temporary editor stylesheet before TinyMCE serializes HTML
         editor.on('GetContent', function (ev) {
             if (ev && typeof ev.content === 'string') {
                 ev.content = ev.content.replace(/<style[^>]*id=["']mb-inline-grid-css["'][^>]*>[\s\S]*?<\/style>/gi, '');
             }
         });
 
-        refreshSelection();
+        editor.on('remove', function () {
+            window.removeEventListener('scroll', syncOverlay, true);
+            window.removeEventListener('resize', syncOverlay, { passive: true });
+            if (overlay.parentNode) {
+                overlay.parentNode.removeChild(overlay);
+            }
+            if (quickbar.parentNode) {
+                quickbar.parentNode.removeChild(quickbar);
+            }
+        });
     }
 
     function scanEditors() {
