@@ -23,6 +23,16 @@ $ratio       = strtolower(trim((string) ($data['ratio'] ?? '16x9')));
 $poster      = trim((string) ($data['poster'] ?? ''));
 $consentMode = (string) ($data['require_consent'] ?? 'auto');
 $transcript  = trim((string) ($data['transcript'] ?? ''));
+$iframeTitle = $title;
+
+if ($url !== '' && str_contains(strtolower($url), '<iframe')) {
+    if (preg_match('/\bsrc\s*=\s*["\']([^"\']+)["\']/i', $url, $sm)) {
+        $url = trim(html_entity_decode($sm[1], \ENT_QUOTES, 'UTF-8'));
+    }
+    if ($iframeTitle === '' && preg_match('/\btitle\s*=\s*["\']([^"\']+)["\']/i', $url . ' ' . (string) ($data['url'] ?? ''), $tm)) {
+        $iframeTitle = trim(html_entity_decode($tm[1], \ENT_QUOTES, 'UTF-8'));
+    }
+}
 
 $ratioClass = match ($ratio) {
     '1x1'   => 'ratio ratio-1x1',
@@ -90,9 +100,9 @@ if ($provider === 'youtube' && preg_match('~(?:youtube\.com/(?:watch\?.*v=|embed
 <?php else : ?>
     <?php
     $iframe = '<div class="' . htmlspecialchars($ratioClass, \ENT_QUOTES, 'UTF-8') . ' rounded overflow-hidden">'
-        . '<iframe src="' . htmlspecialchars($embedUrl, \ENT_QUOTES, 'UTF-8')
-        . '" title="' . htmlspecialchars($title !== '' ? $title : $providerLabel, \ENT_QUOTES, 'UTF-8')
-        . '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"'
+        . '<iframe width="1280" height="720" src="' . htmlspecialchars($embedUrl, \ENT_QUOTES, 'UTF-8')
+        . '" title="' . htmlspecialchars($iframeTitle !== '' ? $iframeTitle : $providerLabel, \ENT_QUOTES, 'UTF-8')
+        . '" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"'
         . ' referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>';
 
     echo ConsentHelper::renderGate(

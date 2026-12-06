@@ -1997,23 +1997,33 @@
     }
 
     function parseRatioVideo(rawUrl) {
-        const val = (rawUrl || '').trim();
+        let val = (rawUrl || '').trim();
         if (!val) {
             return null;
         }
+        let extractedTitle = '';
+        if (/<iframe\b/i.test(val)) {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = val;
+            const pastedIfr = tmp.querySelector('iframe');
+            if (pastedIfr) {
+                val = (pastedIfr.getAttribute('src') || val).trim();
+                extractedTitle = (pastedIfr.getAttribute('title') || '').trim();
+            }
+        }
         const ytMatch = val.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
         if (ytMatch) {
-            return { kind: 'iframe', src: 'https://www.youtube.com/embed/' + ytMatch[1] };
+            return { kind: 'iframe', src: 'https://www.youtube.com/embed/' + ytMatch[1], title: extractedTitle };
         }
         const vmMatch = val.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([a-zA-Z0-9]+))?/);
         if (vmMatch) {
             const hash = vmMatch[2] ? '?h=' + vmMatch[2] : '';
-            return { kind: 'iframe', src: 'https://player.vimeo.com/video/' + vmMatch[1] + hash };
+            return { kind: 'iframe', src: 'https://player.vimeo.com/video/' + vmMatch[1] + hash, title: extractedTitle };
         }
         if (/\.(mp4|webm|ogg)(\?|#|$)/i.test(val) || val.startsWith('images/') || val.startsWith('/')) {
-            return { kind: 'video', src: val };
+            return { kind: 'video', src: val, title: extractedTitle };
         }
-        return { kind: 'iframe', src: val };
+        return { kind: 'iframe', src: val, title: extractedTitle };
     }
 
     function parseRatioMap(rawInput, zoomVal) {
@@ -2171,8 +2181,11 @@
                             replaceInnerChild(box);
                         } else if (kd.id === 'video') {
                             const ifr = doc.createElement('iframe');
+                            ifr.setAttribute('width', '1280');
+                            ifr.setAttribute('height', '720');
                             ifr.setAttribute('src', 'https://www.youtube.com/embed/aqz-KE-bpKQ');
                             ifr.setAttribute('title', t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RATIO_TYPE_VIDEO', 'Video'));
+                            ifr.setAttribute('frameborder', '0');
                             ifr.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
                             ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
                             ifr.setAttribute('allowfullscreen', '');
@@ -2228,8 +2241,11 @@
                             replaceInnerChild(vid);
                         } else {
                             const ifr = doc.createElement('iframe');
+                            ifr.setAttribute('width', '1280');
+                            ifr.setAttribute('height', '720');
                             ifr.setAttribute('src', parsed.src);
-                            ifr.setAttribute('title', t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RATIO_TYPE_VIDEO', 'Video'));
+                            ifr.setAttribute('title', parsed.title || t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RATIO_TYPE_VIDEO', 'Video'));
+                            ifr.setAttribute('frameborder', '0');
                             ifr.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
                             ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
                             ifr.setAttribute('allowfullscreen', '');

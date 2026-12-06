@@ -39,25 +39,35 @@
   }
 
   function buildVideoRatioHtml(rawUrl, ratio) {
-    const val = (rawUrl || '').trim();
+    let val = (rawUrl || '').trim();
+    let customTitle = '';
+    if (/<iframe\b/i.test(val)) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = val;
+      const ifr = tmp.querySelector('iframe');
+      if (ifr) {
+        val = (ifr.getAttribute('src') || val).trim();
+        customTitle = (ifr.getAttribute('title') || '').trim();
+      }
+    }
     const cls = ratio === '9x16'
       ? 'ratio my-3 rounded overflow-hidden mx-auto" style="--bs-aspect-ratio:177.78%;max-width:420px;'
       : 'ratio ratio-' + ratio + ' my-3 rounded overflow-hidden';
 
     const ytMatch = val.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
-    const attrs = 'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"';
+    const attrs = 'width="1280" height="720" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"';
     if (ytMatch) {
-      return '<div class="' + cls + '"><iframe src="https://www.youtube.com/embed/' + ytMatch[1] + '" title="YouTube" ' + attrs + '></iframe></div>';
+      return '<div class="' + cls + '"><iframe ' + attrs + ' src="https://www.youtube.com/embed/' + ytMatch[1] + '" title="' + escAttr(customTitle || 'YouTube') + '"></iframe></div>';
     }
     const vmMatch = val.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([a-zA-Z0-9]+))?/);
     if (vmMatch) {
       const h = vmMatch[2] ? '?h=' + vmMatch[2] : '';
-      return '<div class="' + cls + '"><iframe src="https://player.vimeo.com/video/' + vmMatch[1] + h + '" title="Vimeo" ' + attrs + '></iframe></div>';
+      return '<div class="' + cls + '"><iframe ' + attrs + ' src="https://player.vimeo.com/video/' + vmMatch[1] + h + '" title="' + escAttr(customTitle || 'Vimeo') + '"></iframe></div>';
     }
     if (/\.(mp4|webm|ogg)(\?|#|$)/i.test(val) || val.startsWith('images/') || val.startsWith('/')) {
       return '<div class="' + cls + '"><video class="w-100 h-100" controls playsinline preload="metadata"><source src="' + escAttr(val) + '"></video></div>';
     }
-    return '<div class="' + cls + '"><iframe src="' + escAttr(val) + '" title="Video" ' + attrs + '></iframe></div>';
+    return '<div class="' + cls + '"><iframe ' + attrs + ' src="' + escAttr(val) + '" title="' + escAttr(customTitle || 'Video') + '"></iframe></div>';
   }
 
   function buildMapRatioHtml(rawInput, ratio) {
