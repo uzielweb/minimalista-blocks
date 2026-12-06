@@ -178,6 +178,11 @@ final class MinimalistaBlocks extends CMSPlugin implements SubscriberInterface
 
         $context = $this->normalizeContext($event->getContext());
 
+        // 0. Strip TinyMCE's empty sandbox="" attribute on trusted video & map embeds
+        if (str_contains($item->text, '<iframe') && stripos($item->text, 'sandbox') !== false) {
+            $item->text = $this->stripTrustedEmptySandbox($item->text);
+        }
+
         // 1. Process dynamic saved layout shortcodes: {mblock_layout id="X"} or {mblock_layout alias="foo"}
         if (str_contains($item->text, '{mblock_layout')) {
             $item->text = $this->processLayoutShortcodes($item->text);
@@ -220,6 +225,27 @@ final class MinimalistaBlocks extends CMSPlugin implements SubscriberInterface
             'replace' => $html,
             default   => $item->text . $html,
         };
+    }
+
+    private function stripTrustedEmptySandbox(string $html): string
+    {
+        return preg_replace_callback(
+            '/<iframe\b[^>]*>/i',
+            static function (array $matches): string {
+                $tag = $matches[0];
+                if (!preg_match('/\bsrc\s*=\s*["\']([^"\']+)["\']/i', $tag, $srcMatch)) {
+                    return $tag;
+                }
+
+                $src = $srcMatch[1];
+                if (!preg_match('~^https://(?:www\.youtube\.com/embed/|player\.vimeo\.com/video/|maps\.google\.com/maps|www\.google\.com/maps|www\.openstreetmap\.org/export/embed\.html)~i', $src)) {
+                    return $tag;
+                }
+
+                return preg_replace('/\s+sandbox(?:\s*=\s*(?:""|\'\'))?(?=[\s>])/i', '', $tag) ?? $tag;
+            },
+            $html
+        ) ?? $html;
     }
 
     private function processLayoutShortcodes(string $text): string

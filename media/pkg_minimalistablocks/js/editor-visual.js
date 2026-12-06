@@ -1656,7 +1656,18 @@
             if (ev && typeof ev.content === 'string') {
                 ev.content = ev.content
                     .replace(/<style[^>]*id=["']mb-inline-grid-css["'][^>]*>[\s\S]*?<\/style>/gi, '')
-                    .replace(/<span[^>]*class=["'][^"']*mb-ve-yt-poster[^"']*["'][^>]*>[\s\S]*?<\/span>/gi, '');
+                    .replace(/<span[^>]*class=["'][^"']*mb-ve-yt-poster[^"']*["'][^>]*>[\s\S]*?<\/span>/gi, '')
+                    .replace(/<iframe\b[^>]*>/gi, function (tag) {
+                        const srcMatch = tag.match(/\bsrc\s*=\s*["']([^"']+)["']/i);
+                        if (!srcMatch) {
+                            return tag;
+                        }
+                        const src = srcMatch[1];
+                        if (!/^https:\/\/(?:www\.youtube\.com\/embed\/|player\.vimeo\.com\/video\/|maps\.google\.com\/maps|www\.google\.com\/maps|www\.openstreetmap\.org\/export\/embed\.html)/i.test(src)) {
+                            return tag;
+                        }
+                        return tag.replace(/\s+sandbox(?:\s*=\s*(?:""|''))?(?=[\s>])/gi, '');
+                    });
             }
         });
 
