@@ -1,23 +1,44 @@
 <?php
+/**
+ * @package     MinimalistaBlocks
+ * @subpackage  Layouts
+ * @copyright   Copyright (C) 2026 UzielWeb
+ * @license     GNU General Public License version 3 or later
+ */
+
 declare(strict_types=1);
-use Joomla\CMS\Captcha\Captcha;
+
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Uzielweb\Library\MinimalistaBlocks\Security\CaptchaHelper;
+
 \defined('_JEXEC') or die;
+
 /** @var array $displayData */
 $uid          = (string) ($displayData['uid'] ?? 'mb_form');
-$data         = $displayData['data'] ?? [];
+$data         = \is_array($displayData['data'] ?? null) ? $displayData['data'] : [];
 $title        = trim((string) ($data['title'] ?? ''));
 $recipients   = trim((string) ($data['recipients'] ?? ''));
 $subject      = trim((string) ($data['subject'] ?? ''));
 $submitText   = trim((string) ($data['submit_text'] ?? ''));
-$privacyCheck = !empty($data['privacy_check']) && $data['privacy_check'] !== '0';
+$privacyCheck = !isset($data['privacy_check']) || (!empty($data['privacy_check']) && $data['privacy_check'] !== '0');
 $fields       = \array_slice(\is_array($data['fields'] ?? null) ? $data['fields'] : [], 0, 20);
+
 if ($fields === []) {
-    return;
+    $fields = [
+        ['label' => Text::_('LIB_MBLOCKS_FIELD_NAME'), 'field_type' => 'text', 'required' => '1'],
+        ['label' => Text::_('LIB_MBLOCKS_FORM_EMAIL'), 'field_type' => 'email', 'required' => '1'],
+        ['label' => Text::_('LIB_MBLOCKS_FIELD_MESSAGE'), 'field_type' => 'textarea', 'required' => '1'],
+    ];
 }
-$actionUrl = Route::_('index.php?option=com_minimalistablocks&task=action.submitForm&format=json');
+
+$actionUrl  = Route::_('index.php?option=com_minimalistablocks&task=action.submitForm&format=json');
+$signedMeta = CaptchaHelper::signMeta([
+    'recipients' => $recipients,
+    'subject'    => $subject,
+]);
+$captchaHtml = CaptchaHelper::renderWidget('mb_captcha', $uid . '-captcha');
 ?>
 <?php if ($title !== '') : ?><h2 class="h3 mb-3"><?php echo htmlspecialchars($title, \ENT_QUOTES, 'UTF-8'); ?></h2><?php endif; ?>
 <form action="<?php echo htmlspecialchars($actionUrl, \ENT_QUOTES, 'UTF-8'); ?>" method="post" class="vstack gap-3" data-mb-ajax-form="1">
@@ -56,20 +77,13 @@ $actionUrl = Route::_('index.php?option=com_minimalistablocks&task=action.submit
         </div>
     <?php endif; ?>
 
-    <?php
-    try {
-        $pow = Captcha::getInstance('pow');
-        if ($pow !== null) {
-            echo $pow->display($uid . '_pow', $uid . '-pow', '');
-        }
-    } catch (\Throwable) {
-        // POW Captcha optional if disabled in site configuration.
-    }
-    ?>
+    <?php if ($captchaHtml !== '') : ?>
+        <div class="mblock-captcha-wrap"><?php echo $captchaHtml; ?></div>
+    <?php endif; ?>
 
     <input type="hidden" name="_mb_ts" value="<?php echo time(); ?>">
-    <input type="hidden" name="_mb_recipients" value="<?php echo htmlspecialchars(base64_encode($recipients), \ENT_QUOTES, 'UTF-8'); ?>">
-    <input type="hidden" name="_mb_subject" value="<?php echo htmlspecialchars($subject, \ENT_QUOTES, 'UTF-8'); ?>">
+    <input type="hidden" name="_mb_meta" value="<?php echo htmlspecialchars($signedMeta['payload'], \ENT_QUOTES, 'UTF-8'); ?>">
+    <input type="hidden" name="_mb_sig" value="<?php echo htmlspecialchars($signedMeta['sig'], \ENT_QUOTES, 'UTF-8'); ?>">
     <?php echo HTMLHelper::_('form.token'); ?>
 
     <div>

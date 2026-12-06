@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace Uzielweb\Component\MinimalistaBlocks\Site\Controller;
 
-use Joomla\CMS\Captcha\Captcha;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Mail\MailerFactoryInterface;
@@ -20,12 +19,14 @@ use Joomla\CMS\Session\Session;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Uzielweb\Library\MinimalistaBlocks\Helper\ConfigHelper;
+use Uzielweb\Library\MinimalistaBlocks\Security\CaptchaHelper;
 use Uzielweb\Library\MinimalistaBlocks\Security\CryptoHelper;
 
 \defined('_JEXEC') or die;
 
 /**
- * Frontend AJAX endpoints for contact forms and Mailchimp newsletter subscriptions.
+ * Frontend AJAX endpoints for contact forms and Mailchimp newsletter subscriptions
+ * backed by Joomla MailerFactoryInterface, HMAC metadata signing, and POW/Captcha verification.
  */
 class ActionController extends BaseController
 {
@@ -66,28 +67,38 @@ class ActionController extends BaseController
             return;
         }
 
-        // Verify native Joomla 6 POW Captcha if enabled
-        try {
-            $pow = Captcha::getInstance('pow');
-            if ($pow !== null && !$pow->checkAnswer('')) {
-                $this->sendJson(false, Text::_('COM_MINIMALISTABLOCKS_ERR_CAPTCHA'));
+        // Verify native Joomla 6 POW Captcha (powcaptcha) or configured site Captcha provider
+        if (!CaptchaHelper::verifyAnswer('mb_captcha')) {
+            $this->sendJson(false, Text::_('COM_MINIMALISTABLOCKS_ERR_CAPTCHA'));
 
-                return;
-            }
-        } catch (\Throwable) {
-            // Optional if POW captcha plugin is disabled.
+            return;
         }
 
-        $fields         = $input->post->get('fields', [], 'array');
-        $rawRecipients  = base64_decode((string) $input->post->getString('_mb_recipients', ''), true) ?: '';
-        $recipients     = \array_slice(array_filter(array_map('trim', explode(',', $rawRecipients))), 0, 3);
+        if ((int) $this->app->get('mailonline', 1) !== 1) {
+            $this->sendJson(false, Text::_('COM_MINIMALISTABLOCKS_ERR_MAIL_DISABLED'));
+
+            return;
+        }
+
+        // Verify HMAC-signed metadata; never trust unsigned client-supplied recipients
+        $metaPayload   = (string) $input->post->getString('_mb_meta', '');
+        $metaSig       = (string) $input->post->getString('_mb_sig', '');
+        $verifiedMeta  = CaptchaHelper::verifyMeta($metaPayload, $metaSig);
+        $rawRecipients = $verifiedMeta !== null ? trim((string) ($verifiedMeta['recipients'] ?? '')) : '';
+        $subject       = $verifiedMeta !== null ? trim((string) ($verifiedMeta['subject'] ?? '')) : '';
+
+        $recipients = \array_slice(array_filter(array_map('trim', explode(',', $rawRecipients))), 0, 3);
         if ($recipients === []) {
-            $fallback = trim((string) ConfigHelper::getParams()->get('business_email', $this->app->get('mailfrom', '')));
+            $fallback = trim((string) ConfigHelper::getParams()->get('business_email', ''));
+            if ($fallback === '') {
+                $fallback = trim((string) $this->app->get('mailfrom', ''));
+            }
             if ($fallback !== '') {
                 $recipients = [$fallback];
             }
         }
 
+        $fields          = $input->post->get('fields', [], 'array');
         $validRecipients = array_values(array_filter($recipients, static fn (string $email): bool => filter_var($email, \FILTER_VALIDATE_EMAIL) !== false));
         if ($validRecipients === [] || $fields === []) {
             $this->sendJson(false, Text::_('LIB_MBLOCKS_FORM_ERROR'));
@@ -95,27 +106,40 @@ class ActionController extends BaseController
             return;
         }
 
-        $subject = trim((string) $input->post->getString('_mb_subject', ''));
         if ($subject === '') {
             $subject = (string) $this->app->get('sitename', 'Joomla') . ' - ' . Text::_('COM_MINIMALISTABLOCKS_FORM_SUBJECT_DEFAULT');
         }
 
         $bodyLines = [];
+        $replyTo   = '';
         foreach ($fields as $label => $value) {
-            $bodyLines[] = strip_tags((string) $label) . ': ' . strip_tags((string) $value);
+            $cleanVal = trim(strip_tags((string) $value));
+            if ($replyTo === '' && filter_var($cleanVal, \FILTER_VALIDATE_EMAIL) !== false) {
+                $replyTo = $cleanVal;
+            }
+            $bodyLines[] = strip_tags((string) $label) . ': ' . $cleanVal;
         }
         $body = implode("\n", $bodyLines);
 
         try {
             $mailer = Factory::getContainer()->get(MailerFactoryInterface::class)->createMailer();
-            $mailer->setSender([$this->app->get('mailfrom'), $this->app->get('fromname')]);
+            $mailer->setSender([(string) $this->app->get('mailfrom'), (string) $this->app->get('fromname')]);
+            if ($replyTo !== '') {
+                $mailer->addReplyTo($replyTo);
+            }
             foreach ($validRecipients as $to) {
                 $mailer->addRecipient($to);
             }
             $mailer->setSubject($subject);
             $mailer->isHtml(false);
             $mailer->setBody($body);
-            $mailer->Send();
+            $sent = $mailer->Send();
+
+            if ($sent !== true) {
+                $this->sendJson(false, Text::_('LIB_MBLOCKS_FORM_ERROR'));
+
+                return;
+            }
 
             $this->sendJson(true, Text::_('LIB_MBLOCKS_FORM_SUCCESS'));
         } catch (\Throwable) {
@@ -136,7 +160,26 @@ class ActionController extends BaseController
             return;
         }
 
-        $input  = $this->app->getInput();
+        $input = $this->app->getInput();
+
+        if (trim((string) $input->post->getString('_mb_hp', '')) !== '') {
+            $this->sendJson(false, Text::_('LIB_MBLOCKS_FORM_ERROR'));
+
+            return;
+        }
+
+        if (!$this->checkRateLimit()) {
+            $this->sendJson(false, Text::_('COM_MINIMALISTABLOCKS_ERR_RATE_LIMIT'));
+
+            return;
+        }
+
+        if (!CaptchaHelper::verifyAnswer('mb_captcha')) {
+            $this->sendJson(false, Text::_('COM_MINIMALISTABLOCKS_ERR_CAPTCHA'));
+
+            return;
+        }
+
         $email  = trim($input->post->getString('email', ''));
         $listId = preg_replace('/[^a-zA-Z0-9_-]/', '', $input->post->getString('list_id', ''));
 
@@ -227,7 +270,7 @@ class ActionController extends BaseController
 
     private function sendJson(bool $success, string $message): void
     {
-        echo new JsonResponse(['success' => $success, 'message' => $message]);
+        echo new JsonResponse(['success' => $success, 'message' => $message], $message, !$success);
         $this->app->close();
     }
 }
