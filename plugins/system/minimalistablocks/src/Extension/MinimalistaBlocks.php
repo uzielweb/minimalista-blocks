@@ -85,7 +85,17 @@ final class MinimalistaBlocks extends CMSPlugin implements SubscriberInterface
             }
         }
 
+        $hasTinyMce = false;
         if ($isAdmin || ($isSite && !$app->getIdentity()->guest)) {
+            foreach (array_keys($wa->getAssets('script', true)) as $assetName) {
+                if (str_contains(strtolower((string) $assetName), 'tinymce')) {
+                    $hasTinyMce = true;
+                    break;
+                }
+            }
+        }
+
+        if ($hasTinyMce) {
             $this->loadLanguage();
             foreach ([
                 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_QUICKBAR_LABEL',

@@ -6,7 +6,7 @@
     <copyright>Copyright (C) 2026 UzielWeb. All rights reserved.</copyright>
     <license>GNU General Public License version 3 or later; see LICENSE</license>
     <authorUrl>https://github.com/uzielweb/minimalista-blocks</authorUrl>
-    <version>0.0.14</version>
+    <version>0.0.15</version>
     <description>PLG_SYSTEM_MINIMALISTABLOCKS_XML_DESCRIPTION</description>
     <namespace path="src">Uzielweb\Plugin\System\MinimalistaBlocks</namespace>
     <files>

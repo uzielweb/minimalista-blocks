@@ -50,6 +50,47 @@
         doc.head.appendChild(style);
     }
 
+    function syncVideoPosters(editor) {
+        const body = editor && editor.getBody ? editor.getBody() : null;
+        if (!body) {
+            return;
+        }
+        const doc = editor.getDoc();
+        body.querySelectorAll('.ratio').forEach(function (ratioEl) {
+            const ifr = ratioEl.querySelector('iframe');
+            const src = ifr ? (ifr.getAttribute('src') || ifr.getAttribute('data-mce-p-src') || '') : '';
+            const m = src.match(/youtube(?:-nocookie)?\.com\/embed\/([a-zA-Z0-9_-]{6,})/i);
+            const existing = ratioEl.querySelector(':scope > .mb-ve-yt-poster');
+            if (!m) {
+                if (existing && existing.parentNode) {
+                    existing.parentNode.removeChild(existing);
+                }
+                return;
+            }
+            const vidId = m[1];
+            const poster = existing || doc.createElement('span');
+            poster.className = 'mb-ve-yt-poster';
+            poster.setAttribute('data-mce-bogus', 'all');
+            poster.setAttribute('contenteditable', 'false');
+            poster.style.backgroundImage = 'url("https://i.ytimg.com/vi/' + vidId + '/hqdefault.jpg")';
+            if (!existing) {
+                const play = doc.createElement('span');
+                play.className = 'mb-ve-yt-play';
+                const badge = doc.createElement('span');
+                badge.className = 'mb-ve-yt-badge';
+                badge.textContent = 'YouTube · ' + vidId;
+                poster.appendChild(play);
+                poster.appendChild(badge);
+                ratioEl.appendChild(poster);
+            } else {
+                const badgeEl = poster.querySelector('.mb-ve-yt-badge');
+                if (badgeEl) {
+                    badgeEl.textContent = 'YouTube · ' + vidId;
+                }
+            }
+        });
+    }
+
     function isColElement(el) {
         if (!el || el.nodeType !== 1 || !el.classList) {
             return false;
@@ -1594,6 +1635,7 @@
                 return;
             }
             ensureEditorGridCss(editor);
+            syncVideoPosters(editor);
             const ctx = findGridAndItemFromNode(editor.getBody(), editor.selection ? editor.selection.getNode() : null);
             if (ctx.row || ctx.item) {
                 activeRow = ctx.row;
@@ -1612,7 +1654,9 @@
 
         editor.on('GetContent', function (ev) {
             if (ev && typeof ev.content === 'string') {
-                ev.content = ev.content.replace(/<style[^>]*id=["']mb-inline-grid-css["'][^>]*>[\s\S]*?<\/style>/gi, '');
+                ev.content = ev.content
+                    .replace(/<style[^>]*id=["']mb-inline-grid-css["'][^>]*>[\s\S]*?<\/style>/gi, '')
+                    .replace(/<span[^>]*class=["'][^"']*mb-ve-yt-poster[^"']*["'][^>]*>[\s\S]*?<\/span>/gi, '');
             }
         });
 

@@ -323,9 +323,12 @@
             key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_RATIO',
             fallback: '16:9 Ratio',
             buildHtml: function (t) {
-                const title = escapeHtml(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_RATIO', 'Embedded frame'));
-                return '<div class="ratio ratio-16x9 rounded-3 overflow-hidden mb-3">' +
-                    '<iframe src="https://www.openstreetmap.org/export/embed.html" title="' + title + '" loading="lazy"></iframe></div>';
+                const title = escapeHtml(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_RATIO', 'Ratio Container'));
+                const bodyText = escapeHtml(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RATIO_CUSTOM_TEXT', 'Edit any text, card, or HTML right here.'));
+                return '<div class="ratio ratio-16x9 rounded-3 border bg-body-tertiary overflow-hidden mb-3">' +
+                    '<div class="d-flex flex-column align-items-center justify-content-center p-4 text-center">' +
+                    '<h4 class="mb-2">' + title + '</h4><p class="mb-0 text-body-secondary">' + bodyText + '</p>' +
+                    '</div></div>';
             }
         },
         {
@@ -599,9 +602,14 @@
             '.modal, .offcanvas { position: static !important; display: block !important; visibility: visible !important; opacity: 1 !important; border: 1px dashed rgba(99, 102, 241, 0.45); border-radius: 0.375rem; padding: 0.5rem; margin: 0.35rem 0; background: rgba(99, 102, 241, 0.04); }',
             '.modal-dialog { max-width: 100%; margin: 0; }',
             '.modal-content { border: 1px solid rgba(128, 128, 128, 0.25); border-radius: 0.375rem; padding: 0.65rem; }',
-            '.ratio { position: relative; width: 100%; border: 1px dashed rgba(128, 128, 128, 0.35); min-height: 120px; }',
-            '.ratio-1x1 { aspect-ratio: 1 / 1; } .ratio-4x3 { aspect-ratio: 4 / 3; } .ratio-16x9 { aspect-ratio: 16 / 9; } .ratio-21x9 { aspect-ratio: 21 / 9; }',
-            '.ratio > iframe { width: 100%; height: 100%; min-height: 120px; border: 0; }',
+            '.ratio { position: relative; width: 100%; border: 1px dashed rgba(128, 128, 128, 0.35); min-height: 120px; overflow: hidden; }',
+            '.ratio::before { display: block; padding-top: var(--bs-aspect-ratio, 56.25%); content: ""; }',
+            '.ratio-1x1 { --bs-aspect-ratio: 100%; } .ratio-4x3 { --bs-aspect-ratio: 75%; } .ratio-16x9 { --bs-aspect-ratio: 56.25%; } .ratio-21x9 { --bs-aspect-ratio: 42.85714%; }',
+            '.ratio > *, .ratio .mce-preview-object, .ratio .mce-preview-object > iframe, .ratio iframe, .ratio video, .ratio img { position: absolute !important; top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important; border: 0; margin: 0 !important; box-sizing: border-box; }',
+            '.ratio .mb-ve-yt-poster { position: absolute; inset: 0; z-index: 5; background-size: cover; background-position: center; background-color: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; pointer-events: none; }',
+            '.ratio .mb-ve-yt-play { width: 64px; height: 44px; border-radius: 12px; background: rgba(220, 38, 38, 0.94); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }',
+            '.ratio .mb-ve-yt-play::after { content: ""; border-style: solid; border-width: 9px 0 9px 16px; border-color: transparent transparent transparent #ffffff; margin-left: 3px; }',
+            '.ratio .mb-ve-yt-badge { font-family: system-ui, sans-serif; font-size: 12px; font-weight: 600; color: #f8fafc; background: rgba(15, 23, 42, 0.78); padding: 3px 10px; border-radius: 999px; }',
             '.dropdown-menu { display: block; position: static; padding: 0.35rem 0; margin-top: 0.25rem; border: 1px solid rgba(128, 128, 128, 0.3); border-radius: 0.375rem; list-style: none; }',
             '.dropdown-item { display: block; padding: 0.25rem 0.75rem; text-decoration: none; color: inherit; }',
             '.breadcrumb { display: flex; flex-wrap: wrap; list-style: none; padding: 0.4rem 0.75rem; gap: 0.4rem; background: rgba(128, 128, 128, 0.1); border-radius: 0.375rem; }',

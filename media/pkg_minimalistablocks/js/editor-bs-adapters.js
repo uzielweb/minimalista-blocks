@@ -2173,6 +2173,8 @@
                             const ifr = doc.createElement('iframe');
                             ifr.setAttribute('src', 'https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ');
                             ifr.setAttribute('title', t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RATIO_TYPE_VIDEO', 'Video'));
+                            ifr.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+                            ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
                             ifr.setAttribute('allowfullscreen', '');
                             ifr.setAttribute('loading', 'lazy');
                             replaceInnerChild(ifr);
@@ -2228,6 +2230,8 @@
                             const ifr = doc.createElement('iframe');
                             ifr.setAttribute('src', parsed.src);
                             ifr.setAttribute('title', t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RATIO_TYPE_VIDEO', 'Video'));
+                            ifr.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+                            ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
                             ifr.setAttribute('allowfullscreen', '');
                             ifr.setAttribute('loading', 'lazy');
                             replaceInnerChild(ifr);

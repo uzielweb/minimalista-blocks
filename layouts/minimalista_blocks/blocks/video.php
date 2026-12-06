@@ -92,7 +92,8 @@ if ($provider === 'youtube' && preg_match('~(?:youtube\.com/(?:watch\?.*v=|embed
     $iframe = '<div class="' . htmlspecialchars($ratioClass, \ENT_QUOTES, 'UTF-8') . ' rounded overflow-hidden">'
         . '<iframe src="' . htmlspecialchars($embedUrl, \ENT_QUOTES, 'UTF-8')
         . '" title="' . htmlspecialchars($title !== '' ? $title : $providerLabel, \ENT_QUOTES, 'UTF-8')
-        . '" allowfullscreen loading="lazy"></iframe></div>';
+        . '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"'
+        . ' referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>';
 
     echo ConsentHelper::renderGate(
         $provider,

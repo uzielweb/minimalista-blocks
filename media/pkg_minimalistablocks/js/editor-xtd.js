@@ -45,18 +45,19 @@
       : 'ratio ratio-' + ratio + ' my-3 rounded overflow-hidden';
 
     const ytMatch = val.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
+    const attrs = 'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"';
     if (ytMatch) {
-      return '<div class="' + cls + '"><iframe src="https://www.youtube-nocookie.com/embed/' + ytMatch[1] + '" title="YouTube" allowfullscreen loading="lazy"></iframe></div>';
+      return '<div class="' + cls + '"><iframe src="https://www.youtube-nocookie.com/embed/' + ytMatch[1] + '" title="YouTube" ' + attrs + '></iframe></div>';
     }
     const vmMatch = val.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([a-zA-Z0-9]+))?/);
     if (vmMatch) {
       const h = vmMatch[2] ? '?h=' + vmMatch[2] : '';
-      return '<div class="' + cls + '"><iframe src="https://player.vimeo.com/video/' + vmMatch[1] + h + '" title="Vimeo" allowfullscreen loading="lazy"></iframe></div>';
+      return '<div class="' + cls + '"><iframe src="https://player.vimeo.com/video/' + vmMatch[1] + h + '" title="Vimeo" ' + attrs + '></iframe></div>';
     }
     if (/\.(mp4|webm|ogg)(\?|#|$)/i.test(val) || val.startsWith('images/') || val.startsWith('/')) {
       return '<div class="' + cls + '"><video class="w-100 h-100" controls playsinline preload="metadata"><source src="' + escAttr(val) + '"></video></div>';
     }
-    return '<div class="' + cls + '"><iframe src="' + escAttr(val) + '" title="Video" allowfullscreen loading="lazy"></iframe></div>';
+    return '<div class="' + cls + '"><iframe src="' + escAttr(val) + '" title="Video" ' + attrs + '></iframe></div>';
   }
 
   function buildMapRatioHtml(rawInput, ratio) {

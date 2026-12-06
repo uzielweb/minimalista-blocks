@@ -35,13 +35,20 @@
   }
 
   function initColourMode() {
-    let saved = 'auto';
+    const colourButtons = document.querySelectorAll('[data-mb-colour-btn]');
+    if (!colourButtons.length) {
+      return;
+    }
+
+    let saved = '';
     try {
-      saved = localStorage.getItem(STORAGE_THEME) || 'auto';
+      saved = localStorage.getItem(STORAGE_THEME) || '';
     } catch (err) {
       console.error(err);
     }
-    applyColourMode(saved);
+    if (saved === 'light' || saved === 'dark') {
+      applyColourMode(saved);
+    }
 
     document.addEventListener('click', (event) => {
       const btn = event.target.closest('[data-mb-colour-btn]');
@@ -60,7 +67,7 @@
     if (window.matchMedia) {
       window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
         try {
-          if ((localStorage.getItem(STORAGE_THEME) || 'auto') === 'auto') {
+          if (localStorage.getItem(STORAGE_THEME) === 'auto') {
             applyColourMode('auto');
           }
         } catch (err) {
