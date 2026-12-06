@@ -70,12 +70,12 @@
 .mb-ve-overlay {
     position: fixed;
     pointer-events: none;
-    z-index: 1040;
+    z-index: 990;
     left: var(--mb-vp-left, 0px);
     top: var(--mb-vp-top, 0px);
     width: var(--mb-vp-w, 0px);
     height: var(--mb-vp-h, 0px);
-    overflow: visible;
+    overflow: hidden;
 }
 
 .mb-ve-row-box,

@@ -1357,11 +1357,30 @@
             overlay.style.setProperty('--mb-vp-w', Math.round(iframeRect.width) + 'px');
             overlay.style.setProperty('--mb-vp-h', Math.round(iframeRect.height) + 'px');
 
+            function clampBoxToIframe(rect, iframeH, iframeW) {
+                if (!rect || rect.width <= 0 || rect.height <= 0) {
+                    return null;
+                }
+                const top = Math.max(14, Math.round(rect.top));
+                const bottom = Math.min(Math.round(iframeH) - 14, Math.round(rect.bottom));
+                const height = bottom - top;
+                if (height < 14) {
+                    return null;
+                }
+                const left = Math.max(4, Math.round(rect.left));
+                const right = Math.min(Math.round(iframeW) - 4, Math.round(rect.right));
+                const width = right - left;
+                if (width < 20) {
+                    return null;
+                }
+                return { left: left, top: top, width: width, height: height };
+            }
+
             if (activeRow && body.contains(activeRow)) {
-                const rRect = activeRow.getBoundingClientRect();
-                if (rRect.bottom >= 0 && rRect.top <= iframeRect.height) {
+                const rClamped = clampBoxToIframe(activeRow.getBoundingClientRect(), iframeRect.height, iframeRect.width);
+                if (rClamped) {
                     rowBox.classList.remove('mb-ve-hidden');
-                    setBoxVars(rowBox, rRect.left, rRect.top, rRect.width, rRect.height);
+                    setBoxVars(rowBox, rClamped.left, rClamped.top, rClamped.width, rClamped.height);
                 } else {
                     rowBox.classList.add('mb-ve-hidden');
                 }
@@ -1370,13 +1389,13 @@
             }
 
             if (activeCol && body.contains(activeCol)) {
-                const cRect = activeCol.getBoundingClientRect();
-                if (cRect.bottom >= 0 && cRect.top <= iframeRect.height) {
+                const cClamped = clampBoxToIframe(activeCol.getBoundingClientRect(), iframeRect.height, iframeRect.width);
+                if (cClamped) {
                     const span = getColSpan(activeCol);
                     spanBadge.textContent = String(span);
                     dragTooltip.textContent = span + '/12';
                     colBox.classList.remove('mb-ve-hidden');
-                    setBoxVars(colBox, cRect.left, cRect.top, cRect.width, cRect.height);
+                    setBoxVars(colBox, cClamped.left, cClamped.top, cClamped.width, cClamped.height);
                 } else {
                     colBox.classList.add('mb-ve-hidden');
                 }
@@ -1385,8 +1404,8 @@
             }
 
             if (activeItem && body.contains(activeItem) && activeItem !== activeRow && activeItem !== activeCol) {
-                const iRect = activeItem.getBoundingClientRect();
-                if (iRect.bottom >= 0 && iRect.top <= iframeRect.height && iRect.width > 0 && iRect.height > 0) {
+                const iClamped = clampBoxToIframe(activeItem.getBoundingClientRect(), iframeRect.height, iframeRect.width);
+                if (iClamped) {
                     itemTag.textContent = getItemBadgeText(activeItem);
                     const adpMatch = window.MinimalistaBsAdapters ? window.MinimalistaBsAdapters.detectInTree(activeItem, body) : null;
                     if (adpMatch) {
@@ -1398,7 +1417,7 @@
                         itemConfigBtn.classList.add('mb-ve-hidden');
                     }
                     itemBox.classList.remove('mb-ve-hidden');
-                    setBoxVars(itemBox, iRect.left, iRect.top, iRect.width, iRect.height);
+                    setBoxVars(itemBox, iClamped.left, iClamped.top, iClamped.width, iClamped.height);
                 } else {
                     itemBox.classList.add('mb-ve-hidden');
                 }
