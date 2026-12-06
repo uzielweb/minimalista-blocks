@@ -1,5 +1,6 @@
 /**
- * Minimalista Blocks - Visual Block Builder, Drag & Drop, Bootstrap 5.3 Studio & Dashboard Filter
+ * Minimalista Blocks - Visual Block Builder, Drag & Drop, Dynamic Column Resize,
+ * Multi-Row Bootstrap 5.3 Grid Builder, Bootstrap Studio & Dashboard Filter.
  * 100% i18n via Joomla.Text._() — zero hardcoded UI strings.
  */
 (() => {
@@ -31,6 +32,454 @@
       }
     });
     return el;
+  }
+
+  const GRID_PRESETS = [
+    { label: '12', sizes: [12] },
+    { label: '6 + 6', sizes: [6, 6] },
+    { label: '4 + 4 + 4', sizes: [4, 4, 4] },
+    { label: '3 + 3 + 3 + 3', sizes: [3, 3, 3, 3] },
+    { label: '8 + 4', sizes: [8, 4] },
+    { label: '4 + 8', sizes: [4, 8] }
+  ];
+
+  const GAP_OPTIONS = [
+    { value: 'g-0', label: 'g-0' },
+    { value: 'g-2', label: 'g-2' },
+    { value: 'g-3', label: 'g-3' },
+    { value: 'g-4', label: 'g-4' },
+    { value: 'g-5', label: 'g-5' }
+  ];
+
+  const VALIGN_OPTIONS = [
+    { value: 'align-items-stretch', label: 'LIB_MBLOCKS_VALIGN_STRETCH' },
+    { value: 'align-items-start', label: 'LIB_MBLOCKS_VALIGN_START' },
+    { value: 'align-items-center', label: 'LIB_MBLOCKS_VALIGN_CENTER' },
+    { value: 'align-items-end', label: 'LIB_MBLOCKS_VALIGN_END' }
+  ];
+
+  /**
+   * Shared 12-column interactive Bootstrap row canvas with:
+   * - Add / delete columns
+   * - Presets, gap, vertical alignment
+   * - Drag-and-drop column reordering
+   * - Dynamic pointer drag-resize on right border (col-md-1..12)
+   */
+  function renderVisualRowCanvas(rowObj, options) {
+    if (!Array.isArray(rowObj.cols) || !rowObj.cols.length) {
+      rowObj.cols = [
+        { size: 6, content: '', blocks: [] },
+        { size: 6, content: '', blocks: [] }
+      ];
+    }
+    rowObj.gap = rowObj.gap || 'g-4';
+    rowObj.valign = rowObj.valign || 'align-items-stretch';
+
+    const wrap = createEl('div', { className: 'mb-visual-row-inner' });
+    const toolbar = createEl('div', { className: 'mb-grid-toolbar' });
+
+    // Left: Presets + Add Column
+    const leftGroup = createEl('div', { className: 'd-flex flex-wrap align-items-center gap-1' });
+    leftGroup.appendChild(createEl('span', { className: 'small fw-semibold me-1', text: `${t('COM_MINIMALISTABLOCKS_PRESETS_LABEL')}:` }));
+    GRID_PRESETS.forEach((preset) => {
+      const btn = createEl('button', {
+        type: 'button',
+        className: 'btn btn-sm btn-outline-secondary py-0 px-2',
+        text: preset.label
+      });
+      btn.addEventListener('click', () => {
+        const oldCols = rowObj.cols || [];
+        rowObj.cols = preset.sizes.map((sz, i) => ({
+          size: sz,
+          content: oldCols[i]?.content || '',
+          blocks: Array.isArray(oldCols[i]?.blocks) ? oldCols[i].blocks : []
+        }));
+        options.onChange();
+        drawCanvas();
+      });
+      leftGroup.appendChild(btn);
+    });
+
+    const addColBtn = createEl('button', {
+      type: 'button',
+      className: 'btn btn-sm btn-primary ms-1',
+      text: `+ ${t('COM_MINIMALISTABLOCKS_ADD_BS_COL')}`
+    });
+    addColBtn.addEventListener('click', () => {
+      if (rowObj.cols.length >= 12) {
+        return;
+      }
+      rowObj.cols.push({ size: 4, content: '', blocks: [] });
+      options.onChange();
+      drawCanvas();
+    });
+    leftGroup.appendChild(addColBtn);
+
+    // Right: Gap & Valign
+    const rightGroup = createEl('div', { className: 'd-flex flex-wrap align-items-center gap-2' });
+    const gapSel = createEl('select', { className: 'form-select form-select-sm w-auto' });
+    GAP_OPTIONS.forEach((opt) => {
+      const o = createEl('option', { value: opt.value, text: opt.label });
+      if (rowObj.gap === opt.value) {
+        o.selected = true;
+      }
+      gapSel.appendChild(o);
+    });
+    gapSel.addEventListener('change', () => {
+      rowObj.gap = gapSel.value;
+      options.onChange();
+    });
+
+    const valignSel = createEl('select', { className: 'form-select form-select-sm w-auto' });
+    VALIGN_OPTIONS.forEach((opt) => {
+      const o = createEl('option', { value: opt.value, text: t(opt.label) });
+      if (rowObj.valign === opt.value) {
+        o.selected = true;
+      }
+      valignSel.appendChild(o);
+    });
+    valignSel.addEventListener('change', () => {
+      rowObj.valign = valignSel.value;
+      options.onChange();
+    });
+
+    rightGroup.append(gapSel, valignSel);
+    toolbar.append(leftGroup, rightGroup);
+
+    const canvas = createEl('div', { className: 'mb-grid-row-canvas' });
+    let dragColIdx = -1;
+
+    function drawCanvas() {
+      canvas.innerHTML = '';
+      rowObj.cols.forEach((col, cIdx) => {
+        col.size = Math.max(1, Math.min(12, parseInt(col.size || 6, 10)));
+        if (!Array.isArray(col.blocks)) {
+          col.blocks = [];
+        }
+
+        const colBox = createEl('div', {
+          className: 'mb-grid-col-box',
+          draggable: 'true',
+          style: `--mb-col-span:${col.size};`
+        });
+
+        // Drag-and-drop column reordering (isolated from parent block card drag)
+        colBox.addEventListener('dragstart', (e) => {
+          e.stopPropagation();
+          dragColIdx = cIdx;
+          colBox.classList.add('is-col-dragging');
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', `col:${cIdx}`);
+          }
+        });
+        colBox.addEventListener('dragend', (e) => {
+          e.stopPropagation();
+          dragColIdx = -1;
+          colBox.classList.remove('is-col-dragging');
+          canvas.querySelectorAll('.is-col-drag-over').forEach((n) => n.classList.remove('is-col-drag-over'));
+        });
+        colBox.addEventListener('dragover', (e) => {
+          if (dragColIdx !== -1) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (dragColIdx !== cIdx) {
+              colBox.classList.add('is-col-drag-over');
+            }
+          }
+        });
+        colBox.addEventListener('dragleave', (e) => {
+          e.stopPropagation();
+          colBox.classList.remove('is-col-drag-over');
+        });
+        colBox.addEventListener('drop', (e) => {
+          if (dragColIdx !== -1) {
+            e.preventDefault();
+            e.stopPropagation();
+            colBox.classList.remove('is-col-drag-over');
+            if (dragColIdx !== cIdx) {
+              const [moved] = rowObj.cols.splice(dragColIdx, 1);
+              rowObj.cols.splice(cIdx, 0, moved);
+              dragColIdx = -1;
+              options.onChange();
+              drawCanvas();
+            }
+          }
+        });
+
+        const head = createEl('div', { className: 'mb-grid-col-head' });
+        const sizeBadge = createEl('span', { className: 'badge text-bg-primary font-monospace', text: `col-md-${col.size}` });
+        const colDragIcon = createEl('span', { className: 'mb-drag-handle', title: t('COM_MINIMALISTABLOCKS_DRAG_REORDER') }, [
+          createEl('i', { className: 'fa-solid fa-grip-vertical', 'aria-hidden': 'true' })
+        ]);
+
+        const btnMinus = createEl('button', { type: 'button', className: 'btn btn-sm btn-outline-secondary py-0 px-1', text: '-' });
+        const btnPlus = createEl('button', { type: 'button', className: 'btn btn-sm btn-outline-secondary py-0 px-1', text: '+' });
+        const btnDelCol = createEl('button', {
+          type: 'button',
+          className: 'btn btn-sm btn-outline-danger py-0 px-1',
+          title: t('COM_MINIMALISTABLOCKS_DELETE_COL')
+        }, [createEl('i', { className: 'fa-solid fa-trash', 'aria-hidden': 'true' })]);
+
+        btnDelCol.disabled = rowObj.cols.length <= 1;
+
+        btnMinus.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (col.size > 1) {
+            col.size -= 1;
+            options.onChange();
+            drawCanvas();
+          }
+        });
+        btnPlus.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (col.size < 12) {
+            col.size += 1;
+            options.onChange();
+            drawCanvas();
+          }
+        });
+        btnDelCol.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (rowObj.cols.length > 1) {
+            rowObj.cols.splice(cIdx, 1);
+            options.onChange();
+            drawCanvas();
+          }
+        });
+
+        const leftHead = createEl('div', { className: 'd-flex align-items-center gap-1' }, [colDragIcon, sizeBadge]);
+        const rightHead = createEl('div', { className: 'd-flex align-items-center gap-1' }, [btnMinus, btnPlus, btnDelCol]);
+        head.append(leftHead, rightHead);
+
+        const body = createEl('div', { className: 'mb-grid-col-body' });
+        const area = createEl('textarea', {
+          className: 'form-control form-control-sm font-monospace',
+          rows: 3,
+          placeholder: t('COM_MINIMALISTABLOCKS_COL_CONTENT_PLACEHOLDER')
+        });
+        area.value = col.content || '';
+        area.addEventListener('input', () => {
+          col.content = area.value;
+          options.onChange();
+        });
+        body.appendChild(area);
+
+        // Nested blocks inside column (when inside BlockbuilderField)
+        if (options.allowNestedBlocks) {
+          if (col.blocks.length) {
+            const nestedWrap = createEl('div', { className: 'd-flex flex-column gap-1' });
+            col.blocks.forEach((nBlk, nIdx) => {
+              const nDef = (options.catalog || {})[nBlk.type] || { label: nBlk.type, icon: 'fa-solid fa-cube' };
+              const nItem = createEl('div', { className: 'mb-nested-item' }, [
+                createEl('span', { className: 'text-truncate' }, [
+                  createEl('i', { className: `${nDef.icon || 'fa-solid fa-cube'} text-primary me-1`, 'aria-hidden': 'true' }),
+                  createEl('span', { text: t(nDef.label || nBlk.type) })
+                ]),
+                createEl('button', {
+                  type: 'button',
+                  className: 'btn btn-sm btn-outline-danger py-0 px-1',
+                  title: t('LIB_MBLOCKS_REMOVE')
+                }, [createEl('i', { className: 'fa-solid fa-xmark', 'aria-hidden': 'true' })])
+              ]);
+              nItem.querySelector('button').addEventListener('click', () => {
+                col.blocks.splice(nIdx, 1);
+                options.onChange();
+                drawCanvas();
+              });
+              nestedWrap.appendChild(nItem);
+            });
+            body.appendChild(nestedWrap);
+          }
+
+          const addNestedBtn = createEl('button', {
+            type: 'button',
+            className: 'btn btn-sm btn-outline-primary py-1',
+            text: `+ ${t('COM_MINIMALISTABLOCKS_NESTED_BLOCKS')}`
+          });
+          addNestedBtn.addEventListener('click', () => {
+            if (typeof options.onPickNestedBlock === 'function') {
+              options.onPickNestedBlock(col, drawCanvas);
+            }
+          });
+          body.appendChild(addNestedBtn);
+        }
+
+        // Dynamic right-edge drag resize handle (col-md-1..12)
+        const resizeHandle = createEl('div', {
+          className: 'mb-col-resize-handle',
+          title: t('COM_MINIMALISTABLOCKS_COL_RESIZE_HINT')
+        });
+
+        resizeHandle.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          colBox.setAttribute('draggable', 'false');
+          colBox.classList.add('is-resizing');
+
+          const startX = e.clientX;
+          const startSize = col.size;
+          const canvasWidth = Math.max(240, canvas.getBoundingClientRect().width);
+          const colUnit = canvasWidth / 12;
+
+          function onMove(mv) {
+            const deltaCols = Math.round((mv.clientX - startX) / colUnit);
+            const nextSize = Math.max(1, Math.min(12, startSize + deltaCols));
+            if (nextSize !== col.size) {
+              col.size = nextSize;
+              colBox.style.setProperty('--mb-col-span', String(nextSize));
+              sizeBadge.textContent = `col-md-${nextSize}`;
+            }
+          }
+
+          function onUp() {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            window.removeEventListener('pointercancel', onUp);
+            colBox.classList.remove('is-resizing');
+            colBox.setAttribute('draggable', 'true');
+            options.onChange();
+          }
+
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+          window.addEventListener('pointercancel', onUp);
+        });
+
+        colBox.append(head, body, resizeHandle);
+        canvas.appendChild(colBox);
+      });
+    }
+
+    drawCanvas();
+    wrap.append(toolbar, canvas);
+    return wrap;
+  }
+
+  /**
+   * Standalone Multi-Row Bootstrap 5.3 Grid Builder (used in editors-xtd & Bootstrap Studio).
+   */
+  function initVisualGridBuilder(container, onInsertHtml) {
+    if (!container) {
+      return;
+    }
+
+    const rows = [
+      {
+        gap: 'g-4',
+        valign: 'align-items-stretch',
+        cols: [
+          { size: 6, content: '<p>Coluna 1</p>', blocks: [] },
+          { size: 6, content: '<p>Coluna 2</p>', blocks: [] }
+        ]
+      }
+    ];
+
+    // Localize default sample text when available
+    if (window.Joomla?.Text?._) {
+      const c1 = t('LIB_MBLOCKS_SAMPLE_COL_1');
+      const c2 = t('LIB_MBLOCKS_SAMPLE_COL_2');
+      if (c1 !== 'LIB_MBLOCKS_SAMPLE_COL_1') rows[0].cols[0].content = `<p>${c1}</p>`;
+      if (c2 !== 'LIB_MBLOCKS_SAMPLE_COL_2') rows[0].cols[1].content = `<p>${c2}</p>`;
+    }
+
+    container.innerHTML = '';
+
+    const topBar = createEl('div', { className: 'd-flex flex-wrap justify-content-between align-items-center gap-2 mb-3' });
+    const addRowBtn = createEl('button', {
+      type: 'button',
+      className: 'btn btn-sm btn-outline-primary',
+      text: `+ ${t('COM_MINIMALISTABLOCKS_ADD_BS_ROW')}`
+    });
+    const insertHtmlBtn = createEl('button', {
+      type: 'button',
+      className: 'btn btn-sm btn-primary',
+      text: t('COM_MINIMALISTABLOCKS_INSERT_GRID_HTML')
+    });
+    topBar.append(addRowBtn, insertHtmlBtn);
+
+    const rowsHost = createEl('div');
+    container.append(topBar, rowsHost);
+
+    function buildHtml() {
+      return rows.map((row) => {
+        const colsHtml = (row.cols || []).map((col) => {
+          const sz = Math.max(1, Math.min(12, parseInt(col.size || 6, 10)));
+          const inner = (col.content || '').trim() || '<p></p>';
+          return `  <div class="col-12 col-md-${sz}">\n    ${inner}\n  </div>`;
+        }).join('\n');
+        return `<div class="row ${row.gap || 'g-4'} ${row.valign || 'align-items-stretch'} my-3">\n${colsHtml}\n</div>`;
+      }).join('\n');
+    }
+
+    function drawRows() {
+      rowsHost.innerHTML = '';
+      rows.forEach((rowObj, rIdx) => {
+        const shell = createEl('div', { className: 'mb-visual-row-shell' });
+        const rHead = createEl('div', { className: 'd-flex justify-content-between align-items-center mb-2' });
+        const rTitle = createEl('strong', { className: 'small', text: `${t('COM_MINIMALISTABLOCKS_ROW_LABEL')} #${rIdx + 1}` });
+        const rBtns = createEl('div', { className: 'd-flex gap-1' });
+
+        const btnUp = createEl('button', { type: 'button', className: 'btn btn-sm btn-outline-secondary py-0 px-2', title: t('COM_MINIMALISTABLOCKS_ROW_MOVE_UP') }, [
+          createEl('i', { className: 'fa-solid fa-arrow-up', 'aria-hidden': 'true' })
+        ]);
+        const btnDown = createEl('button', { type: 'button', className: 'btn btn-sm btn-outline-secondary py-0 px-2', title: t('COM_MINIMALISTABLOCKS_ROW_MOVE_DOWN') }, [
+          createEl('i', { className: 'fa-solid fa-arrow-down', 'aria-hidden': 'true' })
+        ]);
+        const btnDel = createEl('button', { type: 'button', className: 'btn btn-sm btn-outline-danger py-0 px-2', title: t('COM_MINIMALISTABLOCKS_DELETE_ROW') }, [
+          createEl('i', { className: 'fa-solid fa-trash', 'aria-hidden': 'true' })
+        ]);
+
+        btnUp.disabled = rIdx === 0;
+        btnDown.disabled = rIdx === rows.length - 1;
+        btnDel.disabled = rows.length <= 1;
+
+        btnUp.addEventListener('click', () => {
+          if (rIdx > 0) {
+            [rows[rIdx - 1], rows[rIdx]] = [rows[rIdx], rows[rIdx - 1]];
+            drawRows();
+          }
+        });
+        btnDown.addEventListener('click', () => {
+          if (rIdx < rows.length - 1) {
+            [rows[rIdx + 1], rows[rIdx]] = [rows[rIdx], rows[rIdx + 1]];
+            drawRows();
+          }
+        });
+        btnDel.addEventListener('click', () => {
+          if (rows.length > 1) {
+            rows.splice(rIdx, 1);
+            drawRows();
+          }
+        });
+
+        rBtns.append(btnUp, btnDown, btnDel);
+        rHead.append(rTitle, rBtns);
+        shell.append(rHead, renderVisualRowCanvas(rowObj, { allowNestedBlocks: false, onChange: () => {} }));
+        rowsHost.appendChild(shell);
+      });
+    }
+
+    addRowBtn.addEventListener('click', () => {
+      rows.push({
+        gap: 'g-4',
+        valign: 'align-items-stretch',
+        cols: [
+          { size: 4, content: '', blocks: [] },
+          { size: 4, content: '', blocks: [] },
+          { size: 4, content: '', blocks: [] }
+        ]
+      });
+      drawRows();
+    });
+
+    insertHtmlBtn.addEventListener('click', () => {
+      if (typeof onInsertHtml === 'function') {
+        onInsertHtml(buildHtml());
+      }
+    });
+
+    drawRows();
   }
 
   function initBuilder(root) {
@@ -72,6 +521,8 @@
 
     let activeCat = 'all';
     let dragFromIndex = -1;
+    let pendingTargetList = null;
+    let pendingAfterInsert = null;
 
     function syncInput() {
       input.value = JSON.stringify(blocks);
@@ -90,6 +541,16 @@
           data[field.name] = field.default !== undefined ? field.default : '';
         }
       });
+
+      if (type === 'bs_row') {
+        data.gap = 'g-4';
+        data.valign = 'align-items-stretch';
+        data.cols = [
+          { size: 6, content: '', blocks: [] },
+          { size: 6, content: '', blocks: [] }
+        ];
+      }
+
       return {
         uid: `mb_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
         type,
@@ -119,6 +580,16 @@
           parallax: ''
         }
       };
+    }
+
+    function openPickerFor(targetArray, afterCallback) {
+      pendingTargetList = targetArray;
+      pendingAfterInsert = afterCallback;
+      if (pickerEl) {
+        pickerEl.hidden = false;
+        renderPicker(pickerSearch?.value || '');
+        pickerSearch?.focus();
+      }
     }
 
     function renderFieldControl(field, value, onChange, fullWidth = false) {
@@ -250,24 +721,30 @@
         listEl.querySelectorAll('.is-drag-over').forEach((n) => n.classList.remove('is-drag-over'));
       });
       card.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        if (dragFromIndex !== -1 && dragFromIndex !== index) {
-          card.classList.add('is-drag-over');
+        if (dragFromIndex !== -1) {
+          e.preventDefault();
+          if (dragFromIndex !== index) {
+            card.classList.add('is-drag-over');
+          }
         }
       });
       card.addEventListener('dragleave', () => card.classList.remove('is-drag-over'));
       card.addEventListener('drop', (e) => {
-        e.preventDefault();
-        card.classList.remove('is-drag-over');
-        if (dragFromIndex !== -1 && dragFromIndex !== index) {
-          const [moved] = blocks.splice(dragFromIndex, 1);
-          blocks.splice(index, 0, moved);
-          syncInput();
-          renderList();
+        if (dragFromIndex !== -1) {
+          e.preventDefault();
+          card.classList.remove('is-drag-over');
+          if (dragFromIndex !== index) {
+            const [moved] = blocks.splice(dragFromIndex, 1);
+            blocks.splice(index, 0, moved);
+            syncInput();
+            renderList();
+          }
         }
       });
 
-      const titleSummary = block.data?.title || block.data?.heading || '';
+      const titleSummary = block.type === 'bs_row' && Array.isArray(block.data?.cols)
+        ? block.data.cols.map((c) => `col-${c.size}`).join(' / ')
+        : (block.data?.title || block.data?.heading || '');
       const header = createEl('div', { className: 'mb-block-card-header' });
       const dragHandle = createEl('span', { className: 'mb-drag-handle', title: t('COM_MINIMALISTABLOCKS_DRAG_REORDER') }, [
         createEl('i', { className: 'fa-solid fa-grip-vertical', 'aria-hidden': 'true' })
@@ -371,14 +848,28 @@
         tabsBar.appendChild(b);
       });
 
-      const contentGrid = createEl('div', { className: 'mb-fields-grid' });
-      (def.fields || []).forEach((field) => {
-        contentGrid.appendChild(renderFieldControl(field, block.data[field.name], (val) => {
-          block.data[field.name] = val;
-          syncInput();
+      if (block.type === 'bs_row') {
+        paneContent.appendChild(renderVisualRowCanvas(block.data, {
+          allowNestedBlocks: true,
+          catalog,
+          onChange: syncInput,
+          onPickNestedBlock: (col, redrawColCanvas) => {
+            openPickerFor(col.blocks, () => {
+              syncInput();
+              redrawColCanvas();
+            });
+          }
         }));
-      });
-      paneContent.appendChild(contentGrid);
+      } else {
+        const contentGrid = createEl('div', { className: 'mb-fields-grid' });
+        (def.fields || []).forEach((field) => {
+          contentGrid.appendChild(renderFieldControl(field, block.data[field.name], (val) => {
+            block.data[field.name] = val;
+            syncInput();
+          }));
+        });
+        paneContent.appendChild(contentGrid);
+      }
 
       const layoutGrid = createEl('div', { className: 'mb-fields-grid' });
       const layoutFields = [
@@ -533,12 +1024,19 @@
         ]);
         item.addEventListener('click', () => {
           const fresh = defaultBlockData(type);
-          collapsedState.set(fresh, false);
-          blocks.push(fresh);
-          syncInput();
-          renderList();
+          const target = pendingTargetList || blocks;
+          if (target === blocks) {
+            collapsedState.set(fresh, false);
+          }
+          target.push(fresh);
           if (pickerEl) {
             pickerEl.hidden = true;
+          }
+          if (typeof pendingAfterInsert === 'function') {
+            pendingAfterInsert();
+          } else {
+            syncInput();
+            renderList();
           }
         });
         pickerGrid.appendChild(item);
@@ -560,11 +1058,15 @@
     });
 
     root.querySelector('[data-mb-add-block]')?.addEventListener('click', () => {
-      if (pickerEl) {
-        pickerEl.hidden = false;
-        renderPicker(pickerSearch?.value || '');
-        pickerSearch?.focus();
-      }
+      openPickerFor(blocks, null);
+    });
+
+    root.querySelector('[data-mb-add-row]')?.addEventListener('click', () => {
+      const fresh = defaultBlockData('bs_row');
+      collapsedState.set(fresh, false);
+      blocks.push(fresh);
+      syncInput();
+      renderList();
     });
 
     root.querySelector('[data-mb-expand-all]')?.addEventListener('click', () => {
@@ -628,6 +1130,8 @@
     const insertBtn = studio.querySelector('[data-mb-bs-preset-insert]');
     const previewBtn = studio.querySelector('[data-mb-bs-preview-btn]');
     const previewStage = studio.querySelector('[data-mb-bs-preview-stage]');
+    const gridBtn = studio.querySelector('[data-mb-bs-grid-btn]');
+    const gridStage = studio.querySelector('[data-mb-bs-grid-stage]');
 
     function getEditorValue() {
       const inst = window.Joomla?.editors?.instances?.jform_html_code;
@@ -667,6 +1171,21 @@
       previewStage.hidden = !previewStage.hidden;
       if (!previewStage.hidden) {
         previewStage.innerHTML = getEditorValue();
+      }
+    });
+
+    let gridInit = false;
+    gridBtn?.addEventListener('click', () => {
+      if (!gridStage) {
+        return;
+      }
+      gridStage.hidden = !gridStage.hidden;
+      if (!gridStage.hidden && !gridInit) {
+        gridInit = true;
+        initVisualGridBuilder(gridStage, (html) => {
+          insertEditorValue(html);
+          gridStage.hidden = true;
+        });
       }
     });
   }
@@ -732,6 +1251,10 @@
 
     dashSearch?.addEventListener('input', filter);
   }
+
+  window.MinimalistaGridBuilder = {
+    init: initVisualGridBuilder
+  };
 
   document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-mb-builder]').forEach(initBuilder);

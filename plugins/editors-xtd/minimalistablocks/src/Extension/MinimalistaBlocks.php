@@ -77,6 +77,7 @@ final class MinimalistaBlocks extends CMSPlugin implements SubscriberInterface
         $app = $this->getApplication();
         $this->loadLanguage();
         $app->getLanguage()->load('lib_minimalistablocks', JPATH_SITE);
+        $app->getLanguage()->load('com_minimalistablocks', JPATH_ADMINISTRATOR);
 
         $doc = $app->getDocument();
         if (method_exists($doc, 'getWebAssetManager')) {
@@ -84,7 +85,32 @@ final class MinimalistaBlocks extends CMSPlugin implements SubscriberInterface
             if (is_file(JPATH_ROOT . '/media/pkg_minimalistablocks/joomla.asset.json')) {
                 $wa->getRegistry()->addRegistryFile('media/pkg_minimalistablocks/joomla.asset.json');
             }
+            $wa->useStyle('pkg_minimalistablocks.admin.builder');
+            $wa->useScript('pkg_minimalistablocks.admin.builder');
             $wa->useScript('pkg_minimalistablocks.admin.editorxtd');
+        }
+
+        foreach ([
+            'COM_MINIMALISTABLOCKS_ADD_BS_COL',
+            'COM_MINIMALISTABLOCKS_ADD_BS_ROW',
+            'COM_MINIMALISTABLOCKS_COL_CONTENT_PLACEHOLDER',
+            'COM_MINIMALISTABLOCKS_COL_RESIZE_HINT',
+            'COM_MINIMALISTABLOCKS_DELETE_COL',
+            'COM_MINIMALISTABLOCKS_DELETE_ROW',
+            'COM_MINIMALISTABLOCKS_DRAG_REORDER',
+            'COM_MINIMALISTABLOCKS_INSERT_GRID_HTML',
+            'COM_MINIMALISTABLOCKS_PRESETS_LABEL',
+            'COM_MINIMALISTABLOCKS_ROW_LABEL',
+            'COM_MINIMALISTABLOCKS_ROW_MOVE_DOWN',
+            'COM_MINIMALISTABLOCKS_ROW_MOVE_UP',
+            'LIB_MBLOCKS_SAMPLE_COL_1',
+            'LIB_MBLOCKS_SAMPLE_COL_2',
+            'LIB_MBLOCKS_VALIGN_CENTER',
+            'LIB_MBLOCKS_VALIGN_END',
+            'LIB_MBLOCKS_VALIGN_START',
+            'LIB_MBLOCKS_VALIGN_STRETCH',
+        ] as $jsKey) {
+            Text::script($jsKey);
         }
 
         $editor  = htmlspecialchars((string) $app->getInput()->getString('editor', ''), \ENT_QUOTES, 'UTF-8');
@@ -95,15 +121,19 @@ final class MinimalistaBlocks extends CMSPlugin implements SubscriberInterface
         $out  = '<div class="container-fluid p-3" data-mb-xtd-root="1" data-mb-editor="' . $editor . '">';
         $out .= '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">';
         $out .= '<ul class="nav nav-pills">';
-        $out .= '<li class="nav-item"><button type="button" class="nav-link active" data-mb-xtd-tab="bootstrap"><i class="fa-brands fa-bootstrap me-1" aria-hidden="true"></i>' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_TAB_BOOTSTRAP'), \ENT_QUOTES, 'UTF-8') . '</button></li>';
+        $out .= '<li class="nav-item"><button type="button" class="nav-link active" data-mb-xtd-tab="gridbuilder"><i class="fa-solid fa-table-cells me-1" aria-hidden="true"></i>' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_TAB_GRIDBUILDER'), \ENT_QUOTES, 'UTF-8') . '</button></li>';
+        $out .= '<li class="nav-item"><button type="button" class="nav-link" data-mb-xtd-tab="bootstrap"><i class="fa-brands fa-bootstrap me-1" aria-hidden="true"></i>' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_TAB_BOOTSTRAP'), \ENT_QUOTES, 'UTF-8') . '</button></li>';
         $out .= '<li class="nav-item"><button type="button" class="nav-link" data-mb-xtd-tab="layouts"><i class="fa-solid fa-layer-group me-1" aria-hidden="true"></i>' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_TAB_LAYOUTS'), \ENT_QUOTES, 'UTF-8') . '</button></li>';
         $out .= '<li class="nav-item"><button type="button" class="nav-link" data-mb-xtd-tab="shortcodes"><i class="fa-solid fa-cubes me-1" aria-hidden="true"></i>' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_TAB_SHORTCODES'), \ENT_QUOTES, 'UTF-8') . '</button></li>';
         $out .= '</ul>';
         $out .= '<input type="search" class="form-control w-auto" data-mb-xtd-search="1" placeholder="' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_SEARCH'), \ENT_QUOTES, 'UTF-8') . '">';
         $out .= '</div>';
 
+        // Tab 0: Visual Multi-Row Bootstrap 5.3 Grid Builder
+        $out .= '<div data-mb-xtd-pane="gridbuilder"><div data-mb-xtd-grid-stage="1"></div></div>';
+
         // Tab 1: Pure Bootstrap 5.3 HTML Presets (30)
-        $out .= '<div data-mb-xtd-pane="bootstrap"><div class="row row-cols-1 row-cols-md-3 g-3">';
+        $out .= '<div data-mb-xtd-pane="bootstrap" hidden><div class="row row-cols-1 row-cols-md-3 g-3">';
         foreach ($presets as $preset) {
             $tplId    = 'mb-tpl-bs-' . preg_replace('/[^a-z0-9_-]/', '', $preset['id']);
             $haystack = htmlspecialchars($preset['title'] . ' ' . $preset['category'] . ' ' . $preset['id'], \ENT_QUOTES, 'UTF-8');

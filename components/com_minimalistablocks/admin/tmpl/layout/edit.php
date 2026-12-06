@@ -60,10 +60,17 @@ $shortcode = !empty($this->item->id) ? '{mblock_layout id="' . (int) $this->item
                                 <i class="fa-solid fa-plus me-1" aria-hidden="true"></i><?php echo Text::_('COM_MINIMALISTABLOCKS_INSERT_PRESET'); ?>
                             </button>
                         </div>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-mb-bs-preview-btn="1">
-                            <i class="fa-regular fa-eye me-1" aria-hidden="true"></i><?php echo Text::_('COM_MINIMALISTABLOCKS_TOGGLE_PREVIEW'); ?>
-                        </button>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-mb-bs-grid-btn="1">
+                                <i class="fa-solid fa-table-cells me-1" aria-hidden="true"></i><?php echo Text::_('COM_MINIMALISTABLOCKS_OPEN_GRID_BUILDER'); ?>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-mb-bs-preview-btn="1">
+                                <i class="fa-regular fa-eye me-1" aria-hidden="true"></i><?php echo Text::_('COM_MINIMALISTABLOCKS_TOGGLE_PREVIEW'); ?>
+                            </button>
+                        </div>
                     </div>
+
+                    <div class="mb-3" data-mb-bs-grid-stage="1" hidden></div>
 
                     <?php echo $this->form->renderField('html_code'); ?>
 

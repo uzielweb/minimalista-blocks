@@ -89,6 +89,9 @@ class BlockbuilderField extends FormField
             . '<button type="button" class="btn btn-primary" data-mb-add-block="1">'
             . '<i class="fa-solid fa-plus me-2" aria-hidden="true"></i>' . htmlspecialchars(Text::_('COM_MINIMALISTABLOCKS_ADD_BLOCK'), \ENT_QUOTES, 'UTF-8')
             . '</button>'
+            . '<button type="button" class="btn btn-outline-primary" data-mb-add-row="1">'
+            . '<i class="fa-solid fa-table-cells me-2" aria-hidden="true"></i>' . htmlspecialchars(Text::_('COM_MINIMALISTABLOCKS_ADD_BS_ROW'), \ENT_QUOTES, 'UTF-8')
+            . '</button>'
             . '<button type="button" class="btn btn-sm btn-outline-secondary" data-mb-expand-all="1">'
             . '<i class="fa-solid fa-angles-down me-1" aria-hidden="true"></i>' . htmlspecialchars(Text::_('COM_MINIMALISTABLOCKS_EXPAND_ALL'), \ENT_QUOTES, 'UTF-8')
             . '</button>'
@@ -142,9 +145,22 @@ class BlockbuilderField extends FormField
         $loaded = true;
 
         $keys = [
-            'COM_MINIMALISTABLOCKS_COPIED',
-            'COM_MINIMALISTABLOCKS_DRAG_REORDER',
+            'COM_MINIMALISTABLOCKS_ADD_BLOCK',
+            'COM_MINIMALISTABLOCKS_ADD_BS_COL',
+            'COM_MINIMALISTABLOCKS_ADD_BS_ROW',
             'COM_MINIMALISTABLOCKS_BLOCKS_COUNT',
+            'COM_MINIMALISTABLOCKS_COL_CONTENT_PLACEHOLDER',
+            'COM_MINIMALISTABLOCKS_COL_RESIZE_HINT',
+            'COM_MINIMALISTABLOCKS_COPIED',
+            'COM_MINIMALISTABLOCKS_DELETE_COL',
+            'COM_MINIMALISTABLOCKS_DELETE_ROW',
+            'COM_MINIMALISTABLOCKS_DRAG_REORDER',
+            'COM_MINIMALISTABLOCKS_INSERT_GRID_HTML',
+            'COM_MINIMALISTABLOCKS_NESTED_BLOCKS',
+            'COM_MINIMALISTABLOCKS_PRESETS_LABEL',
+            'COM_MINIMALISTABLOCKS_ROW_LABEL',
+            'COM_MINIMALISTABLOCKS_ROW_MOVE_DOWN',
+            'COM_MINIMALISTABLOCKS_ROW_MOVE_UP',
             'LIB_MBLOCKS_ADD_ITEM',
             'LIB_MBLOCKS_ALIGN',
             'LIB_MBLOCKS_ALIGN_CENTER',

@@ -42,6 +42,21 @@ final class BlockRegistry
         $catLbl = 'LIB_MBLOCKS_CAT_BOOTSTRAP';
 
         return [
+            'bs_row' => self::def($cat, $catLbl, 'fa-solid fa-table-cells', 'LIB_MBLOCKS_BLK_BS_ROW', [
+                self::select('gap', 'LIB_MBLOCKS_FIELD_GAP', 'g-4', [
+                    ['value' => 'g-0', 'label' => 'LIB_MBLOCKS_OPT_GAP_0'],
+                    ['value' => 'g-2', 'label' => 'LIB_MBLOCKS_OPT_GAP_SM'],
+                    ['value' => 'g-3', 'label' => 'LIB_MBLOCKS_OPT_GAP_3'],
+                    ['value' => 'g-4', 'label' => 'LIB_MBLOCKS_OPT_GAP_MD'],
+                    ['value' => 'g-5', 'label' => 'LIB_MBLOCKS_OPT_GAP_LG'],
+                ]),
+                self::select('valign', 'LIB_MBLOCKS_FIELD_VALIGN', 'align-items-stretch', [
+                    ['value' => 'align-items-stretch', 'label' => 'LIB_MBLOCKS_VALIGN_STRETCH'],
+                    ['value' => 'align-items-start', 'label' => 'LIB_MBLOCKS_VALIGN_START'],
+                    ['value' => 'align-items-center', 'label' => 'LIB_MBLOCKS_VALIGN_CENTER'],
+                    ['value' => 'align-items-end', 'label' => 'LIB_MBLOCKS_VALIGN_END'],
+                ]),
+            ]),
             'bs_grid' => self::def($cat, $catLbl, 'fa-solid fa-table-columns', 'LIB_MBLOCKS_BLK_BS_GRID', [
                 self::select('columns', 'LIB_MBLOCKS_FIELD_COLUMNS', '2', [
                     ['value' => '2', 'label' => 'LIB_MBLOCKS_OPT_2_COLS'],

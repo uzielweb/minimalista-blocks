@@ -1,7 +1,7 @@
 /**
  * Minimalista Blocks - Universal Editor-XTD Modal Script
- * Supports 3 tabs with live search: Pure Bootstrap 5.3 HTML Presets (30),
- * Saved Component Layouts (dynamic shortcode or copy), and Block Shortcodes.
+ * Supports 4 tabs with live search: Visual Bootstrap 5.3 Grid Builder (rows/cols + drag resize),
+ * Pure Bootstrap 5.3 HTML Presets (30), Saved Component Layouts, and Block Shortcodes.
  */
 (() => {
   'use strict';
@@ -18,6 +18,12 @@
     return false;
   }
 
+  function closeModal() {
+    if (window.parent && window.parent.Joomla && window.parent.Joomla.Modal && window.parent.Joomla.Modal.getCurrent()) {
+      window.parent.Joomla.Modal.getCurrent().close();
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     const root = document.querySelector('[data-mb-xtd-root]');
     if (!root) {
@@ -25,6 +31,15 @@
     }
     const editorName = root.getAttribute('data-mb-editor') || '';
     const searchInput = root.querySelector('[data-mb-xtd-search]');
+    const gridStage = root.querySelector('[data-mb-xtd-grid-stage]');
+
+    if (gridStage && window.MinimalistaGridBuilder && typeof window.MinimalistaGridBuilder.init === 'function') {
+      window.MinimalistaGridBuilder.init(gridStage, (html) => {
+        if (insertIntoEditor(editorName, html)) {
+          closeModal();
+        }
+      });
+    }
 
     root.querySelectorAll('[data-mb-xtd-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -55,9 +70,7 @@
       const tpl = tplId ? document.getElementById(tplId) : null;
       const snippet = tpl ? tpl.value : (insertBtn.getAttribute('data-mb-raw-snippet') || '');
       if (snippet && insertIntoEditor(editorName, snippet)) {
-        if (window.parent && window.parent.Joomla && window.parent.Joomla.Modal && window.parent.Joomla.Modal.getCurrent()) {
-          window.parent.Joomla.Modal.getCurrent().close();
-        }
+        closeModal();
       }
     });
   });
