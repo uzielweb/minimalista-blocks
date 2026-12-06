@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" method="upgrade">
+    <name>PKG_MINIMALISTABLOCKS</name>
+    <author>UzielWeb</author>
+    <creationDate>2026-12</creationDate>
+    <packagename>minimalistablocks</packagename>
+    <version>0.0.0</version>
+    <url>https://github.com/uzielweb/minimalista-blocks</url>
+    <packager>UzielWeb</packager>
+    <packagerurl>https://github.com/uzielweb</packagerurl>
+    <copyright>Copyright (C) 2026 UzielWeb. All rights reserved.</copyright>
+    <license>GNU General Public License version 3 or later; see LICENSE</license>
+    <description>PKG_MINIMALISTABLOCKS_XML_DESCRIPTION</description>
+    <scriptfile>pkg.script.php</scriptfile>
+    <blockChildUninstall>true</blockChildUninstall>
+
+    <languages folder="language">
+        <language tag="pt-BR">pt-BR/pkg_minimalistablocks.sys.ini</language>
+        <language tag="en-GB">en-GB/pkg_minimalistablocks.sys.ini</language>
+    </languages>
+
+    <files folder="packages">
+        <file type="library" id="minimalistablocks">lib_minimalistablocks.zip</file>
+        <file type="file" id="minimalistablocks_assets">file_minimalistablocks_assets.zip</file>
+        <file type="component" id="com_minimalistablocks">com_minimalistablocks.zip</file>
+        <file type="plugin" id="minimalistablocks" group="content">plg_content_minimalistablocks.zip</file>
+        <file type="plugin" id="minimalistablocks" group="editors-xtd">plg_editors-xtd_minimalistablocks.zip</file>
+        <file type="plugin" id="minimalistablocks" group="system">plg_system_minimalistablocks.zip</file>
+        <file type="plugin" id="minimalistawebp" group="content">plg_content_minimalistawebp.zip</file>
+        <file type="plugin" id="minimalistablocks" group="task">plg_task_minimalistablocks.zip</file>
+        <file type="plugin" id="minimalistablocks" group="privacy">plg_privacy_minimalistablocks.zip</file>
+    </files>
+
+    <updateservers>
+        <server type="extension" name="Minimalista Blocks">https://raw.githubusercontent.com/uzielweb/minimalista-blocks/main/update.xml</server>
+    </updateservers>
+</extension>

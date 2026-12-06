@@ -1,0 +1,168 @@
+<?php
+/**
+ * @package     MinimalistaBlocks
+ * @subpackage  Plugin.EditorsXtd
+ * @copyright   Copyright (C) 2026 UzielWeb
+ * @license     GNU General Public License version 3 or later
+ */
+
+declare(strict_types=1);
+
+namespace Uzielweb\Plugin\EditorsXtd\MinimalistaBlocks\Extension;
+
+use Joomla\CMS\Editor\Button\Button;
+use Joomla\CMS\Event\Plugin\AjaxEvent;
+use Joomla\CMS\Event\Editor\EditorButtonsSetupEvent;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\CMS\Session\Session;
+use Joomla\Event\SubscriberInterface;
+use Uzielweb\Library\MinimalistaBlocks\Helper\ConfigHelper;
+use Uzielweb\Library\MinimalistaBlocks\Registry\BlockRegistry;
+use Uzielweb\Library\MinimalistaBlocks\Registry\BootstrapPresetRegistry;
+
+\defined('_JEXEC') or die;
+
+/**
+ * Universal Editor Button Plugin:
+ * Inserts 30 pure Bootstrap 5.3 HTML presets, saved component Layouts, or {mblocks}/{mblock} shortcodes.
+ */
+final class MinimalistaBlocks extends CMSPlugin implements SubscriberInterface
+{
+    public static function getSubscribedEvents(): array
+    {
+        return [
+            'onEditorButtonsSetup'     => 'onEditorButtonsSetup',
+            'onAjaxMinimalistablocks'  => 'onAjaxMinimalistablocks',
+        ];
+    }
+
+    public function onEditorButtonsSetup(EditorButtonsSetupEvent $event): void
+    {
+        $subject  = $event->getButtonsRegistry();
+        $disabled = $event->getDisabledButtons();
+        if (\in_array('minimalistablocks', $disabled, true)) {
+            return;
+        }
+
+        $this->loadLanguage();
+        $editorName = $event->getEditorId();
+        $link       = 'index.php?option=com_ajax&plugin=minimalistablocks&group=editors-xtd&format=html&tmpl=component'
+            . '&' . Session::getFormToken() . '=1&editor=' . rawurlencode($editorName);
+
+        $button = new Button(
+            'minimalistablocks',
+            [
+                'action'  => 'modal',
+                'link'    => $link,
+                'text'    => Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_BUTTON'),
+                'icon'    => 'cubes',
+                'options' => [
+                    'height'     => '520px',
+                    'width'      => '920px',
+                    'modalWidth' => 85,
+                ],
+            ]
+        );
+
+        $subject->add($button);
+    }
+
+    public function onAjaxMinimalistablocks(AjaxEvent $event): void
+    {
+        if (!Session::checkToken('get')) {
+            return;
+        }
+
+        $app = $this->getApplication();
+        $this->loadLanguage();
+        $app->getLanguage()->load('lib_minimalistablocks', JPATH_SITE);
+
+        $doc = $app->getDocument();
+        if (method_exists($doc, 'getWebAssetManager')) {
+            $wa = $doc->getWebAssetManager();
+            if (is_file(JPATH_ROOT . '/media/pkg_minimalistablocks/joomla.asset.json')) {
+                $wa->getRegistry()->addRegistryFile('media/pkg_minimalistablocks/joomla.asset.json');
+            }
+            $wa->useScript('pkg_minimalistablocks.admin.editorxtd');
+        }
+
+        $editor  = htmlspecialchars((string) $app->getInput()->getString('editor', ''), \ENT_QUOTES, 'UTF-8');
+        $presets = BootstrapPresetRegistry::getPresets();
+        $layouts = ConfigHelper::getSavedLayouts();
+        $blocks  = BlockRegistry::getBlocks();
+
+        $out  = '<div class="container-fluid p-3" data-mb-xtd-root="1" data-mb-editor="' . $editor . '">';
+        $out .= '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">';
+        $out .= '<ul class="nav nav-pills">';
+        $out .= '<li class="nav-item"><button type="button" class="nav-link active" data-mb-xtd-tab="bootstrap"><i class="fa-brands fa-bootstrap me-1" aria-hidden="true"></i>' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_TAB_BOOTSTRAP'), \ENT_QUOTES, 'UTF-8') . '</button></li>';
+        $out .= '<li class="nav-item"><button type="button" class="nav-link" data-mb-xtd-tab="layouts"><i class="fa-solid fa-layer-group me-1" aria-hidden="true"></i>' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_TAB_LAYOUTS'), \ENT_QUOTES, 'UTF-8') . '</button></li>';
+        $out .= '<li class="nav-item"><button type="button" class="nav-link" data-mb-xtd-tab="shortcodes"><i class="fa-solid fa-cubes me-1" aria-hidden="true"></i>' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_TAB_SHORTCODES'), \ENT_QUOTES, 'UTF-8') . '</button></li>';
+        $out .= '</ul>';
+        $out .= '<input type="search" class="form-control w-auto" data-mb-xtd-search="1" placeholder="' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_SEARCH'), \ENT_QUOTES, 'UTF-8') . '">';
+        $out .= '</div>';
+
+        // Tab 1: Pure Bootstrap 5.3 HTML Presets (30)
+        $out .= '<div data-mb-xtd-pane="bootstrap"><div class="row row-cols-1 row-cols-md-3 g-3">';
+        foreach ($presets as $preset) {
+            $tplId    = 'mb-tpl-bs-' . preg_replace('/[^a-z0-9_-]/', '', $preset['id']);
+            $haystack = htmlspecialchars($preset['title'] . ' ' . $preset['category'] . ' ' . $preset['id'], \ENT_QUOTES, 'UTF-8');
+            $out     .= '<div class="col" data-mb-xtd-card="' . $haystack . '">';
+            $out     .= '<div class="card h-100"><div class="card-body d-flex flex-column">';
+            $out     .= '<div class="small text-muted mb-1">' . htmlspecialchars($preset['category'], \ENT_QUOTES, 'UTF-8') . '</div>';
+            $out     .= '<h2 class="h6 card-title"><i class="' . htmlspecialchars($preset['icon'], \ENT_QUOTES, 'UTF-8') . ' me-2 text-primary" aria-hidden="true"></i>' . htmlspecialchars($preset['title'], \ENT_QUOTES, 'UTF-8') . '</h2>';
+            $out     .= '<textarea class="d-none" id="' . $tplId . '">' . htmlspecialchars($preset['html'], \ENT_QUOTES, 'UTF-8') . '</textarea>';
+            $out     .= '<button type="button" class="btn btn-sm btn-primary mt-auto" data-mb-insert-snippet="' . $tplId . '">' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_INSERT'), \ENT_QUOTES, 'UTF-8') . '</button>';
+            $out     .= '</div></div></div>';
+        }
+        $out .= '</div></div>';
+
+        // Tab 2: Saved Component Layouts
+        $out .= '<div data-mb-xtd-pane="layouts" hidden>';
+        if ($layouts === []) {
+            $out .= '<div class="alert alert-info">' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_NO_LAYOUTS'), \ENT_QUOTES, 'UTF-8') . '</div>';
+        } else {
+            $out .= '<div class="row row-cols-1 row-cols-md-2 g-3">';
+            foreach ($layouts as $lay) {
+                $haystack  = htmlspecialchars((string) $lay->title . ' ' . (string) $lay->category . ' ' . (string) $lay->alias, \ENT_QUOTES, 'UTF-8');
+                $shortcode = '{mblock_layout id="' . (int) $lay->id . '"}';
+                $out      .= '<div class="col" data-mb-xtd-card="' . $haystack . '">';
+                $out      .= '<div class="card h-100"><div class="card-body d-flex flex-column gap-2">';
+                $out      .= '<h2 class="h6 mb-0">' . htmlspecialchars((string) $lay->title, \ENT_QUOTES, 'UTF-8') . '</h2>';
+                $out      .= '<div class="d-flex flex-wrap gap-2 mt-auto">';
+                $out      .= '<button type="button" class="btn btn-sm btn-primary" data-mb-insert-snippet="" data-mb-raw-snippet="' . htmlspecialchars($shortcode, \ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_INSERT_DYNAMIC'), \ENT_QUOTES, 'UTF-8') . '</button>';
+                if (($lay->mode ?? 'blocks') === 'bootstrap' && trim((string) ($lay->html_code ?? '')) !== '') {
+                    $tplId = 'mb-tpl-lay-' . (int) $lay->id;
+                    $out  .= '<textarea class="d-none" id="' . $tplId . '">' . htmlspecialchars((string) $lay->html_code, \ENT_QUOTES, 'UTF-8') . '</textarea>';
+                    $out  .= '<button type="button" class="btn btn-sm btn-outline-secondary" data-mb-insert-snippet="' . $tplId . '">' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_INSERT_COPY'), \ENT_QUOTES, 'UTF-8') . '</button>';
+                }
+                $out .= '</div></div></div></div>';
+            }
+            $out .= '</div>';
+        }
+        $out .= '</div>';
+
+        // Tab 3: Minimalista Block Shortcodes (53 blocks + {mblocks} marker)
+        $out .= '<div data-mb-xtd-pane="shortcodes" hidden>';
+        $out .= '<div class="card mb-3 border-primary"><div class="card-body d-flex justify-content-between align-items-center">';
+        $out .= '<div><strong>{mblocks}</strong> — <span class="text-muted">' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_MBLOCKS_DESC'), \ENT_QUOTES, 'UTF-8') . '</span></div>';
+        $out .= '<button type="button" class="btn btn-sm btn-primary" data-mb-insert-snippet="" data-mb-raw-snippet="{mblocks}">' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_INSERT'), \ENT_QUOTES, 'UTF-8') . '</button>';
+        $out .= '</div></div>';
+        $out .= '<div class="row row-cols-1 row-cols-md-3 g-3">';
+        foreach ($blocks as $type => $def) {
+            $label     = Text::_((string) ($def['label'] ?? $type));
+            $catLabel  = Text::_((string) ($def['categoryLabel'] ?? ''));
+            $shortcode = '{mblock type="' . $type . '" title="' . htmlspecialchars($label, \ENT_QUOTES, 'UTF-8') . '"}{/mblock}';
+            $haystack  = htmlspecialchars($label . ' ' . $catLabel . ' ' . $type, \ENT_QUOTES, 'UTF-8');
+            $out      .= '<div class="col" data-mb-xtd-card="' . $haystack . '">';
+            $out      .= '<div class="card h-100"><div class="card-body d-flex flex-column">';
+            $out      .= '<div class="small text-muted mb-1">' . htmlspecialchars($catLabel, \ENT_QUOTES, 'UTF-8') . '</div>';
+            $out      .= '<h2 class="h6 card-title"><i class="' . htmlspecialchars((string) ($def['icon'] ?? 'fa-solid fa-cube'), \ENT_QUOTES, 'UTF-8') . ' me-2" aria-hidden="true"></i>' . htmlspecialchars($label, \ENT_QUOTES, 'UTF-8') . '</h2>';
+            $out      .= '<button type="button" class="btn btn-sm btn-outline-primary mt-auto" data-mb-insert-snippet="" data-mb-raw-snippet="' . htmlspecialchars($shortcode, \ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_INSERT_SHORTCODE'), \ENT_QUOTES, 'UTF-8') . '</button>';
+            $out      .= '</div></div></div>';
+        }
+        $out .= '</div></div></div>';
+
+        $event->addResult($out);
+    }
+}

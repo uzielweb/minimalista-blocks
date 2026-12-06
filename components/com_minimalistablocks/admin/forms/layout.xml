@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form addfieldprefix="Uzielweb\Library\MinimalistaBlocks\Field">
+    <fieldset name="header">
+        <field name="title" type="text" label="JGLOBAL_TITLE" required="true" />
+        <field name="alias" type="text" label="JFIELD_ALIAS_LABEL" hint="JFIELD_ALIAS_PLACEHOLDER" />
+    </fieldset>
+
+    <fieldset name="main">
+        <field
+            name="blocks_json"
+            type="blockbuilder"
+            label="COM_MINIMALISTABLOCKS_BUILDER_LABEL"
+            hiddenLabel="true"
+            showon="mode:blocks"
+        />
+        <field
+            name="html_code"
+            type="editor"
+            editor="codemirror|tinymce|none"
+            buttons="true"
+            label="COM_MINIMALISTABLOCKS_BOOTSTRAP_HTML_LABEL"
+            description="COM_MINIMALISTABLOCKS_BOOTSTRAP_HTML_DESC"
+            rows="16"
+            filter="raw"
+            hiddenLabel="true"
+            showon="mode:bootstrap"
+        />
+    </fieldset>
+
+    <fieldset name="sidebar">
+        <field
+            name="mode"
+            type="list"
+            layout="joomla.form.field.list-fancy-select"
+            label="COM_MINIMALISTABLOCKS_LAYOUT_MODE"
+            default="blocks"
+        >
+            <option value="blocks">COM_MINIMALISTABLOCKS_MODE_BLOCKS</option>
+            <option value="bootstrap">COM_MINIMALISTABLOCKS_MODE_BOOTSTRAP</option>
+        </field>
+        <field
+            name="catid"
+            type="categoryedit"
+            extension="com_minimalistablocks"
+            layout="joomla.form.field.list-fancy-select"
+            label="JCATEGORY"
+        />
+        <field
+            name="published"
+            type="list"
+            layout="joomla.form.field.list-fancy-select"
+            label="JSTATUS"
+            default="1"
+        >
+            <option value="1">JPUBLISHED</option>
+            <option value="0">JUNPUBLISHED</option>
+        </field>
+        <field name="id" type="number" label="JGLOBAL_FIELD_ID_LABEL" readonly="true" class="readonly" default="0" />
+    </fieldset>
+</form>

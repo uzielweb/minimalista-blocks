@@ -1,0 +1,174 @@
+/* Minimalista Blocks - Core Tokens, Bands, Themes & Accessibility */
+:root {
+  --mb-font-sans: inherit;
+  --mb-radius: var(--bs-border-radius, 0.5rem);
+  --mb-radius-lg: var(--bs-border-radius-lg, 1rem);
+  --mb-surface: var(--bs-body-bg, #ffffff);
+  --mb-surface-alt: var(--bs-tertiary-bg, #f8f9fa);
+  --mb-text: var(--bs-body-color, #212529);
+  --mb-muted: var(--bs-secondary-color, #6c757d);
+  --mb-border: var(--bs-border-color, #dee2e6);
+  --mb-accent: var(--bs-primary, #0d6efd);
+  --mb-accent-contrast: #ffffff;
+  --mb-focus-ring: 0 0 0 0.25rem rgba(13, 110, 253, 0.45);
+  --mb-transition: 0.25s ease;
+}
+
+[data-bs-theme="dark"] .mblock-section,
+.mblock-scheme-dark {
+  --mb-surface: #12161c;
+  --mb-surface-alt: #1b212a;
+  --mb-text: #f1f3f5;
+  --mb-muted: #adb5bd;
+  --mb-border: rgba(255, 255, 255, 0.14);
+  color: var(--mb-text);
+  background-color: var(--mb-surface);
+}
+
+.mblock-scheme-light {
+  --mb-surface: #ffffff;
+  --mb-surface-alt: #f8f9fa;
+  --mb-text: #212529;
+  --mb-muted: #6c757d;
+  --mb-border: #dee2e6;
+  color: var(--mb-text);
+  background-color: var(--mb-surface);
+}
+
+.mblock-section {
+  position: relative;
+  color: var(--mb-text);
+  overflow-x: clip;
+}
+
+.mblock-section--full {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+}
+
+.mblock-section--has-bg {
+  background-color: var(--mb-bg-color, var(--mb-surface));
+  background-image: var(--mb-bg-image, none);
+  background-size: var(--mb-bg-size, cover);
+  background-position: var(--mb-bg-pos-x, 50%) var(--mb-bg-pos-y, 50%);
+  background-repeat: no-repeat;
+  min-height: var(--mb-min-height, auto);
+  display: flex;
+  flex-direction: column;
+  justify-content: var(--mb-valign, center);
+}
+
+.mblock-section--bg-fixed {
+  background-attachment: fixed;
+}
+
+.mblock-section--has-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--mb-overlay-color, rgba(0, 0, 0, 0.45));
+  opacity: var(--mb-overlay-opacity, 0.55);
+  mix-blend-mode: var(--mb-overlay-blend, normal);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.mblock-section > .mblock-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
+.mblock-section--custom-text,
+.mblock-section--custom-text .mblock-title,
+.mblock-section--custom-text .mblock-subtitle,
+.mblock-section--custom-text a {
+  color: var(--mb-custom-text);
+}
+
+/* Max width helpers */
+.mblock-max-30 { max-width: 30rem; }
+.mblock-max-45 { max-width: 45rem; }
+.mblock-max-60 { max-width: 60rem; }
+.mblock-max-75 { max-width: 75rem; }
+
+/* Accessible focus and minimum hit target size (WCAG 2.2 AA >= 44px) */
+.mblock-section :is(a, button, summary, input, select, textarea):focus-visible,
+.mblock-consent-banner :is(a, button):focus-visible {
+  outline: 3px solid var(--mb-accent);
+  outline-offset: 2px;
+  box-shadow: var(--mb-focus-ring);
+}
+
+.mblock-hit-target {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mblock-header {
+  margin-bottom: 1.5rem;
+}
+
+.mblock-header .mblock-title-decorated {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 0.4rem;
+}
+
+.mblock-header .mblock-title-decorated::after {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 3px;
+  margin-top: 0.4rem;
+  background-color: var(--mb-accent);
+  border-radius: 2px;
+}
+
+.text-center .mblock-title-decorated::after {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.text-end .mblock-title-decorated::after {
+  margin-left: auto;
+}
+
+/* Consent Gate Placeholder */
+.mblock-consent-box {
+  background: var(--mb-surface-alt);
+  border: 1px solid var(--mb-border);
+  border-radius: var(--mb-radius-lg);
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+
+.mblock-consent-banner {
+  position: fixed;
+  bottom: 1rem;
+  left: 1rem;
+  right: 1rem;
+  max-width: 44rem;
+  margin: 0 auto;
+  z-index: 1080;
+  background: var(--mb-surface);
+  color: var(--mb-text);
+  border: 1px solid var(--mb-border);
+  border-radius: var(--mb-radius-lg);
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.18);
+  padding: 1.25rem 1.5rem;
+}
+
+@media (prefers-contrast: more) {
+  .mblock-section {
+    border-top: 1px solid CanvasText;
+  }
+  .mblock-consent-box,
+  .mblock-consent-banner {
+    border: 2px solid CanvasText;
+  }
+}

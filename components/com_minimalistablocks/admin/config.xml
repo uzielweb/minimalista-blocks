@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config>
+    <fieldset name="content_integration" label="COM_MINIMALISTABLOCKS_FIELDSET_CONTENT">
+        <field
+            name="enable_all_editor_forms"
+            type="radio"
+            label="COM_MINIMALISTABLOCKS_ENABLE_ALL_FORMS_LABEL"
+            description="COM_MINIMALISTABLOCKS_ENABLE_ALL_FORMS_DESC"
+            layout="joomla.form.field.radio.switcher"
+            default="1"
+        >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field
+            name="enabled_contexts"
+            type="textarea"
+            label="COM_MINIMALISTABLOCKS_CONTEXTS_LABEL"
+            description="COM_MINIMALISTABLOCKS_CONTEXTS_DESC"
+            rows="4"
+            default="com_content.article&#10;com_categories.category&#10;com_contact.contact&#10;com_modules.module"
+        />
+    </fieldset>
+
+    <fieldset name="business" label="COM_MINIMALISTABLOCKS_FIELDSET_BUSINESS">
+        <field name="business_name" type="text" label="COM_MINIMALISTABLOCKS_BUSINESS_NAME" default="" />
+        <field name="business_address" type="text" label="COM_MINIMALISTABLOCKS_BUSINESS_ADDRESS" default="" />
+        <field name="business_phone" type="text" label="COM_MINIMALISTABLOCKS_BUSINESS_PHONE" default="" />
+        <field name="business_email" type="email" label="COM_MINIMALISTABLOCKS_BUSINESS_EMAIL" default="" />
+    </fieldset>
+
+    <fieldset name="privacy" label="COM_MINIMALISTABLOCKS_FIELDSET_PRIVACY">
+        <field
+            name="consent_banner_enabled"
+            type="radio"
+            label="COM_MINIMALISTABLOCKS_CONSENT_BANNER_LABEL"
+            description="COM_MINIMALISTABLOCKS_CONSENT_BANNER_DESC"
+            layout="joomla.form.field.radio.switcher"
+            default="1"
+        >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+        <field
+            name="consent_banner_text"
+            type="textarea"
+            label="COM_MINIMALISTABLOCKS_CONSENT_TEXT_LABEL"
+            rows="3"
+            default=""
+        />
+        <field
+            name="mailchimp_api_key"
+            type="password"
+            label="COM_MINIMALISTABLOCKS_MAILCHIMP_KEY_LABEL"
+            description="COM_MINIMALISTABLOCKS_MAILCHIMP_KEY_DESC"
+            default=""
+        />
+    </fieldset>
+
+    <fieldset name="performance" label="COM_MINIMALISTABLOCKS_FIELDSET_PERFORMANCE">
+        <field
+            name="default_theme_mode"
+            type="list"
+            layout="joomla.form.field.list-fancy-select"
+            label="COM_MINIMALISTABLOCKS_THEME_MODE_LABEL"
+            default="auto"
+        >
+            <option value="auto">COM_MINIMALISTABLOCKS_THEME_AUTO</option>
+            <option value="light">COM_MINIMALISTABLOCKS_THEME_LIGHT</option>
+            <option value="dark">COM_MINIMALISTABLOCKS_THEME_DARK</option>
+        </field>
+        <field
+            name="webp_on_upload"
+            type="radio"
+            label="COM_MINIMALISTABLOCKS_WEBP_UPLOAD_LABEL"
+            layout="joomla.form.field.radio.switcher"
+            default="1"
+        >
+            <option value="0">JNO</option>
+            <option value="1">JYES</option>
+        </field>
+    </fieldset>
+
+    <fieldset name="permissions" label="JCONFIG_PERMISSIONS_LABEL">
+        <field name="rules" type="rules" label="JCONFIG_PERMISSIONS_LABEL" filter="rules" validate="rules" component="com_minimalistablocks" section="component" />
+    </fieldset>
+</config>

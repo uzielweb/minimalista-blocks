@@ -1,0 +1,70 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "pkg_minimalistablocks",
+  "version": "0.0.0",
+  "description": "Minimalista Blocks shared styles and scripts for Joomla 6+",
+  "license": "GPL-3.0-or-later",
+  "assets": [
+    {
+      "name": "pkg_minimalistablocks.core",
+      "type": "style",
+      "uri": "pkg_minimalistablocks/core.css"
+    },
+    {
+      "name": "pkg_minimalistablocks.blocks",
+      "type": "style",
+      "uri": "pkg_minimalistablocks/blocks.css",
+      "dependencies": [
+        "pkg_minimalistablocks.core"
+      ]
+    },
+    {
+      "name": "pkg_minimalistablocks.animations",
+      "type": "style",
+      "uri": "pkg_minimalistablocks/animations.css",
+      "dependencies": [
+        "pkg_minimalistablocks.core"
+      ]
+    },
+    {
+      "name": "pkg_minimalistablocks.admin.builder",
+      "type": "style",
+      "uri": "pkg_minimalistablocks/admin-builder.css"
+    },
+    {
+      "name": "pkg_minimalistablocks.core",
+      "type": "script",
+      "uri": "pkg_minimalistablocks/core.js",
+      "attributes": {
+        "defer": true
+      }
+    },
+    {
+      "name": "pkg_minimalistablocks.interactive",
+      "type": "script",
+      "uri": "pkg_minimalistablocks/interactive.js",
+      "dependencies": [
+        "pkg_minimalistablocks.core"
+      ],
+      "attributes": {
+        "defer": true
+      }
+    },
+    {
+      "name": "pkg_minimalistablocks.admin.builder",
+      "type": "script",
+      "uri": "pkg_minimalistablocks/admin-builder.js",
+      "attributes": {
+        "defer": true
+      }
+    },
+    {
+      "name": "pkg_minimalistablocks.admin.editorxtd",
+      "type": "script",
+      "uri": "pkg_minimalistablocks/editor-xtd.js",
+      "attributes": {
+        "defer": true
+      }
+    }
+  ]
+}

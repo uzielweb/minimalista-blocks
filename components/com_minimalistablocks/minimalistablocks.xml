@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="component" method="upgrade">
+    <name>COM_MINIMALISTABLOCKS</name>
+    <author>UzielWeb</author>
+    <creationDate>2026-12</creationDate>
+    <copyright>Copyright (C) 2026 UzielWeb. All rights reserved.</copyright>
+    <license>GNU General Public License version 3 or later; see LICENSE</license>
+    <authorUrl>https://github.com/uzielweb/minimalista-blocks</authorUrl>
+    <version>0.0.0</version>
+    <description>COM_MINIMALISTABLOCKS_XML_DESCRIPTION</description>
+    <namespace path="src">Uzielweb\Component\MinimalistaBlocks</namespace>
+
+    <install>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file>
+        </sql>
+    </install>
+    <uninstall>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/uninstall.mysql.utf8.sql</file>
+        </sql>
+    </uninstall>
+    <update>
+        <schemas>
+            <schemapath type="mysql">sql/updates/mysql</schemapath>
+        </schemas>
+    </update>
+
+    <files folder="site">
+        <folder>src</folder>
+        <folder>language</folder>
+    </files>
+
+    <administration>
+        <menu link="option=com_minimalistablocks">COM_MINIMALISTABLOCKS</menu>
+        <submenu>
+            <menu link="option=com_minimalistablocks&amp;view=dashboard">COM_MINIMALISTABLOCKS_MENU_DASHBOARD</menu>
+            <menu link="option=com_minimalistablocks&amp;view=layouts">COM_MINIMALISTABLOCKS_MENU_LAYOUTS</menu>
+            <menu link="option=com_categories&amp;extension=com_minimalistablocks">COM_MINIMALISTABLOCKS_MENU_CATEGORIES</menu>
+        </submenu>
+        <files folder="admin">
+            <filename>access.xml</filename>
+            <filename>config.xml</filename>
+            <folder>forms</folder>
+            <folder>language</folder>
+            <folder>services</folder>
+            <folder>sql</folder>
+            <folder>src</folder>
+            <folder>tmpl</folder>
+        </files>
+    </administration>
+</extension>

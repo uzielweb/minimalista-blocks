@@ -1,0 +1,44 @@
+/* Minimalista Blocks - Entrance Effects & Scroll Parallax */
+[data-mb-anim] {
+  opacity: 0;
+  transition-property: opacity, transform;
+  transition-duration: var(--mb-anim-duration, 600ms);
+  transition-delay: var(--mb-anim-delay, 0ms);
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+[data-mb-anim="fade"] { transform: none; }
+[data-mb-anim="grow"] { transform: scale(0.8); }
+[data-mb-anim="shrink"] { transform: scale(1.2); }
+[data-mb-anim="zoom"] { transform: scale(1.08); }
+[data-mb-anim="slide-up-sm"] { transform: translateY(10px); }
+[data-mb-anim="slide-up-md"] { transform: translateY(50px); }
+[data-mb-anim="slide-up-lg"] { transform: translateY(100px); }
+[data-mb-anim="slide-down-md"] { transform: translateY(-50px); }
+[data-mb-anim="slide-left-md"] { transform: translateX(50px); }
+[data-mb-anim="slide-right-md"] { transform: translateX(-50px); }
+
+[data-mb-anim].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+[data-mb-parallax] {
+  transform: translate3d(var(--mb-px-x, 0px), var(--mb-px-y, 0px), 0)
+    scale(var(--mb-px-scale, 1))
+    rotate(var(--mb-px-rot, 0deg));
+  opacity: var(--mb-px-opacity, 1);
+  transform-origin: var(--mb-px-origin, center center);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mb-anim],
+  [data-mb-parallax],
+  .mblock-marquee-track {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}

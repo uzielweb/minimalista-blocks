@@ -1,0 +1,305 @@
+/* Minimalista Blocks - 37 Content Block Styles */
+
+/* Divider & SVG Section Shapes */
+.mblock-divider-line {
+  border: 0;
+  border-top: var(--mb-divider-thickness, 2px) solid var(--mb-divider-color, var(--mb-border));
+  margin: 1rem 0;
+  opacity: 1;
+}
+
+.mblock-divider-svg {
+  display: block;
+  width: 100%;
+  line-height: 0;
+  overflow: hidden;
+  color: var(--mb-divider-color, var(--mb-surface));
+}
+
+.mblock-divider-svg svg {
+  display: block;
+  width: 100%;
+  height: var(--mb-divider-height, 64px);
+  fill: currentColor;
+}
+
+.mblock-divider-svg--invert svg { transform: scaleY(-1); }
+.mblock-divider-svg--mirror svg { transform: scaleX(-1); }
+.mblock-divider-svg--invert.mblock-divider-svg--mirror svg { transform: scale(-1, -1); }
+
+/* Responsive media & gallery */
+.mblock-figure img,
+.mblock-gallery-item img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--mb-radius);
+  object-fit: cover;
+}
+
+.mblock-gallery-btn {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  width: 100%;
+  cursor: zoom-in;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--mb-radius);
+}
+
+.mblock-gallery-btn img {
+  transition: transform var(--mb-transition);
+}
+
+.mblock-gallery-btn:hover img {
+  transform: scale(1.03);
+}
+
+/* Lightbox dialog */
+.mblock-lightbox {
+  border: 0;
+  padding: 0;
+  background: rgba(10, 12, 16, 0.92);
+  color: #ffffff;
+  max-width: 100vw;
+  max-height: 100vh;
+  width: 100vw;
+  height: 100vh;
+}
+
+.mblock-lightbox::backdrop {
+  background: rgba(0, 0, 0, 0.85);
+}
+
+.mblock-lightbox-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 1.5rem;
+  gap: 1rem;
+}
+
+.mblock-lightbox-stage img {
+  max-width: 90vw;
+  max-height: 78vh;
+  object-fit: contain;
+  border-radius: var(--mb-radius);
+}
+
+/* Slideshow & Carousel */
+.mblock-slideshow,
+.mblock-carousel-wrap {
+  position: relative;
+}
+
+.mblock-slide {
+  display: none;
+  position: relative;
+}
+
+.mblock-slide.is-active {
+  display: block;
+}
+
+.mblock-slide-media {
+  width: 100%;
+  max-height: 72vh;
+  object-fit: cover;
+  border-radius: var(--mb-radius-lg);
+}
+
+.mblock-carousel-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc(100% / var(--mb-cols-mobile, 1) - 0.75rem);
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding-bottom: 0.5rem;
+}
+
+@media (min-width: 768px) {
+  .mblock-carousel-track {
+    grid-auto-columns: calc(100% / var(--mb-cols-tablet, 2) - 0.75rem);
+  }
+}
+
+@media (min-width: 992px) {
+  .mblock-carousel-track {
+    grid-auto-columns: calc(100% / var(--mb-cols-desktop, 3) - 0.75rem);
+  }
+}
+
+.mblock-carousel-item {
+  scroll-snap-align: start;
+}
+
+/* Logos & Marquee */
+.mblock-logo-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  border-radius: var(--mb-radius);
+  background: var(--mb-surface-alt);
+}
+
+.mblock-logo-item img {
+  max-height: 3.25rem;
+  width: auto;
+  filter: grayscale(100%);
+  opacity: 0.85;
+  transition: filter var(--mb-transition), opacity var(--mb-transition);
+}
+
+.mblock-logo-item:hover img {
+  filter: grayscale(0%);
+  opacity: 1;
+}
+
+.mblock-marquee {
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+}
+
+.mblock-marquee-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5rem;
+  animation: mblock-marquee-scroll var(--mb-marquee-speed, 28s) linear infinite;
+}
+
+.mblock-marquee:hover .mblock-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes mblock-marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Steps & Timeline */
+.mblock-steps {
+  counter-reset: mbstep;
+}
+
+.mblock-step-badge {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--mb-accent);
+  color: var(--mb-accent-contrast);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mblock-timeline {
+  border-left: 2px solid var(--mb-border);
+  padding-left: 1.5rem;
+}
+
+/* Accordion native details/summary */
+.mblock-accordion-item {
+  border: 1px solid var(--mb-border);
+  border-radius: var(--mb-radius);
+  background: var(--mb-surface);
+  margin-bottom: 0.75rem;
+}
+
+.mblock-accordion-summary {
+  padding: 1rem 1.25rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 44px;
+}
+
+.mblock-accordion-summary::-webkit-details-marker {
+  display: none;
+}
+
+.mblock-accordion-item[open] .mblock-accordion-chevron {
+  transform: rotate(180deg);
+}
+
+.mblock-accordion-chevron {
+  transition: transform var(--mb-transition);
+}
+
+.mblock-accordion-body {
+  padding: 0 1.25rem 1.25rem;
+  border-top: 1px solid var(--mb-border);
+  padding-top: 1rem;
+}
+
+/* Counters & Pricing */
+.mblock-counter-value {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--mb-accent);
+}
+
+.mblock-pricing-card {
+  height: 100%;
+  border: 1px solid var(--mb-border);
+  border-radius: var(--mb-radius-lg);
+  background: var(--mb-surface);
+}
+
+.mblock-pricing-card--featured {
+  border: 2px solid var(--mb-accent);
+  box-shadow: 0 0.75rem 2rem rgba(13, 110, 253, 0.14);
+}
+
+/* Charts SVG */
+.mblock-chart-svg {
+  width: 100%;
+  height: auto;
+  max-height: 24rem;
+}
+
+/* Map container */
+.mblock-map-frame {
+  width: 100%;
+  min-height: 22rem;
+  border: 0;
+  border-radius: var(--mb-radius-lg);
+}
+
+/* Button icon-only collapse below 1200px when enabled */
+@media (max-width: 1199.98px) {
+  .mblock-btn-collapse-label .mblock-btn-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+/* Honeypot hidden field (accessible hide without display:none to trap bots) */
+.mblock-hp-wrap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* Dynamic width via CSS custom property (no inline width style) */
+.mblock-progress-bar {
+  width: var(--mb-pct, 0%);
+}

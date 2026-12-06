@@ -1,0 +1,135 @@
+<?php
+/**
+ * @package     MinimalistaBlocks
+ * @subpackage  Plugin.System
+ * @copyright   Copyright (C) 2026 UzielWeb
+ * @license     GNU General Public License version 3 or later
+ */
+
+declare(strict_types=1);
+
+namespace Uzielweb\Plugin\System\MinimalistaBlocks\Extension;
+
+use Joomla\CMS\Event\Application\AfterRenderEvent;
+use Joomla\CMS\Event\Application\BeforeCompileHeadEvent;
+use Joomla\CMS\Event\Model\BeforeSaveEvent;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\Event\SubscriberInterface;
+use Joomla\Registry\Registry;
+use Uzielweb\Library\MinimalistaBlocks\Helper\ConfigHelper;
+use Uzielweb\Library\MinimalistaBlocks\Security\CryptoHelper;
+
+\defined('_JEXEC') or die;
+
+/**
+ * System Plugin:
+ * - Registers pkg_minimalistablocks Web Asset Manager registry
+ * - Exports frontend JS i18n keys
+ * - Renders accessible LGPD/GDPR consent banner when enabled
+ * - Encrypts Mailchimp API key via sodium before saving component options.
+ */
+final class MinimalistaBlocks extends CMSPlugin implements SubscriberInterface
+{
+    public static function getSubscribedEvents(): array
+    {
+        return [
+            'onBeforeCompileHead'   => 'onBeforeCompileHead',
+            'onAfterRender'         => 'onAfterRender',
+            'onExtensionBeforeSave' => 'onExtensionBeforeSave',
+        ];
+    }
+
+    public function onBeforeCompileHead(BeforeCompileHeadEvent $event): void
+    {
+        $app = $this->getApplication();
+        if (!$app->isClient('site')) {
+            return;
+        }
+
+        $doc = $app->getDocument();
+        if (!method_exists($doc, 'getWebAssetManager')) {
+            return;
+        }
+
+        $wa        = $doc->getWebAssetManager();
+        $assetJson = JPATH_ROOT . '/media/pkg_minimalistablocks/joomla.asset.json';
+        if (is_file($assetJson)) {
+            $wa->getRegistry()->addRegistryFile('media/pkg_minimalistablocks/joomla.asset.json');
+        }
+
+        $app->getLanguage()->load('lib_minimalistablocks', JPATH_SITE);
+        foreach ([
+            'LIB_MBLOCKS_LIGHTBOX_LABEL',
+            'LIB_MBLOCKS_CLOSE',
+            'LIB_MBLOCKS_PREVIOUS',
+            'LIB_MBLOCKS_NEXT',
+            'LIB_MBLOCKS_DAYS',
+            'LIB_MBLOCKS_HOURS',
+            'LIB_MBLOCKS_MINUTES',
+            'LIB_MBLOCKS_OPEN_NOW',
+            'LIB_MBLOCKS_CLOSED_NOW',
+            'LIB_MBLOCKS_FORM_SUCCESS',
+            'LIB_MBLOCKS_FORM_ERROR',
+        ] as $key) {
+            Text::script($key);
+        }
+
+        if ((int) ConfigHelper::getParams()->get('consent_banner_enabled', 1) === 1) {
+            $wa->useStyle('pkg_minimalistablocks.core');
+            $wa->useScript('pkg_minimalistablocks.core');
+        }
+    }
+
+    public function onAfterRender(AfterRenderEvent $event): void
+    {
+        $app = $this->getApplication();
+        if (!$app->isClient('site')) {
+            return;
+        }
+
+        $params = ConfigHelper::getParams();
+        if ((int) $params->get('consent_banner_enabled', 1) !== 1) {
+            return;
+        }
+
+        $body = $app->getBody();
+        if (!str_contains($body, '</body>')) {
+            return;
+        }
+
+        $this->loadLanguage();
+        $customText = trim((string) $params->get('consent_banner_text', ''));
+        $message    = $customText !== ''
+            ? htmlspecialchars($customText, \ENT_QUOTES, 'UTF-8')
+            : htmlspecialchars(Text::_('PLG_SYSTEM_MINIMALISTABLOCKS_CONSENT_DEFAULT'), \ENT_QUOTES, 'UTF-8');
+
+        $banner = '<div id="mblock-consent-banner" class="mblock-consent-banner" role="dialog" aria-label="'
+            . htmlspecialchars(Text::_('PLG_SYSTEM_MINIMALISTABLOCKS_CONSENT_TITLE'), \ENT_QUOTES, 'UTF-8') . '">'
+            . '<p class="mb-3 small">' . $message . '</p>'
+            . '<div class="d-flex flex-wrap gap-2 justify-content-end">'
+            . '<button type="button" class="btn btn-sm btn-outline-secondary mblock-hit-target" data-mb-consent-reject="1">'
+            . htmlspecialchars(Text::_('PLG_SYSTEM_MINIMALISTABLOCKS_CONSENT_REJECT'), \ENT_QUOTES, 'UTF-8') . '</button>'
+            . '<button type="button" class="btn btn-sm btn-primary mblock-hit-target" data-mb-consent-accept="all">'
+            . htmlspecialchars(Text::_('PLG_SYSTEM_MINIMALISTABLOCKS_CONSENT_ACCEPT'), \ENT_QUOTES, 'UTF-8') . '</button>'
+            . '</div></div>';
+
+        $app->setBody(str_replace('</body>', $banner . '</body>', $body));
+    }
+
+    public function onExtensionBeforeSave(BeforeSaveEvent $event): void
+    {
+        $context = $event->getContext();
+        $table   = $event->getData();
+        if ($context !== 'com_config.component' || !\is_object($table) || ($table->element ?? '') !== 'com_minimalistablocks') {
+            return;
+        }
+
+        $params = new Registry($table->params ?? '{}');
+        $key    = trim((string) $params->get('mailchimp_api_key', ''));
+        if ($key !== '' && !str_starts_with($key, 'mbenc:')) {
+            $params->set('mailchimp_api_key', CryptoHelper::encrypt($key));
+            $table->params = $params->toString();
+        }
+    }
+}

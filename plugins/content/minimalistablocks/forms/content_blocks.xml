@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<form addfieldprefix="Uzielweb\Library\MinimalistaBlocks\Field">
+    <fields name="minimalistablocks">
+        <fieldset name="minimalistablocks" label="PLG_CONTENT_MINIMALISTABLOCKS_TAB_LABEL">
+            <field
+                name="mblocks_position"
+                type="list"
+                layout="joomla.form.field.list-fancy-select"
+                label="PLG_CONTENT_MINIMALISTABLOCKS_POS_LABEL"
+                description="PLG_CONTENT_MINIMALISTABLOCKS_POS_DESC"
+                default="after"
+            >
+                <option value="after">PLG_CONTENT_MINIMALISTABLOCKS_POS_AFTER</option>
+                <option value="before">PLG_CONTENT_MINIMALISTABLOCKS_POS_BEFORE</option>
+                <option value="replace">PLG_CONTENT_MINIMALISTABLOCKS_POS_REPLACE</option>
+                <option value="shortcode">PLG_CONTENT_MINIMALISTABLOCKS_POS_SHORTCODE</option>
+            </field>
+            <field
+                name="mblocks_json"
+                type="blockbuilder"
+                label="PLG_CONTENT_MINIMALISTABLOCKS_BUILDER_LABEL"
+                hiddenLabel="true"
+                default="[]"
+            />
+        </fieldset>
+    </fields>
+</form>
