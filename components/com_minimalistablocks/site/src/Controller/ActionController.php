@@ -86,6 +86,7 @@ class ActionController extends BaseController
         $verifiedMeta  = CaptchaHelper::verifyMeta($metaPayload, $metaSig);
         $rawRecipients = $verifiedMeta !== null ? trim((string) ($verifiedMeta['recipients'] ?? '')) : '';
         $subject       = $verifiedMeta !== null ? trim((string) ($verifiedMeta['subject'] ?? '')) : '';
+        $labelMap      = ($verifiedMeta !== null && \is_array($verifiedMeta['labels'] ?? null)) ? $verifiedMeta['labels'] : [];
 
         $recipients = \array_slice(array_filter(array_map('trim', explode(',', $rawRecipients))), 0, 3);
         if ($recipients === []) {
@@ -99,8 +100,9 @@ class ActionController extends BaseController
         }
 
         $fields          = $input->post->get('fields', [], 'array');
+        $attachments     = $this->collectSafeAttachments();
         $validRecipients = array_values(array_filter($recipients, static fn (string $email): bool => filter_var($email, \FILTER_VALIDATE_EMAIL) !== false));
-        if ($validRecipients === [] || $fields === []) {
+        if ($validRecipients === [] || ($fields === [] && $attachments === [])) {
             $this->sendJson(false, Text::_('LIB_MBLOCKS_FORM_ERROR'));
 
             return;
@@ -112,12 +114,22 @@ class ActionController extends BaseController
 
         $bodyLines = [];
         $replyTo   = '';
-        foreach ($fields as $label => $value) {
-            $cleanVal = trim(strip_tags((string) $value));
+        foreach ($fields as $key => $value) {
+            $humanLabel = strip_tags((string) ($labelMap[$key] ?? $key));
+            if (\is_array($value)) {
+                $flat = array_values(array_filter(array_map(
+                    static fn (mixed $item): string => trim(strip_tags((string) $item)),
+                    $value
+                ), static fn (string $s): bool => $s !== ''));
+                $cleanVal = implode(', ', $flat);
+            } else {
+                $cleanVal = trim(strip_tags((string) $value));
+            }
+
             if ($replyTo === '' && filter_var($cleanVal, \FILTER_VALIDATE_EMAIL) !== false) {
                 $replyTo = $cleanVal;
             }
-            $bodyLines[] = strip_tags((string) $label) . ': ' . $cleanVal;
+            $bodyLines[] = $humanLabel . ': ' . $cleanVal;
         }
         $body = implode("\n", $bodyLines);
 
@@ -129,6 +141,9 @@ class ActionController extends BaseController
             }
             foreach ($validRecipients as $to) {
                 $mailer->addRecipient($to);
+            }
+            foreach ($attachments as $att) {
+                $mailer->addAttachment($att['tmp'], $att['name']);
             }
             $mailer->setSubject($subject);
             $mailer->isHtml(false);
@@ -145,6 +160,57 @@ class ActionController extends BaseController
         } catch (\Throwable) {
             $this->sendJson(false, Text::_('LIB_MBLOCKS_FORM_ERROR'));
         }
+    }
+
+    /**
+     * Collect and strictly validate uploaded attachments from fields[] (max 3 files, max 5 MB each).
+     *
+     * @return array<int, array{tmp:string,name:string}>
+     */
+    private function collectSafeAttachments(): array
+    {
+        $raw = $_FILES['fields'] ?? null;
+        if (!\is_array($raw) || !\is_array($raw['tmp_name'] ?? null)) {
+            return [];
+        }
+
+        $allowedExts = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'doc', 'docx', 'xls', 'xlsx', 'txt', 'csv'];
+        $blockedMime = ['text/x-php', 'application/x-httpd-php', 'text/html', 'application/javascript', 'image/svg+xml', 'application/x-executable', 'application/x-msdownload'];
+        $finfo       = \function_exists('finfo_open') ? finfo_open(\FILEINFO_MIME_TYPE) : false;
+        $safe        = [];
+
+        foreach ($raw['tmp_name'] as $key => $tmpName) {
+            if (\count($safe) >= 3) {
+                break;
+            }
+            $err  = (int) ($raw['error'][$key] ?? \UPLOAD_ERR_NO_FILE);
+            $size = (int) ($raw['size'][$key] ?? 0);
+            $name = basename((string) ($raw['name'][$key] ?? ''));
+            if ($err !== \UPLOAD_ERR_OK || !\is_string($tmpName) || !is_uploaded_file($tmpName) || $size <= 0 || $size > 5242880) {
+                continue;
+            }
+
+            $ext = strtolower(pathinfo($name, \PATHINFO_EXTENSION));
+            if (!\in_array($ext, $allowedExts, true)) {
+                continue;
+            }
+
+            if ($finfo !== false) {
+                $mime = strtolower((string) finfo_file($finfo, $tmpName));
+                if (\in_array($mime, $blockedMime, true)) {
+                    continue;
+                }
+            }
+
+            $cleanName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $name) ?: ('attachment.' . $ext);
+            $safe[]    = ['tmp' => $tmpName, 'name' => $cleanName];
+        }
+
+        if ($finfo !== false) {
+            finfo_close($finfo);
+        }
+
+        return $safe;
     }
 
     public function subscribe(): void

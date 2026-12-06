@@ -11,6 +11,7 @@ declare(strict_types=1);
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Uzielweb\Library\MinimalistaBlocks\Helper\JoomlaFormBuilderHelper;
 use Uzielweb\Library\MinimalistaBlocks\Security\CaptchaHelper;
 
 \defined('_JEXEC') or die;
@@ -23,45 +24,84 @@ $recipients   = trim((string) ($data['recipients'] ?? ''));
 $subject      = trim((string) ($data['subject'] ?? ''));
 $submitText   = trim((string) ($data['submit_text'] ?? ''));
 $privacyCheck = !isset($data['privacy_check']) || (!empty($data['privacy_check']) && $data['privacy_check'] !== '0');
-$fields       = \array_slice(\is_array($data['fields'] ?? null) ? $data['fields'] : [], 0, 20);
+$fields       = \array_slice(\is_array($data['fields'] ?? null) ? $data['fields'] : [], 0, 30);
 
 if ($fields === []) {
     $fields = [
-        ['label' => Text::_('LIB_MBLOCKS_FIELD_NAME'), 'field_type' => 'text', 'required' => '1'],
-        ['label' => Text::_('LIB_MBLOCKS_FORM_EMAIL'), 'field_type' => 'email', 'required' => '1'],
-        ['label' => Text::_('LIB_MBLOCKS_FIELD_MESSAGE'), 'field_type' => 'textarea', 'required' => '1'],
+        ['label' => Text::_('LIB_MBLOCKS_FIELD_NAME'), 'field_type' => 'text', 'col_width' => '6', 'required' => '1'],
+        ['label' => Text::_('LIB_MBLOCKS_FORM_EMAIL'), 'field_type' => 'email', 'col_width' => '6', 'required' => '1'],
+        ['label' => Text::_('LIB_MBLOCKS_FIELD_MESSAGE'), 'field_type' => 'textarea', 'col_width' => '12', 'required' => '1'],
     ];
+}
+
+$joomlaForm = null;
+$fieldMeta  = [];
+$labelMap   = [];
+
+if (class_exists(\Joomla\CMS\Form\Form::class)) {
+    try {
+        $built      = JoomlaFormBuilderHelper::buildForm($uid, $fields);
+        $joomlaForm = $built['form'];
+        $fieldMeta  = $built['meta'];
+    } catch (\Throwable) {
+        $joomlaForm = null;
+    }
+}
+
+if ($fieldMeta === []) {
+    $fallbackMeta = JoomlaFormBuilderHelper::buildXml($fields);
+    $fieldMeta    = $fallbackMeta['meta'];
+}
+
+foreach ($fieldMeta as $fName => $fInfo) {
+    $labelMap[$fName] = $fInfo['label'];
 }
 
 $actionUrl  = Route::_('index.php?option=com_minimalistablocks&task=action.submitForm&format=json');
 $signedMeta = CaptchaHelper::signMeta([
     'recipients' => $recipients,
     'subject'    => $subject,
+    'labels'     => $labelMap,
 ]);
 $captchaHtml = CaptchaHelper::renderWidget('mb_captcha', $uid . '-captcha');
 ?>
 <?php if ($title !== '') : ?><h2 class="h3 mb-3"><?php echo htmlspecialchars($title, \ENT_QUOTES, 'UTF-8'); ?></h2><?php endif; ?>
-<form action="<?php echo htmlspecialchars($actionUrl, \ENT_QUOTES, 'UTF-8'); ?>" method="post" class="vstack gap-3" data-mb-ajax-form="1">
-    <?php foreach ($fields as $idx => $field) : ?>
-        <?php
-        $fid      = $uid . '-f-' . $idx;
-        $label    = trim((string) ($field['label'] ?? ''));
-        $ftype    = \in_array($field['field_type'] ?? 'text', ['text', 'email', 'tel', 'textarea'], true) ? (string) $field['field_type'] : 'text';
-        $required = !empty($field['required']) && $field['required'] !== '0';
-        ?>
-        <div>
-            <label class="form-label fw-semibold" for="<?php echo htmlspecialchars($fid, \ENT_QUOTES, 'UTF-8'); ?>">
-                <?php echo htmlspecialchars($label, \ENT_QUOTES, 'UTF-8'); ?><?php echo $required ? ' *' : ''; ?>
-            </label>
-            <?php if ($ftype === 'textarea') : ?>
-                <textarea class="form-control" id="<?php echo htmlspecialchars($fid, \ENT_QUOTES, 'UTF-8'); ?>"
-                          name="fields[<?php echo htmlspecialchars($label, \ENT_QUOTES, 'UTF-8'); ?>]" rows="4"<?php echo $required ? ' required' : ''; ?>></textarea>
-            <?php else : ?>
-                <input class="form-control" type="<?php echo $ftype; ?>" id="<?php echo htmlspecialchars($fid, \ENT_QUOTES, 'UTF-8'); ?>"
-                       name="fields[<?php echo htmlspecialchars($label, \ENT_QUOTES, 'UTF-8'); ?>]"<?php echo $required ? ' required' : ''; ?>>
-            <?php endif; ?>
-        </div>
-    <?php endforeach; ?>
+<form action="<?php echo htmlspecialchars($actionUrl, \ENT_QUOTES, 'UTF-8'); ?>" method="post" enctype="multipart/form-data" class="vstack gap-3" data-mb-ajax-form="1">
+    <div class="row g-3">
+        <?php if ($joomlaForm !== null) : ?>
+            <?php foreach ($fieldMeta as $fName => $fInfo) : ?>
+                <?php if ($fInfo['type'] === 'hidden') : ?>
+                    <?php echo $joomlaForm->getInput($fName); ?>
+                <?php else : ?>
+                    <div class="<?php echo htmlspecialchars($fInfo['col'], \ENT_QUOTES, 'UTF-8'); ?>">
+                        <?php echo $joomlaForm->renderField($fName); ?>
+                    </div>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        <?php else : ?>
+            <?php foreach ($fields as $idx => $field) : ?>
+                <?php
+                $fName    = 'f_' . $idx;
+                $fid      = $uid . '-' . $fName;
+                $info     = $fieldMeta[$fName] ?? ['label' => trim((string) ($field['label'] ?? '')), 'col' => 'col-12', 'type' => 'text'];
+                $ftype    = \in_array($info['type'], ['text', 'email', 'tel', 'url', 'number', 'date', 'time', 'color', 'file', 'password'], true) ? $info['type'] : 'text';
+                $required = !empty($field['required']) && $field['required'] !== '0';
+                ?>
+                <div class="<?php echo htmlspecialchars($info['col'], \ENT_QUOTES, 'UTF-8'); ?>">
+                    <label class="form-label fw-semibold" for="<?php echo htmlspecialchars($fid, \ENT_QUOTES, 'UTF-8'); ?>">
+                        <?php echo htmlspecialchars($info['label'], \ENT_QUOTES, 'UTF-8'); ?><?php echo $required ? ' *' : ''; ?>
+                    </label>
+                    <?php if ($info['type'] === 'textarea') : ?>
+                        <textarea class="form-control" id="<?php echo htmlspecialchars($fid, \ENT_QUOTES, 'UTF-8'); ?>"
+                                  name="fields[<?php echo htmlspecialchars($fName, \ENT_QUOTES, 'UTF-8'); ?>]" rows="4"<?php echo $required ? ' required' : ''; ?>></textarea>
+                    <?php else : ?>
+                        <input class="form-control" type="<?php echo $ftype; ?>" id="<?php echo htmlspecialchars($fid, \ENT_QUOTES, 'UTF-8'); ?>"
+                               name="fields[<?php echo htmlspecialchars($fName, \ENT_QUOTES, 'UTF-8'); ?>]"<?php echo $required ? ' required' : ''; ?>>
+                    <?php endif; ?>
+                </div>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </div>
 
     <div class="mblock-hp-wrap" aria-hidden="true">
         <label for="<?php echo htmlspecialchars($uid . '-hp', \ENT_QUOTES, 'UTF-8'); ?>">Website</label>
