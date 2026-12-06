@@ -76,8 +76,10 @@ final class MinimalistaBlocks extends CMSPlugin implements SubscriberInterface
 
         $app = $this->getApplication();
         $this->loadLanguage();
-        $app->getLanguage()->load('lib_minimalistablocks', JPATH_SITE);
-        $app->getLanguage()->load('com_minimalistablocks', JPATH_ADMINISTRATOR);
+        $lang = $app->getLanguage();
+        $lang->load('lib_minimalistablocks', JPATH_SITE);
+        $lang->load('com_minimalistablocks', JPATH_ADMINISTRATOR . '/components/com_minimalistablocks');
+        $lang->load('com_minimalistablocks', JPATH_ADMINISTRATOR);
 
         $doc = $app->getDocument();
         if (method_exists($doc, 'getWebAssetManager')) {

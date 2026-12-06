@@ -439,12 +439,102 @@
         return rules.join('\n');
     }
 
+    const MUTUAL_EXCLUSION_GROUPS = [
+        /^btn-(?:outline-)?(?:primary|secondary|success|danger|warning|info|light|dark|link)$/,
+        /^btn-(?:sm|lg)$/,
+        /^alert-(?:primary|secondary|success|danger|warning|info|light|dark)$/,
+        /^bg-(?:primary|secondary|success|danger|warning|info|light|dark|body|body-secondary|body-tertiary|white|black|transparent)(?:-subtle)?$/,
+        /^text-bg-(?:primary|secondary|success|danger|warning|info|light|dark)$/,
+        /^text-(?:primary|secondary|success|danger|warning|info|light|dark|white|black|muted|body|body-secondary|body-tertiary|reset)$/,
+        /^text-(?:start|center|end)$/,
+        /^text-(?:lowercase|uppercase|capitalize)$/,
+        /^border-(?:primary|secondary|success|danger|warning|info|light|dark|white|black)$/,
+        /^border(?:-0)?$/,
+        /^rounded(?:-[0-5]|-pill|-circle)?$/,
+        /^shadow(?:-(?:none|sm|lg))?$/,
+        /^(?:fs-[1-6]|display-[1-6]|h[1-6]|lead|small)$/,
+        /^fw-(?:bold|bolder|semibold|medium|normal|light|lighter)$/,
+        /^lh-(?:1|sm|base|lg)$/,
+        /^d-(?:none|inline|inline-block|block|grid|inline-grid|table|table-cell|table-row|flex|inline-flex)$/,
+        /^d-md-(?:none|inline|inline-block|block|grid|inline-grid|flex|inline-flex)$/,
+        /^flex-(?:row|row-reverse|column|column-reverse)$/,
+        /^flex-(?:wrap|nowrap|wrap-reverse)$/,
+        /^justify-content-(?:start|end|center|between|around|evenly)$/,
+        /^align-items-(?:start|end|center|baseline|stretch)$/,
+        /^align-self-(?:auto|start|end|center|baseline|stretch)$/,
+        /^w-(?:25|50|75|100|auto)$/,
+        /^h-(?:25|50|75|100|auto)$/,
+        /^container(?:-fluid|-sm|-md|-lg|-xl|-xxl)?$/,
+        /^p-(?:[0-5]|auto)$/,
+        /^px-(?:[0-5]|auto)$/,
+        /^py-(?:[0-5]|auto)$/,
+        /^pt-(?:[0-5]|auto)$/,
+        /^pb-(?:[0-5]|auto)$/,
+        /^ps-(?:[0-5]|auto)$/,
+        /^pe-(?:[0-5]|auto)$/,
+        /^m-(?:[0-5]|auto)$/,
+        /^mx-(?:[0-5]|auto)$/,
+        /^my-(?:[0-5]|auto)$/,
+        /^mt-(?:[0-5]|auto)$/,
+        /^mb-(?:[0-5]|auto)$/,
+        /^ms-(?:[0-5]|auto)$/,
+        /^me-(?:[0-5]|auto)$/,
+        /^gap-[0-5]$/,
+        /^g-[0-5]$/,
+        /^gx-[0-5]$/,
+        /^gy-[0-5]$/,
+        /^row-cols-(?:auto|[1-6])$/,
+        /^row-cols-md-(?:auto|[1-6])$/,
+        /^col-sm-(?:auto|[1-9]|1[0-2])$/,
+        /^col-lg-(?:auto|[1-9]|1[0-2])$/,
+        /^col-xl-(?:auto|[1-9]|1[0-2])$/,
+        /^col-xxl-(?:auto|[1-9]|1[0-2])$/,
+        /^offset-md-(?:[0-9]|1[0-1])$/,
+        /^order-(?:first|last|[0-5])$/,
+        /^order-md-(?:first|last|[0-5])$/
+    ];
+
+    function toggleClassInList(tokens, clsName) {
+        const list = Array.isArray(tokens) ? tokens.filter(Boolean) : [];
+        const existingIdx = list.indexOf(clsName);
+        if (existingIdx !== -1) {
+            return list.filter(function (token) {
+                return token !== clsName;
+            });
+        }
+
+        const matchingGroups = MUTUAL_EXCLUSION_GROUPS.filter(function (regex) {
+            return regex.test(clsName);
+        });
+
+        let result = list.filter(function (token) {
+            for (let i = 0; i < matchingGroups.length; i += 1) {
+                if (matchingGroups[i].test(token)) {
+                    return false;
+                }
+            }
+            return true;
+        });
+
+        if (clsName !== 'btn' && /^btn-(?:outline-)?(?:primary|secondary|success|danger|warning|info|light|dark|link)$/.test(clsName) && result.indexOf('btn') === -1) {
+            result = ['btn'].concat(result);
+        }
+        if (clsName !== 'alert' && /^alert-(?:primary|secondary|success|danger|warning|info|light|dark)$/.test(clsName) && result.indexOf('alert') === -1) {
+            result = ['alert'].concat(result);
+        }
+
+        result.push(clsName);
+        return result;
+    }
+
     window.MinimalistaBsCatalog = {
         TABS: TABS,
         TAB_PRESETS: TAB_PRESETS,
         CONTEXT_PRESETS: CONTEXT_PRESETS,
         AUTOCOMPLETE_CLASSES: AUTOCOMPLETE_CLASSES,
         COMPONENTS: COMPONENTS,
+        MUTUAL_EXCLUSION_GROUPS: MUTUAL_EXCLUSION_GROUPS,
+        toggleClassInList: toggleClassInList,
         buildPreviewCss: buildPreviewCss
     };
 }());

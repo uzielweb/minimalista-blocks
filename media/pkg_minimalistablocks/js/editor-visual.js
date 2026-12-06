@@ -904,8 +904,13 @@
             const val = classInput.value;
             const before = val.slice(0, bounds.start);
             const after = val.slice(bounds.end);
-            const nextVal = (before + clsName + (after ? ' ' + after.trimStart() : ' ')).replace(/\s+/g, ' ');
-            classInput.value = nextVal;
+            const otherTokens = (before + ' ' + after).trim().split(/\s+/).filter(function (token) {
+                return Boolean(token) && token !== clsName;
+            });
+            const nextTokens = typeof catalog.toggleClassInList === 'function'
+                ? catalog.toggleClassInList(otherTokens, clsName)
+                : otherTokens.concat([clsName]);
+            classInput.value = nextTokens.join(' ') + ' ';
             commitInspectorInput(false);
             hideAutocomplete();
             classInput.focus();
@@ -989,12 +994,16 @@
                     if (!inspectTargetEl) {
                         return;
                     }
-                    const tokens = classInput.value.trim() ? classInput.value.trim().split(/\s+/) : [];
-                    const idx = tokens.indexOf(clsName);
-                    if (idx === -1) {
-                        tokens.push(clsName);
+                    let tokens = classInput.value.trim() ? classInput.value.trim().split(/\s+/) : [];
+                    if (typeof catalog.toggleClassInList === 'function') {
+                        tokens = catalog.toggleClassInList(tokens, clsName);
                     } else {
-                        tokens.splice(idx, 1);
+                        const idx = tokens.indexOf(clsName);
+                        if (idx === -1) {
+                            tokens.push(clsName);
+                        } else {
+                            tokens.splice(idx, 1);
+                        }
                     }
                     classInput.value = tokens.join(' ');
                     commitInspectorInput(false);

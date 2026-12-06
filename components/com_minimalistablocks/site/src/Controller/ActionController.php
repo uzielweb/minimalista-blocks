@@ -31,8 +31,10 @@ class ActionController extends BaseController
 {
     public function submitForm(): void
     {
-        $this->app->getLanguage()->load('lib_minimalistablocks', JPATH_SITE);
-        $this->app->getLanguage()->load('com_minimalistablocks', JPATH_SITE);
+        $lang = $this->app->getLanguage();
+        $lang->load('lib_minimalistablocks', JPATH_SITE);
+        $lang->load('com_minimalistablocks', JPATH_SITE . '/components/com_minimalistablocks');
+        $lang->load('com_minimalistablocks', JPATH_SITE);
 
         if (!Session::checkToken()) {
             $this->sendJson(false, Text::_('JINVALID_TOKEN'));
@@ -123,8 +125,10 @@ class ActionController extends BaseController
 
     public function subscribe(): void
     {
-        $this->app->getLanguage()->load('lib_minimalistablocks', JPATH_SITE);
-        $this->app->getLanguage()->load('com_minimalistablocks', JPATH_SITE);
+        $lang = $this->app->getLanguage();
+        $lang->load('lib_minimalistablocks', JPATH_SITE);
+        $lang->load('com_minimalistablocks', JPATH_SITE . '/components/com_minimalistablocks');
+        $lang->load('com_minimalistablocks', JPATH_SITE);
 
         if (!Session::checkToken()) {
             $this->sendJson(false, Text::_('JINVALID_TOKEN'));

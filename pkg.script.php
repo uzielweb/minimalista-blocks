@@ -121,7 +121,9 @@ class Pkg_MinimalistablocksInstallerScript extends InstallerScript
         }
 
         $app = Factory::getApplication();
-        $app->getLanguage()->load('com_minimalistablocks', JPATH_ADMINISTRATOR);
+        $lang = $app->getLanguage();
+        $lang->load('com_minimalistablocks', JPATH_ADMINISTRATOR . '/components/com_minimalistablocks');
+        $lang->load('com_minimalistablocks', JPATH_ADMINISTRATOR);
         $catTitle = Text::_('COM_MINIMALISTABLOCKS_DEFAULT_CATEGORY');
         if ($catTitle === 'COM_MINIMALISTABLOCKS_DEFAULT_CATEGORY') {
             $catTitle = 'General';
