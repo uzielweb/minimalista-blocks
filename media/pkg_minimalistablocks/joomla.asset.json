@@ -1,7 +1,7 @@
 {
   "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
   "name": "pkg_minimalistablocks",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "description": "Minimalista Blocks shared styles and scripts for Joomla 6+",
   "license": "GPL-3.0-or-later",
   "assets": [

@@ -1,5 +1,5 @@
 /**
- * Minimalista Blocks - Minimal Hover-Activated Bootstrap 5.3 Visual Grid Editor for TinyMCE
+ * Minimalista Blocks - Ultra-Minimalist Visual Bootstrap 5.3 Grid Editor for TinyMCE
  */
 (function () {
     'use strict';
@@ -22,30 +22,32 @@
             '.row {',
             '  display: flex;',
             '  flex-wrap: wrap;',
-            '  margin-left: -0.5rem;',
-            '  margin-right: -0.5rem;',
-            '  padding: 0.45rem;',
-            '  outline: 1px dashed rgba(13, 110, 253, 0.32);',
-            '  outline-offset: -2px;',
-            '  border-radius: 0.25rem;',
-            '  min-height: 2.5rem;',
+            '  margin: 0;',
+            '  padding: 0;',
+            '  min-height: 1.5rem;',
+            '  outline: 1px solid rgba(128, 128, 128, 0.14);',
+            '  outline-offset: -1px;',
+            '}',
+            '.row + .row {',
+            '  margin-top: 2px;',
             '}',
             '.row > * {',
             '  box-sizing: border-box;',
             '  flex-shrink: 0;',
             '  width: 100%;',
             '  max-width: 100%;',
-            '  padding-left: 0.5rem;',
-            '  padding-right: 0.5rem;',
             '}',
             '.row > .col,',
             '.row > [class*="col-"] {',
-            '  outline: 1px dotted rgba(108, 117, 125, 0.4);',
-            '  outline-offset: -3px;',
-            '  min-height: 2.25rem;',
-            '  padding-top: 0.35rem;',
-            '  padding-bottom: 0.35rem;',
+            '  outline: 1px dashed rgba(128, 128, 128, 0.18);',
+            '  outline-offset: -1px;',
+            '  min-height: 1.75rem;',
+            '  padding: 4px 8px;',
             '}',
+            '.row > .col > p:first-child,',
+            '.row > [class*="col-"] > p:first-child { margin-top: 0; }',
+            '.row > .col > p:last-child,',
+            '.row > [class*="col-"] > p:last-child { margin-bottom: 0; }',
             '.col { flex: 1 0 0%; }'
         ];
 
@@ -205,7 +207,7 @@
 
     function createRowElement(doc, spans) {
         const row = doc.createElement('div');
-        row.className = 'row g-4 my-3';
+        row.className = 'row g-3';
         spans.forEach(function (span) {
             row.appendChild(createColumnElement(doc, span));
         });
@@ -268,6 +270,63 @@
         el.style.setProperty('--mb-height', Math.max(0, Math.round(height)) + 'px');
     }
 
+    function startDragSession(mode, onMove, onEnd) {
+        const shield = document.createElement('div');
+        shield.className = 'mb-ve-drag-shield ' + (mode === 'resize' ? 'mb-ve-drag-shield-resize' : 'mb-ve-drag-shield-move');
+        document.body.appendChild(shield);
+
+        let cleaned = false;
+
+        function finish(cancelled) {
+            if (cleaned) {
+                return;
+            }
+            cleaned = true;
+            shield.removeEventListener('pointermove', handleMove);
+            shield.removeEventListener('pointerup', handleUp);
+            shield.removeEventListener('pointercancel', handleCancel);
+            window.removeEventListener('pointermove', handleMove, true);
+            window.removeEventListener('pointerup', handleUp, true);
+            window.removeEventListener('pointercancel', handleCancel, true);
+            window.removeEventListener('blur', handleCancel);
+            window.removeEventListener('keydown', handleKey, true);
+            if (shield.parentNode) {
+                shield.parentNode.removeChild(shield);
+            }
+            onEnd(Boolean(cancelled));
+        }
+
+        function handleMove(ev) {
+            ev.preventDefault();
+            onMove(ev);
+        }
+
+        function handleUp(ev) {
+            ev.preventDefault();
+            finish(false);
+        }
+
+        function handleCancel() {
+            finish(true);
+        }
+
+        function handleKey(ev) {
+            if (ev.key === 'Escape') {
+                ev.preventDefault();
+                finish(true);
+            }
+        }
+
+        shield.addEventListener('pointermove', handleMove);
+        shield.addEventListener('pointerup', handleUp);
+        shield.addEventListener('pointercancel', handleCancel);
+        window.addEventListener('pointermove', handleMove, true);
+        window.addEventListener('pointerup', handleUp, true);
+        window.addEventListener('pointercancel', handleCancel, true);
+        window.addEventListener('blur', handleCancel);
+        window.addEventListener('keydown', handleKey, true);
+    }
+
     function attachVisualEditor(editor) {
         if (!editor || editor.mbVisualAttached) {
             return;
@@ -280,7 +339,7 @@
         editor.mbVisualAttached = true;
         ensureEditorGridCss(editor);
 
-        // Quickbar inserted cleanly BEFORE TinyMCE container (never reparenting container)
+        // Minimal ghost quickbar inserted cleanly BEFORE TinyMCE container (never reparenting container)
         const quickbar = document.createElement('div');
         quickbar.className = 'mb-ve-quickbar';
 
@@ -305,7 +364,7 @@
 
         container.parentNode.insertBefore(quickbar, container);
 
-        // Overlay mounted directly in document.body to never disturb the iframe DOM
+        // Overlay mounted directly in document.body to keep the iframe intact
         const overlay = document.createElement('div');
         overlay.className = 'mb-ve-overlay';
         document.body.appendChild(overlay);
@@ -335,10 +394,10 @@
             }
         );
 
-        const rowCornerTL = document.createElement('div');
-        rowCornerTL.className = 'mb-ve-corner-tl';
-        rowCornerTL.appendChild(createActionButton(
-            'mb-ve-mini-btn',
+        const rowSide = document.createElement('div');
+        rowSide.className = 'mb-ve-row-side';
+        rowSide.appendChild(createActionButton(
+            'mb-ve-side-btn',
             '+',
             t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADD_COL', '+ Column'),
             function () {
@@ -359,8 +418,8 @@
                 syncOverlay();
             }
         ));
-        rowCornerTL.appendChild(createActionButton(
-            'mb-ve-mini-btn mb-ve-mini-btn-danger',
+        rowSide.appendChild(createActionButton(
+            'mb-ve-side-btn mb-ve-side-btn-danger',
             '×',
             t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_DEL_ROW', 'Delete row'),
             function () {
@@ -380,11 +439,14 @@
 
         rowBox.appendChild(midTopBtn);
         rowBox.appendChild(midBottomBtn);
-        rowBox.appendChild(rowCornerTL);
+        rowBox.appendChild(rowSide);
         overlay.appendChild(rowBox);
 
         const colBox = document.createElement('div');
         colBox.className = 'mb-ve-col-box mb-ve-hidden';
+
+        const colChip = document.createElement('div');
+        colChip.className = 'mb-ve-col-chip';
 
         const colDragHandle = document.createElement('div');
         colDragHandle.className = 'mb-ve-col-drag';
@@ -394,15 +456,13 @@
         dragIcon.setAttribute('aria-hidden', 'true');
         colDragHandle.appendChild(dragIcon);
 
-        const colCornerTR = document.createElement('div');
-        colCornerTR.className = 'mb-ve-corner-tr';
-
         const spanBadge = document.createElement('span');
         spanBadge.className = 'mb-ve-span-badge';
         spanBadge.textContent = '12';
 
-        colCornerTR.appendChild(spanBadge);
-        colCornerTR.appendChild(createActionButton(
+        colChip.appendChild(colDragHandle);
+        colChip.appendChild(spanBadge);
+        colChip.appendChild(createActionButton(
             'mb-ve-mini-btn',
             '+',
             t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADD_COL_AFTER', '+ Column next'),
@@ -430,7 +490,7 @@
                 syncOverlay();
             }
         ));
-        colCornerTR.appendChild(createActionButton(
+        colChip.appendChild(createActionButton(
             'mb-ve-mini-btn mb-ve-mini-btn-danger',
             '×',
             t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_DEL_COL', 'Delete column'),
@@ -466,15 +526,14 @@
         const dropLine = document.createElement('div');
         dropLine.className = 'mb-ve-drop-line mb-ve-hidden';
 
-        colBox.appendChild(colDragHandle);
-        colBox.appendChild(colCornerTR);
+        colBox.appendChild(colChip);
         colBox.appendChild(resizeHandle);
         overlay.appendChild(colBox);
         overlay.appendChild(dropLine);
 
         let activeRow = null;
         let activeCol = null;
-        let pointerInOverlay = false;
+        let hoverCount = 0;
         let isInteracting = false;
         let hideTimer = null;
         let rafPending = false;
@@ -529,13 +588,26 @@
         function scheduleHide() {
             cancelHide();
             hideTimer = window.setTimeout(function () {
-                if (!pointerInOverlay && !isInteracting) {
+                if (hoverCount === 0 && !isInteracting) {
                     activeRow = null;
                     activeCol = null;
                     syncOverlay();
                 }
-            }, 200);
+            }, 180);
         }
+
+        [rowSide, midTopBtn, midBottomBtn, colChip, resizeHandle].forEach(function (handle) {
+            handle.addEventListener('pointerenter', function () {
+                hoverCount += 1;
+                cancelHide();
+            });
+            handle.addEventListener('pointerleave', function () {
+                hoverCount = Math.max(0, hoverCount - 1);
+                if (hoverCount === 0 && !isInteracting) {
+                    scheduleHide();
+                }
+            });
+        });
 
         function syncOverlay() {
             const iframe = editor.iframeElement || (editor.getWin() && editor.getWin().frameElement);
@@ -586,7 +658,7 @@
             }
         }
 
-        // Hover activation inside editor iframe
+        // Hover detection inside TinyMCE iframe
         const editorDoc = editor.getDoc();
         if (editorDoc) {
             editorDoc.addEventListener('mousemove', function (e) {
@@ -606,32 +678,20 @@
                         activeRow = ctx.row;
                         activeCol = ctx.col;
                         syncOverlay();
-                    } else if (!pointerInOverlay) {
+                    } else if (hoverCount === 0) {
                         scheduleHide();
                     }
                 });
             }, { passive: true });
 
             editorDoc.addEventListener('mouseleave', function () {
-                if (!isInteracting && !pointerInOverlay) {
+                if (!isInteracting && hoverCount === 0) {
                     scheduleHide();
                 }
             }, { passive: true });
         }
 
-        overlay.addEventListener('pointerenter', function () {
-            pointerInOverlay = true;
-            cancelHide();
-        });
-
-        overlay.addEventListener('pointerleave', function () {
-            pointerInOverlay = false;
-            if (!isInteracting) {
-                scheduleHide();
-            }
-        });
-
-        // Right-midpoint fluid resize (cooperatively adjusts adjacent sibling if present unless Shift is held)
+        // Smooth edge-drag resize shielded from iframe pointer capture issues
         resizeHandle.addEventListener('pointerdown', function (e) {
             if (!activeCol || !activeRow) {
                 return;
@@ -640,62 +700,72 @@
             e.stopPropagation();
 
             isInteracting = true;
+            cancelHide();
             resizeHandle.classList.add('is-dragging');
+            rowBox.classList.add('is-resizing');
             dragTooltip.classList.remove('mb-ve-hidden');
 
             const targetCol = activeCol;
             const targetRow = activeRow;
             const startX = e.clientX;
             const startSpan = getColSpan(targetCol);
-            const nextSibling = targetCol.nextElementSibling;
-            const nextCol = (nextSibling && isColElement(nextSibling)) ? nextSibling : null;
-            const nextStartSpan = nextCol ? getColSpan(nextCol) : 0;
+            const targetTop = targetCol.getBoundingClientRect().top;
+
+            const sibling = targetCol.nextElementSibling;
+            const sameLineNext = (
+                sibling &&
+                isColElement(sibling) &&
+                Math.abs(sibling.getBoundingClientRect().top - targetTop) < 12
+            ) ? sibling : null;
+
+            const nextStartSpan = sameLineNext ? getColSpan(sameLineNext) : 0;
             const rowWidth = Math.max(120, targetRow.getBoundingClientRect().width);
             const stepPx = rowWidth / 12;
             let lastSpan = startSpan;
 
-            function onMove(moveEvent) {
-                const rawDelta = Math.round((moveEvent.clientX - startX) / stepPx);
-                let nextTargetSpan;
+            startDragSession(
+                'resize',
+                function (moveEvent) {
+                    const rawDelta = Math.round((moveEvent.clientX - startX) / stepPx);
+                    let nextTargetSpan;
 
-                if (nextCol && !moveEvent.shiftKey && (startSpan + nextStartSpan) <= 12) {
-                    const combined = startSpan + nextStartSpan;
-                    nextTargetSpan = Math.max(1, Math.min(combined - 1, startSpan + rawDelta));
-                    const nextSiblingSpan = combined - nextTargetSpan;
-                    if (nextTargetSpan !== lastSpan) {
-                        lastSpan = setColSpan(targetCol, nextTargetSpan);
-                        setColSpan(nextCol, nextSiblingSpan);
+                    if (sameLineNext && !moveEvent.shiftKey && (startSpan + nextStartSpan) <= 12) {
+                        const combined = startSpan + nextStartSpan;
+                        nextTargetSpan = Math.max(1, Math.min(combined - 1, startSpan + rawDelta));
+                        const nextSiblingSpan = combined - nextTargetSpan;
+                        if (nextTargetSpan !== lastSpan) {
+                            lastSpan = setColSpan(targetCol, nextTargetSpan);
+                            setColSpan(sameLineNext, nextSiblingSpan);
+                        }
+                    } else {
+                        nextTargetSpan = Math.max(1, Math.min(12, startSpan + rawDelta));
+                        if (nextTargetSpan !== lastSpan) {
+                            lastSpan = setColSpan(targetCol, nextTargetSpan);
+                        }
                     }
-                } else {
-                    nextTargetSpan = Math.max(1, Math.min(12, startSpan + rawDelta));
-                    if (nextTargetSpan !== lastSpan) {
-                        lastSpan = setColSpan(targetCol, nextTargetSpan);
+                    syncOverlay();
+                },
+                function (cancelled) {
+                    isInteracting = false;
+                    resizeHandle.classList.remove('is-dragging');
+                    rowBox.classList.remove('is-resizing');
+                    dragTooltip.classList.add('mb-ve-hidden');
+
+                    if (cancelled) {
+                        setColSpan(targetCol, startSpan);
+                        if (sameLineNext) {
+                            setColSpan(sameLineNext, nextStartSpan);
+                        }
+                    } else if (lastSpan !== startSpan) {
+                        editor.undoManager.add();
+                        editor.nodeChanged();
                     }
+                    syncOverlay();
                 }
-                syncOverlay();
-            }
-
-            function onUp() {
-                window.removeEventListener('pointermove', onMove, true);
-                window.removeEventListener('pointerup', onUp, true);
-                window.removeEventListener('pointercancel', onUp, true);
-                isInteracting = false;
-                resizeHandle.classList.remove('is-dragging');
-                dragTooltip.classList.add('mb-ve-hidden');
-
-                if (lastSpan !== startSpan) {
-                    editor.undoManager.add();
-                    editor.nodeChanged();
-                }
-                syncOverlay();
-            }
-
-            window.addEventListener('pointermove', onMove, true);
-            window.addEventListener('pointerup', onUp, true);
-            window.addEventListener('pointercancel', onUp, true);
+            );
         });
 
-        // Drag-and-drop column reordering inside the row
+        // Drag-and-drop column reordering excluding adjacent no-op slots
         colDragHandle.addEventListener('pointerdown', function (e) {
             if (!activeCol || !activeRow) {
                 return;
@@ -708,73 +778,75 @@
             e.stopPropagation();
 
             isInteracting = true;
+            cancelHide();
             colDragHandle.classList.add('is-dragging');
+            colBox.classList.add('is-moving');
 
             const draggedCol = activeCol;
             const parentRow = activeRow;
+            const draggedIdx = cols.indexOf(draggedCol);
             const iframe = editor.iframeElement || (editor.getWin() && editor.getWin().frameElement);
             const iframeRect = iframe.getBoundingClientRect();
-            let dropTargetCol = null;
-            let insertBefore = true;
 
-            function onMove(moveEvent) {
-                const cursorX = moveEvent.clientX - iframeRect.left;
-                const currentCols = getDirectColumns(parentRow);
-                let bestCol = null;
-                let bestBefore = true;
-                let bestDist = Infinity;
-
-                currentCols.forEach(function (col) {
-                    const rect = col.getBoundingClientRect();
-                    const distLeft = Math.abs(cursorX - rect.left);
-                    const distRight = Math.abs(cursorX - rect.right);
-                    if (distLeft < bestDist) {
-                        bestDist = distLeft;
-                        bestCol = col;
-                        bestBefore = true;
-                    }
-                    if (distRight < bestDist) {
-                        bestDist = distRight;
-                        bestCol = col;
-                        bestBefore = false;
-                    }
+            const slots = [];
+            for (let i = 0; i <= cols.length; i += 1) {
+                if (i === draggedIdx || i === draggedIdx + 1) {
+                    continue;
+                }
+                const refCol = i < cols.length ? cols[i] : cols[cols.length - 1];
+                const rect = refCol.getBoundingClientRect();
+                slots.push({
+                    insertIndex: i,
+                    x: i < cols.length ? rect.left : rect.right,
+                    top: rect.top,
+                    height: rect.height
                 });
-
-                if (bestCol) {
-                    dropTargetCol = bestCol;
-                    insertBefore = bestBefore;
-                    const rect = bestCol.getBoundingClientRect();
-                    const lineX = bestBefore ? rect.left : rect.right;
-                    dropLine.style.setProperty('--mb-drop-left', Math.round(lineX - 1) + 'px');
-                    dropLine.style.setProperty('--mb-drop-top', Math.round(rect.top) + 'px');
-                    dropLine.style.setProperty('--mb-drop-height', Math.round(rect.height) + 'px');
-                    dropLine.classList.remove('mb-ve-hidden');
-                }
             }
 
-            function onUp() {
-                window.removeEventListener('pointermove', onMove, true);
-                window.removeEventListener('pointerup', onUp, true);
-                window.removeEventListener('pointercancel', onUp, true);
-                isInteracting = false;
-                colDragHandle.classList.remove('is-dragging');
-                dropLine.classList.add('mb-ve-hidden');
+            let chosenSlot = null;
 
-                if (dropTargetCol && dropTargetCol !== draggedCol) {
-                    const refNode = insertBefore ? dropTargetCol : dropTargetCol.nextSibling;
-                    if (refNode !== draggedCol) {
-                        editor.undoManager.transact(function () {
-                            parentRow.insertBefore(draggedCol, refNode);
-                        });
-                        editor.nodeChanged();
+            startDragSession(
+                'move',
+                function (moveEvent) {
+                    const cursorX = moveEvent.clientX - iframeRect.left;
+                    let best = null;
+                    let bestDist = Infinity;
+
+                    slots.forEach(function (slot) {
+                        const dist = Math.abs(cursorX - slot.x);
+                        if (dist < bestDist) {
+                            bestDist = dist;
+                            best = slot;
+                        }
+                    });
+
+                    chosenSlot = best;
+                    if (chosenSlot) {
+                        dropLine.style.setProperty('--mb-drop-left', Math.round(chosenSlot.x - 1) + 'px');
+                        dropLine.style.setProperty('--mb-drop-top', Math.round(chosenSlot.top) + 'px');
+                        dropLine.style.setProperty('--mb-drop-height', Math.round(chosenSlot.height) + 'px');
+                        dropLine.classList.remove('mb-ve-hidden');
                     }
-                }
-                syncOverlay();
-            }
+                },
+                function (cancelled) {
+                    isInteracting = false;
+                    colDragHandle.classList.remove('is-dragging');
+                    colBox.classList.remove('is-moving');
+                    dropLine.classList.add('mb-ve-hidden');
 
-            window.addEventListener('pointermove', onMove, true);
-            window.addEventListener('pointerup', onUp, true);
-            window.addEventListener('pointercancel', onUp, true);
+                    if (!cancelled && chosenSlot) {
+                        const refNode = chosenSlot.insertIndex < cols.length ? cols[chosenSlot.insertIndex] : null;
+                        if (refNode !== draggedCol) {
+                            editor.undoManager.transact(function () {
+                                parentRow.insertBefore(draggedCol, refNode);
+                            });
+                            activeCol = draggedCol;
+                            editor.nodeChanged();
+                        }
+                    }
+                    syncOverlay();
+                }
+            );
         });
 
         editor.on('NodeChange keyup focus SetContent', function () {
