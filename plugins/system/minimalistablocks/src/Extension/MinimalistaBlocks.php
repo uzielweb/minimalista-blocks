@@ -42,8 +42,11 @@ final class MinimalistaBlocks extends CMSPlugin implements SubscriberInterface
 
     public function onBeforeCompileHead(BeforeCompileHeadEvent $event): void
     {
-        $app = $this->getApplication();
-        if (!$app->isClient('site')) {
+        $app     = $this->getApplication();
+        $isSite  = $app->isClient('site');
+        $isAdmin = $app->isClient('administrator');
+
+        if (!$isSite && !$isAdmin) {
             return;
         }
 
@@ -58,26 +61,58 @@ final class MinimalistaBlocks extends CMSPlugin implements SubscriberInterface
             $wa->getRegistry()->addRegistryFile('media/pkg_minimalistablocks/joomla.asset.json');
         }
 
-        $app->getLanguage()->load('lib_minimalistablocks', JPATH_SITE);
-        foreach ([
-            'LIB_MBLOCKS_LIGHTBOX_LABEL',
-            'LIB_MBLOCKS_CLOSE',
-            'LIB_MBLOCKS_PREVIOUS',
-            'LIB_MBLOCKS_NEXT',
-            'LIB_MBLOCKS_DAYS',
-            'LIB_MBLOCKS_HOURS',
-            'LIB_MBLOCKS_MINUTES',
-            'LIB_MBLOCKS_OPEN_NOW',
-            'LIB_MBLOCKS_CLOSED_NOW',
-            'LIB_MBLOCKS_FORM_SUCCESS',
-            'LIB_MBLOCKS_FORM_ERROR',
-        ] as $key) {
-            Text::script($key);
+        if ($isSite) {
+            $app->getLanguage()->load('lib_minimalistablocks', JPATH_SITE);
+            foreach ([
+                'LIB_MBLOCKS_LIGHTBOX_LABEL',
+                'LIB_MBLOCKS_CLOSE',
+                'LIB_MBLOCKS_PREVIOUS',
+                'LIB_MBLOCKS_NEXT',
+                'LIB_MBLOCKS_DAYS',
+                'LIB_MBLOCKS_HOURS',
+                'LIB_MBLOCKS_MINUTES',
+                'LIB_MBLOCKS_OPEN_NOW',
+                'LIB_MBLOCKS_CLOSED_NOW',
+                'LIB_MBLOCKS_FORM_SUCCESS',
+                'LIB_MBLOCKS_FORM_ERROR',
+            ] as $key) {
+                Text::script($key);
+            }
+
+            if ((int) ConfigHelper::getParams()->get('consent_banner_enabled', 1) === 1) {
+                $wa->useStyle('pkg_minimalistablocks.core');
+                $wa->useScript('pkg_minimalistablocks.core');
+            }
         }
 
-        if ((int) ConfigHelper::getParams()->get('consent_banner_enabled', 1) === 1) {
-            $wa->useStyle('pkg_minimalistablocks.core');
-            $wa->useScript('pkg_minimalistablocks.core');
+        if ($isAdmin || ($isSite && !$app->getIdentity()->guest)) {
+            $this->loadLanguage();
+            foreach ([
+                'PLG_SYSTEM_MINIMALISTABLOCKS_VE_QUICKBAR_LABEL',
+                'PLG_SYSTEM_MINIMALISTABLOCKS_VE_PRESET_12',
+                'PLG_SYSTEM_MINIMALISTABLOCKS_VE_PRESET_6_6',
+                'PLG_SYSTEM_MINIMALISTABLOCKS_VE_PRESET_4_4_4',
+                'PLG_SYSTEM_MINIMALISTABLOCKS_VE_PRESET_3_3_3_3',
+                'PLG_SYSTEM_MINIMALISTABLOCKS_VE_PRESET_8_4',
+                'PLG_SYSTEM_MINIMALISTABLOCKS_VE_ROW_LABEL',
+                'PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADD_COL',
+                'PLG_SYSTEM_MINIMALISTABLOCKS_VE_EQUALIZE',
+                'PLG_SYSTEM_MINIMALISTABLOCKS_VE_EQUALIZE_TITLE',
+                'PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADD_ROW_BELOW',
+                'PLG_SYSTEM_MINIMALISTABLOCKS_VE_DEL_ROW',
+                'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COL_DEC',
+                'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COL_INC',
+                'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COL_LEFT',
+                'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COL_RIGHT',
+                'PLG_SYSTEM_MINIMALISTABLOCKS_VE_DEL_COL',
+                'PLG_SYSTEM_MINIMALISTABLOCKS_VE_DRAG_RESIZE',
+                'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COL_PLACEHOLDER',
+            ] as $key) {
+                Text::script($key);
+            }
+
+            $wa->useStyle('pkg_minimalistablocks.admin.editorvisual');
+            $wa->useScript('pkg_minimalistablocks.admin.editorvisual');
         }
     }
 
