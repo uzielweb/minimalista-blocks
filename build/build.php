@@ -7,14 +7,14 @@
  *  2. Zero UTF-8 BOM on all text source files
  *  3. Valid XML & JSON manifests
  *  4. 100% key parity between pt-BR and en-GB language files
- *  5. Builds individual extension ZIPs and dist/pkg_minimalistablocks-0.0.1.zip
+ *  5. Builds individual extension ZIPs and dist/pkg_minimalistablocks-0.0.2.zip
  *  6. Updates <sha256> inside update.xml
  */
 
 declare(strict_types=1);
 
 $root    = \dirname(__DIR__);
-$version = '0.0.1';
+$version = '0.0.2';
 $distDir = $root . '/dist';
 $tmpPkgs = $distDir . '/packages';
 $phpBin  = \PHP_BINARY;
@@ -149,7 +149,7 @@ $assetsManifest = <<<'XML'
     <creationDate>2026-12</creationDate>
     <copyright>Copyright (C) 2026 UzielWeb. All rights reserved.</copyright>
     <license>GNU General Public License version 3 or later; see LICENSE</license>
-    <version>0.0.1</version>
+    <version>0.0.2</version>
     <description>Shared media assets and JLayouts for Minimalista Blocks.</description>
     <fileset>
         <files folder="media" target="media/pkg_minimalistablocks">
