@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minimalista Blocks — Construtor Visual Bootstrap 5.3 &amp; Joomla Layouts para Joomla 5/6</title>
+  <meta name="description" content="Construtor visual inline Bootstrap 5.3 no TinyMCE, gerenciador de layouts reutilizáveis, 54 blocos em Joomla Layouts e 30 presets Bootstrap 5.3 puros para Joomla 5/6.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="border-bottom sticky-top mb-site-header">
+    <nav class="navbar navbar-expand-lg">
+      <div class="container">
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#top">
+          <span class="mb-brand-mark d-inline-flex align-items-center justify-content-center rounded-2">
+            <i class="fa-solid fa-cubes" aria-hidden="true"></i>
+          </span>
+          <span>Minimalista Blocks</span>
+          <span class="badge text-bg-primary rounded-pill fw-semibold">v0.0.12</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mbNav" aria-controls="mbNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mbNav">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+            <li class="nav-item"><a class="nav-link" href="#features" data-i18n="nav_features">Recursos</a></li>
+            <li class="nav-item"><a class="nav-link" href="#catalog" data-i18n="nav_catalog">Catálogo (84)</a></li>
+            <li class="nav-item"><a class="nav-link" href="#install" data-i18n="nav_install">Instalação</a></li>
+          </ul>
+          <div class="d-flex align-items-center gap-2">
+            <div class="btn-group btn-group-sm" role="group" aria-label="Language switcher">
+              <button type="button" class="btn btn-outline-secondary active" data-lang-btn="pt">PT-BR</button>
+              <button type="button" class="btn btn-outline-secondary" data-lang-btn="en">EN-GB</button>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="mbThemeToggle" aria-label="Alternar tema claro e escuro">
+              <i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>
+            </button>
+            <a class="btn btn-sm btn-primary" href="https://github.com/uzielweb/minimalista-blocks/releases/latest" target="_blank" rel="noopener noreferrer">
+              <i class="fa-solid fa-download me-1" aria-hidden="true"></i>
+              <span data-i18n="nav_download">Baixar v0.0.12</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="py-5 border-bottom mb-hero">
+      <div class="container py-lg-4">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-7">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <span class="badge rounded-pill text-bg-secondary"><i class="fa-brands fa-joomla me-1" aria-hidden="true"></i>Joomla 5 / 6</span>
+              <span class="badge rounded-pill text-bg-secondary"><i class="fa-brands fa-php me-1" aria-hidden="true"></i>PHP 8.3+</span>
+              <span class="badge rounded-pill text-bg-secondary"><i class="fa-brands fa-bootstrap me-1" aria-hidden="true"></i>Bootstrap 5.3</span>
+              <span class="badge rounded-pill text-bg-success"><i class="fa-solid fa-universal-access me-1" aria-hidden="true"></i>WCAG 2.2 AA</span>
+              <span class="badge rounded-pill text-bg-info"><i class="fa-solid fa-shield-halved me-1" aria-hidden="true"></i>LGPD / GDPR</span>
+            </div>
+            <h1 class="display-5 fw-bold lh-sm mb-3" data-i18n="hero_title">
+              Construa páginas Bootstrap 5.3 direto no editor do Joomla, sem peso extra.
+            </h1>
+            <p class="lead text-body-secondary mb-4" data-i18n="hero_subtitle">
+              Edição visual inline de linhas, colunas e componentes Bootstrap 5.3 no TinyMCE, gerenciador de layouts reutilizáveis, 30 presets HTML puros e 54 blocos em Joomla Layouts sobrescrevíveis — zero page builders proprietários.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+              <a class="btn btn-primary btn-lg" href="https://github.com/uzielweb/minimalista-blocks/releases/latest" target="_blank" rel="noopener noreferrer">
+                <i class="fa-solid fa-box-archive me-2" aria-hidden="true"></i>
+                <span data-i18n="hero_cta_download">Baixar Pacote (.zip)</span>
+              </a>
+              <a class="btn btn-outline-secondary btn-lg" href="https://github.com/uzielweb/minimalista-blocks" target="_blank" rel="noopener noreferrer">
+                <i class="fa-brands fa-github me-2" aria-hidden="true"></i>
+                <span data-i18n="hero_cta_github">Ver no GitHub</span>
+              </a>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="card shadow-sm mb-demo-card">
+              <div class="card-header d-flex align-items-center justify-content-between py-2">
+                <span class="small font-monospace text-body-secondary">TinyMCE + Minimalista Studio</span>
+                <span class="badge text-bg-primary font-monospace">col-md-<span id="mbHeroSpan">7</span></span>
+              </div>
+              <div class="card-body">
+                <p class="small text-body-secondary mb-2" data-i18n="demo_hint">Experimente redimensionar as colunas como no editor:</p>
+                <div class="row g-2 mb-3">
+                  <div class="col-7" id="mbHeroColA">
+                    <div class="p-3 rounded-2 border text-center bg-body-tertiary">
+                      <div class="small fw-semibold">Col A</div>
+                      <div class="small font-monospace text-primary" id="mbHeroLabelA">col-md-7</div>
+                    </div>
+                  </div>
+                  <div class="col-5" id="mbHeroColB">
+                    <div class="p-3 rounded-2 border text-center bg-body-tertiary">
+                      <div class="small fw-semibold">Col B</div>
+                      <div class="small font-monospace text-body-secondary" id="mbHeroLabelB">col-md-5</div>
+                    </div>
+                  </div>
+                </div>
+                <label class="form-label small text-body-secondary mb-1" for="mbHeroRange" data-i18n="demo_slider">Proporção cooperativa (1 a 11)</label>
+                <input type="range" class="form-range" id="mbHeroRange" min="2" max="10" value="7">
+                <div class="mt-2 pt-2 border-top d-flex flex-wrap gap-1 font-monospace small">
+                  <span class="badge text-bg-dark">row.g-4</span>
+                  <span class="badge text-bg-dark">rounded-3</span>
+                  <span class="badge text-bg-dark">shadow-sm</span>
+                  <span class="badge text-bg-primary">HTML Bootstrap 5.3</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="py-5 border-bottom">
+      <div class="container">
+        <div class="mb-4">
+          <h2 class="h2 fw-bold mb-2" data-i18n="feat_heading">Tudo o que você precisa para criar no Joomla nativo</h2>
+          <p class="text-body-secondary mb-0" data-i18n="feat_lead">Compatível com Minimalista, Cassiopeia e qualquer template Bootstrap 5.3.</p>
+        </div>
+        <div class="row row-cols-1 row-cols-md-2 g-4">
+          <div class="col">
+            <div class="card h-100">
+              <div class="card-body">
+                <div class="mb-feature-icon mb-3"><i class="fa-solid fa-table-columns" aria-hidden="true"></i></div>
+                <h3 class="h5 fw-bold" data-i18n="feat1_title">Grid Visual Inline no TinyMCE</h3>
+                <p class="text-body-secondary mb-0" data-i18n="feat1_desc">Alças ultraminimalistas nos cantos e meios ao passar o mouse: crie linhas, divida colunas, reordene com arrastar e soltar e redimensione de 1 a 12 colunas em tempo real com Ctrl+Z nativo.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col">
+            <div class="card h-100">
+              <div class="card-body">
+                <div class="mb-feature-icon mb-3"><i class="fa-solid fa-code" aria-hidden="true"></i></div>
+                <h3 class="h5 fw-bold" data-i18n="feat2_title">Inspetor Universal de Classes Bootstrap</h3>
+                <p class="text-body-secondary mb-0" data-i18n="feat2_desc">Edite classes CSS em linhas, colunas, seções e qualquer elemento interno com 6 abas por ícone, autocompletar instantâneo e substituição inteligente de classes conflitantes.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col">
+            <div class="card h-100">
+              <div class="card-body">
+                <div class="mb-feature-icon mb-3"><i class="fa-solid fa-sliders" aria-hidden="true"></i></div>
+                <h3 class="h5 fw-bold" data-i18n="feat3_title">Estúdio de Componentes Bootstrap 5.3</h3>
+                <p class="text-body-secondary mb-0" data-i18n="feat3_desc">Configure ao vivo no editor Carrosséis (slides, legenda, autoplay), Abas/Pills, Acordeões, List Groups, Cards, Botões, Alertas, Tabelas, Barras de Progresso, Modais, Offcanvas, Imagens, Ratio e Menus.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col">
+            <div class="card h-100">
+              <div class="card-body">
+                <div class="mb-feature-icon mb-3"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></div>
+                <h3 class="h5 fw-bold" data-i18n="feat4_title">54 Joomla Layouts + Modal Guiada</h3>
+                <p class="text-body-secondary mb-0" data-i18n="feat4_desc">Modal com miniaturas SVG e descrições claras para leigos, reunindo 30 presets Bootstrap 5.3 puros, layouts reutilizáveis e 54 blocos em Joomla Layouts 100% sobrescrevíveis no seu template.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalog" class="py-5 border-bottom">
+      <div class="container">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+          <div>
+            <h2 class="h2 fw-bold mb-1" data-i18n="cat_heading">Catálogo Completo (30 Presets + 54 Joomla Layouts)</h2>
+            <p class="text-body-secondary mb-0" data-i18n="cat_lead">Filtre por tipo ou pesquise para explorar cada recurso incluído no pacote.</p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <div class="btn-group" role="group" aria-label="Catalog filter">
+              <button type="button" class="btn btn-outline-primary active" data-cat-filter="all" data-i18n="cat_all">Todos (84)</button>
+              <button type="button" class="btn btn-outline-primary" data-cat-filter="preset" data-i18n="cat_presets">Bootstrap Puro (30)</button>
+              <button type="button" class="btn btn-outline-primary" data-cat-filter="layout" data-i18n="cat_layouts">Joomla Layouts (54)</button>
+            </div>
+            <input type="search" class="form-control mb-search-box" id="mbCatalogSearch" placeholder="Buscar..." aria-label="Search catalog">
+          </div>
+        </div>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3" id="mbCatalogGrid"></div>
+      </div>
+    </section>
+
+    <section id="install" class="py-5">
+      <div class="container">
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <h2 class="h3 fw-bold mb-3" data-i18n="inst_title">Instalação Rápida no Joomla 5 / 6</h2>
+            <ol class="list-group list-group-numbered">
+              <li class="list-group-item" data-i18n="inst_step1">Baixe o arquivo pkg_minimalistablocks-0.0.12.zip na página oficial de Releases no GitHub.</li>
+              <li class="list-group-item" data-i18n="inst_step2">No painel do Joomla, acesse Sistema -> Instalar -> Extensões e envie o pacote .zip.</li>
+              <li class="list-group-item" data-i18n="inst_step3">Abra qualquer artigo no TinyMCE e use a barra Grade Bootstrap / + Bootstrap ou o botão Minimalista Blocks.</li>
+              <li class="list-group-item" data-i18n="inst_step4">Atualizações futuras aparecem automaticamente pelo servidor nativo via update.xml.</li>
+            </ol>
+          </div>
+          <div class="col-lg-6">
+            <h2 class="h3 fw-bold mb-3" data-i18n="tech_title">Arquitetura Limpa &amp; Override</h2>
+            <div class="card">
+              <div class="card-body">
+                <p class="small text-body-secondary mb-2" data-i18n="tech_override">Sobrescreva qualquer um dos 54 Joomla Layouts diretamente no seu template sem perder alterações em atualizações:</p>
+                <pre class="p-3 rounded-2 mb-3 mb-code-box"><code>templates/&lt;seu-template&gt;/html/layouts/minimalista_blocks/blocks/&lt;tipo&gt;.php</code></pre>
+                <p class="small text-body-secondary mb-2" data-i18n="tech_update">URL do servidor de atualização (update.xml):</p>
+                <pre class="p-3 rounded-2 mb-0 mb-code-box"><code>https://raw.githubusercontent.com/uzielweb/minimalista-blocks/main/update.xml</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-4 border-top">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 small text-body-secondary">
+      <div>Minimalista Blocks &middot; GPL-3.0-or-later &middot; UzielWeb</div>
+      <div class="d-flex gap-3">
+        <a class="link-secondary text-decoration-none" href="https://github.com/uzielweb/minimalista-blocks" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="link-secondary text-decoration-none" href="https://github.com/uzielweb/minimalista-blocks/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a class="link-secondary text-decoration-none" href="https://github.com/uzielweb/minimalista" target="_blank" rel="noopener noreferrer">Minimalista Template</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+  <script src="app.js"></script>
+</body>
+</html>
