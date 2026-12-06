@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Uzielweb\Library\MinimalistaBlocks\Privacy;
 
 use Joomla\CMS\Language\Text;
+use Uzielweb\Library\MinimalistaBlocks\Helper\ConfigHelper;
 
 \defined('_JEXEC') or die;
 
@@ -19,6 +20,28 @@ use Joomla\CMS\Language\Text;
  */
 final class ConsentHelper
 {
+    /**
+     * Determine whether an embed should pause behind the click-to-load consent gate.
+     *
+     * @param string $blockMode 'auto' (follow global component setting), '0'/'no'/'off' (load direct), '1'/'yes'/'on' (always gate)
+     */
+    public static function shouldGate(string $blockMode = 'auto'): bool
+    {
+        $norm = strtolower(trim($blockMode));
+        if (\in_array($norm, ['0', 'no', 'off', 'false', 'direct'], true)) {
+            return false;
+        }
+        if (\in_array($norm, ['1', 'yes', 'on', 'true', 'gate'], true)) {
+            return true;
+        }
+
+        try {
+            return (int) ConfigHelper::getParams()->get('consent_banner_enabled', 1) === 1;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
     public static function renderGate(
         string $provider,
         string $providerLabel,

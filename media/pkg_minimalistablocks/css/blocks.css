@@ -278,6 +278,34 @@
   border-radius: var(--mb-radius-lg);
 }
 
+/* Aspect ratio 9:16 vertical container & fixed-height map helpers */
+.mblock-ratio-9x16 {
+  --bs-aspect-ratio: 177.78%;
+  max-width: 420px;
+  margin-inline: auto;
+}
+
+.mblock-map-fixed {
+  --bs-aspect-ratio: 0;
+  height: 400px;
+}
+
+.mblock-h-200 { height: 200px; }
+.mblock-h-250 { height: 250px; }
+.mblock-h-300 { height: 300px; }
+.mblock-h-350 { height: 350px; }
+.mblock-h-400 { height: 400px; }
+.mblock-h-450 { height: 450px; }
+.mblock-h-500 { height: 500px; }
+.mblock-h-550 { height: 550px; }
+.mblock-h-600 { height: 600px; }
+.mblock-h-650 { height: 650px; }
+.mblock-h-700 { height: 700px; }
+.mblock-h-750 { height: 750px; }
+.mblock-h-800 { height: 800px; }
+.mblock-h-850 { height: 850px; }
+.mblock-h-900 { height: 900px; }
+
 /* Button icon-only collapse below 1200px when enabled */
 @media (max-width: 1199.98px) {
   .mblock-btn-collapse-label .mblock-btn-label {

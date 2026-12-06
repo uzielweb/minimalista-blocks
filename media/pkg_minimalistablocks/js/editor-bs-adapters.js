@@ -1996,37 +1996,324 @@
         redraw();
     }
 
+    function parseRatioVideo(rawUrl) {
+        const val = (rawUrl || '').trim();
+        if (!val) {
+            return null;
+        }
+        const ytMatch = val.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
+        if (ytMatch) {
+            return { kind: 'iframe', src: 'https://www.youtube-nocookie.com/embed/' + ytMatch[1] };
+        }
+        const vmMatch = val.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([a-zA-Z0-9]+))?/);
+        if (vmMatch) {
+            const hash = vmMatch[2] ? '?h=' + vmMatch[2] : '';
+            return { kind: 'iframe', src: 'https://player.vimeo.com/video/' + vmMatch[1] + hash };
+        }
+        if (/\.(mp4|webm|ogg)(\?|#|$)/i.test(val) || val.startsWith('images/') || val.startsWith('/')) {
+            return { kind: 'video', src: val };
+        }
+        return { kind: 'iframe', src: val };
+    }
+
+    function parseRatioMap(rawInput, zoomVal) {
+        const val = (rawInput || '').trim();
+        const zoom = Math.max(2, Math.min(18, parseInt(zoomVal, 10) || 15));
+        if (!val) {
+            return '';
+        }
+        const iframeSrcMatch = val.match(/src=["']([^"']+)["']/i);
+        if (iframeSrcMatch) {
+            return iframeSrcMatch[1];
+        }
+        const osmHash = val.match(/openstreetmap\.org\/[^#]*#map=(\d+)\/(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)/i);
+        if (osmHash) {
+            const z = Math.max(2, Math.min(18, parseInt(osmHash[1], 10) || zoom));
+            const lat = parseFloat(osmHash[2]);
+            const lng = parseFloat(osmHash[3]);
+            const delta = Math.max(0.001, Math.min(20, 180 / Math.pow(2, z + 1)));
+            const bbox = (lng - delta).toFixed(5) + '%2C' + (lat - delta).toFixed(5) + '%2C' + (lng + delta).toFixed(5) + '%2C' + (lat + delta).toFixed(5);
+            return 'https://www.openstreetmap.org/export/embed.html?bbox=' + bbox + '&layer=mapnik&marker=' + lat + '%2C' + lng;
+        }
+        if (/output=embed|maps\/embed|openstreetmap\.org\/export\/embed/i.test(val)) {
+            return val;
+        }
+        const gmapsAt = val.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+        if (/google\.[^/]+\/maps/i.test(val) && gmapsAt) {
+            return 'https://maps.google.com/maps?q=' + gmapsAt[1] + ',' + gmapsAt[2] + '&z=' + zoom + '&output=embed';
+        }
+        return 'https://maps.google.com/maps?q=' + encodeURIComponent(val) + '&z=' + zoom + '&output=embed';
+    }
+
+    function detectRatioContentKind(ratioEl) {
+        const vid = ratioEl.querySelector('video');
+        if (vid) {
+            return 'video';
+        }
+        const img = ratioEl.querySelector('img');
+        if (img && !ratioEl.querySelector('iframe')) {
+            return 'image';
+        }
+        const iframe = ratioEl.querySelector('iframe');
+        if (iframe) {
+            const src = (iframe.getAttribute('src') || '').toLowerCase();
+            if (src.includes('youtube') || src.includes('youtu.be') || src.includes('vimeo')) {
+                return 'video';
+            }
+            if (src.includes('maps.google') || src.includes('google.com/maps') || src.includes('openstreetmap')) {
+                return 'map';
+            }
+            return 'iframe';
+        }
+        return 'custom';
+    }
+
     function renderRatioAdapter(container, ratioEl, editor, helpers) {
         const t = helpers.t;
+        const CUSTOM_RATIOS = {
+            '9x16': '177.78%',
+            '3x2': '66.67%',
+            '4x5': '125%'
+        };
+
+        function clearRatioClasses() {
+            ratioEl.classList.remove('ratio-1x1', 'ratio-4x3', 'ratio-16x9', 'ratio-21x9');
+        }
+
+        function replaceInnerChild(newNode) {
+            while (ratioEl.firstChild) {
+                ratioEl.removeChild(ratioEl.firstChild);
+            }
+            ratioEl.appendChild(newNode);
+        }
 
         function redraw() {
             clearEl(container);
+
+            // 1. Aspect Ratio Section (Bootstrap 5.3 presets + vertical/photo + custom CSS var)
             const rSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RATIO', 'Aspect Ratio'));
             const rRow = makeRow();
             ['ratio-1x1', 'ratio-4x3', 'ratio-16x9', 'ratio-21x9'].forEach(function (cls) {
-                rRow.appendChild(makeTogglePill(cls.replace('ratio-', ''), ratioEl.classList.contains(cls), function () {
+                const active = ratioEl.classList.contains(cls) && !ratioEl.style.getPropertyValue('--bs-aspect-ratio');
+                rRow.appendChild(makeTogglePill(cls.replace('ratio-', ''), active, function () {
                     commit(editor, helpers, function () {
-                        ratioEl.classList.remove('ratio-1x1', 'ratio-4x3', 'ratio-16x9', 'ratio-21x9');
+                        ratioEl.style.removeProperty('--bs-aspect-ratio');
+                        clearRatioClasses();
                         ratioEl.classList.add(cls);
+                    });
+                    redraw();
+                }));
+            });
+            Object.keys(CUSTOM_RATIOS).forEach(function (key) {
+                const pct = CUSTOM_RATIOS[key];
+                const curCustom = (ratioEl.style.getPropertyValue('--bs-aspect-ratio') || '').trim();
+                const active = curCustom === pct;
+                rRow.appendChild(makeTogglePill(key, active, function () {
+                    commit(editor, helpers, function () {
+                        clearRatioClasses();
+                        ratioEl.style.setProperty('--bs-aspect-ratio', pct);
                     });
                     redraw();
                 }));
             });
             rSec.appendChild(rRow);
 
-            const iframeEl = ratioEl.querySelector('iframe');
-            if (iframeEl) {
-                const srcRow = makeRow();
-                srcRow.appendChild(makeInput(iframeEl.getAttribute('src') || '', 'https://...', function (val) {
-                    if (val.trim()) {
-                        commit(editor, helpers, function () {
-                            iframeEl.setAttribute('src', val.trim());
-                        });
+            const customVal = (ratioEl.style.getPropertyValue('--bs-aspect-ratio') || '').trim();
+            const customRow = makeRow();
+            customRow.appendChild(makeInput(customVal, t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RATIO_CUSTOM', '--bs-aspect-ratio (ex: 50%)'), function (val) {
+                const cleaned = val.trim();
+                commit(editor, helpers, function () {
+                    if (cleaned === '') {
+                        ratioEl.style.removeProperty('--bs-aspect-ratio');
+                        if (!ratioEl.classList.contains('ratio-1x1') && !ratioEl.classList.contains('ratio-4x3') && !ratioEl.classList.contains('ratio-16x9') && !ratioEl.classList.contains('ratio-21x9')) {
+                            ratioEl.classList.add('ratio-16x9');
+                        }
+                    } else {
+                        clearRatioClasses();
+                        ratioEl.style.setProperty('--bs-aspect-ratio', cleaned);
                     }
-                }));
-                rSec.appendChild(srcRow);
-            }
+                });
+                redraw();
+            }));
+            rSec.appendChild(customRow);
             container.appendChild(rSec);
+
+            // 2. Inner Content Type Switcher (Custom HTML, Video, Map, Image, Iframe)
+            const currentKind = detectRatioContentKind(ratioEl);
+            const cSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RATIO_CONTENT', 'Content inside Ratio'));
+            const cRow = makeRow();
+            const kindDefs = [
+                { id: 'custom', key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RATIO_TYPE_CUSTOM', fallback: 'Custom HTML' },
+                { id: 'video', key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RATIO_TYPE_VIDEO', fallback: 'Video' },
+                { id: 'map', key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RATIO_TYPE_MAP', fallback: 'Map' },
+                { id: 'image', key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RATIO_TYPE_IMAGE', fallback: 'Image' },
+                { id: 'iframe', key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RATIO_TYPE_IFRAME', fallback: 'Embed URL' }
+            ];
+
+            kindDefs.forEach(function (kd) {
+                cRow.appendChild(makeTogglePill(t(kd.key, kd.fallback), currentKind === kd.id, function () {
+                    if (currentKind === kd.id) {
+                        return;
+                    }
+                    commit(editor, helpers, function () {
+                        const doc = ratioEl.ownerDocument || document;
+                        if (kd.id === 'custom') {
+                            const box = doc.createElement('div');
+                            box.className = 'd-flex flex-column align-items-center justify-content-center p-4 text-center bg-body-tertiary';
+                            const h = doc.createElement('h4');
+                            h.className = 'mb-2';
+                            h.textContent = t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_CARD_TITLE', 'Section Title');
+                            const p = doc.createElement('p');
+                            p.className = 'mb-0 text-body-secondary';
+                            p.textContent = t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RATIO_CUSTOM_TEXT', 'Edit any text, card, or HTML right here.');
+                            box.appendChild(h);
+                            box.appendChild(p);
+                            replaceInnerChild(box);
+                        } else if (kd.id === 'video') {
+                            const ifr = doc.createElement('iframe');
+                            ifr.setAttribute('src', 'https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ');
+                            ifr.setAttribute('title', t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RATIO_TYPE_VIDEO', 'Video'));
+                            ifr.setAttribute('allowfullscreen', '');
+                            ifr.setAttribute('loading', 'lazy');
+                            replaceInnerChild(ifr);
+                        } else if (kd.id === 'map') {
+                            const ifr = doc.createElement('iframe');
+                            ifr.setAttribute('src', parseRatioMap('Av. Paulista, 1000, Sao Paulo', 15));
+                            ifr.setAttribute('title', t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RATIO_TYPE_MAP', 'Map'));
+                            ifr.setAttribute('loading', 'lazy');
+                            replaceInnerChild(ifr);
+                        } else if (kd.id === 'image') {
+                            const img = doc.createElement('img');
+                            img.className = 'w-100 h-100 object-fit-cover';
+                            img.setAttribute('src', '');
+                            img.setAttribute('alt', t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_IMAGE', 'Image'));
+                            replaceInnerChild(img);
+                        } else if (kd.id === 'iframe') {
+                            const ifr = doc.createElement('iframe');
+                            ifr.setAttribute('src', 'https://');
+                            ifr.setAttribute('title', 'Embed');
+                            ifr.setAttribute('loading', 'lazy');
+                            replaceInnerChild(ifr);
+                        }
+                    });
+                    redraw();
+                }));
+            });
+            cSec.appendChild(cRow);
+
+            // Context-specific inputs for the active child type
+            if (currentKind === 'video') {
+                const curVid = ratioEl.querySelector('video source, video');
+                const curIfr = ratioEl.querySelector('iframe');
+                const curSrc = curVid ? (curVid.getAttribute('src') || '') : (curIfr ? (curIfr.getAttribute('src') || '') : '');
+                const vRow = makeRow();
+                vRow.appendChild(makeInput(curSrc, t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RATIO_VIDEO_URL', 'Paste YouTube, Vimeo, or MP4 URL...'), function (val) {
+                    const parsed = parseRatioVideo(val);
+                    if (!parsed) {
+                        return;
+                    }
+                    commit(editor, helpers, function () {
+                        const doc = ratioEl.ownerDocument || document;
+                        if (parsed.kind === 'video') {
+                            const vid = doc.createElement('video');
+                            vid.className = 'w-100 h-100';
+                            vid.setAttribute('controls', '');
+                            vid.setAttribute('playsinline', '');
+                            vid.setAttribute('preload', 'metadata');
+                            const srcEl = doc.createElement('source');
+                            srcEl.setAttribute('src', parsed.src);
+                            vid.appendChild(srcEl);
+                            replaceInnerChild(vid);
+                        } else {
+                            const ifr = doc.createElement('iframe');
+                            ifr.setAttribute('src', parsed.src);
+                            ifr.setAttribute('title', t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RATIO_TYPE_VIDEO', 'Video'));
+                            ifr.setAttribute('allowfullscreen', '');
+                            ifr.setAttribute('loading', 'lazy');
+                            replaceInnerChild(ifr);
+                        }
+                    });
+                    redraw();
+                }));
+                cSec.appendChild(vRow);
+            } else if (currentKind === 'map') {
+                const curIfr = ratioEl.querySelector('iframe');
+                const curSrc = curIfr ? (curIfr.getAttribute('src') || '') : '';
+                const mRow = makeRow();
+                mRow.appendChild(makeInput(curSrc, t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RATIO_MAP_INPUT', 'Address, place name, or Google/OSM link...'), function (val) {
+                    const nextSrc = parseRatioMap(val, 15);
+                    if (!nextSrc) {
+                        return;
+                    }
+                    commit(editor, helpers, function () {
+                        const doc = ratioEl.ownerDocument || document;
+                        let target = ratioEl.querySelector('iframe');
+                        if (!target) {
+                            target = doc.createElement('iframe');
+                            target.setAttribute('loading', 'lazy');
+                            replaceInnerChild(target);
+                        }
+                        target.setAttribute('src', nextSrc);
+                        target.setAttribute('title', val.trim().slice(0, 80) || t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RATIO_TYPE_MAP', 'Map'));
+                    });
+                    redraw();
+                }));
+                cSec.appendChild(mRow);
+            } else if (currentKind === 'image') {
+                const imgEl = ratioEl.querySelector('img');
+                if (imgEl) {
+                    const iRow1 = makeRow();
+                    iRow1.appendChild(makeInput(imgEl.getAttribute('src') || '', t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_IMG_URL', 'Image URL'), function (val) {
+                        commit(editor, helpers, function () {
+                            imgEl.setAttribute('src', val.trim());
+                        });
+                    }));
+                    const iRow2 = makeRow();
+                    iRow2.appendChild(makeInput(imgEl.getAttribute('alt') || '', t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_IMG_ALT', 'Alt text'), function (val) {
+                        commit(editor, helpers, function () {
+                            imgEl.setAttribute('alt', val);
+                        });
+                    }));
+                    const fitRow = makeRow();
+                    const isContain = imgEl.classList.contains('object-fit-contain');
+                    fitRow.appendChild(makeTogglePill('cover', !isContain, function () {
+                        commit(editor, helpers, function () {
+                            imgEl.classList.remove('object-fit-contain');
+                            imgEl.classList.add('object-fit-cover', 'w-100', 'h-100');
+                        });
+                        redraw();
+                    }));
+                    fitRow.appendChild(makeTogglePill('contain', isContain, function () {
+                        commit(editor, helpers, function () {
+                            imgEl.classList.remove('object-fit-cover');
+                            imgEl.classList.add('object-fit-contain', 'w-100', 'h-100');
+                        });
+                        redraw();
+                    }));
+                    cSec.append(iRow1, iRow2, fitRow);
+                }
+            } else if (currentKind === 'iframe') {
+                const iframeEl = ratioEl.querySelector('iframe');
+                if (iframeEl) {
+                    const uRow = makeRow();
+                    uRow.appendChild(makeInput(iframeEl.getAttribute('src') || '', 'https://...', function (val) {
+                        if (val.trim()) {
+                            commit(editor, helpers, function () {
+                                iframeEl.setAttribute('src', val.trim());
+                            });
+                        }
+                    }));
+                    const tRow = makeRow();
+                    tRow.appendChild(makeInput(iframeEl.getAttribute('title') || '', t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_TITLE', 'Title'), function (val) {
+                        commit(editor, helpers, function () {
+                            iframeEl.setAttribute('title', val.trim());
+                        });
+                    }));
+                    cSec.append(uRow, tRow);
+                }
+            }
+
+            container.appendChild(cSec);
         }
 
         redraw();

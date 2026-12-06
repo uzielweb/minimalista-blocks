@@ -209,12 +209,26 @@ final class BlockRegistry
             ]),
             'video' => self::def($cat, $catLbl, 'fa-solid fa-video', 'LIB_MBLOCKS_BLK_VIDEO', [
                 self::text('title', 'LIB_MBLOCKS_FIELD_TITLE'),
-                self::select('provider', 'LIB_MBLOCKS_FIELD_PROVIDER', 'youtube', [
+                self::text('url', 'LIB_MBLOCKS_FIELD_VIDEO_URL'),
+                self::select('provider', 'LIB_MBLOCKS_FIELD_PROVIDER', 'auto', [
+                    ['value' => 'auto', 'label' => 'LIB_MBLOCKS_OPT_AUTO'],
                     ['value' => 'youtube', 'label' => 'LIB_MBLOCKS_OPT_YOUTUBE'],
                     ['value' => 'vimeo', 'label' => 'LIB_MBLOCKS_OPT_VIMEO'],
                     ['value' => 'local', 'label' => 'LIB_MBLOCKS_OPT_SELF_HOSTED'],
                 ]),
-                self::text('url', 'LIB_MBLOCKS_FIELD_VIDEO_URL'),
+                self::select('ratio', 'LIB_MBLOCKS_FIELD_RATIO', '16x9', [
+                    ['value' => '16x9', 'label' => '16:9'],
+                    ['value' => '21x9', 'label' => '21:9'],
+                    ['value' => '4x3', 'label' => '4:3'],
+                    ['value' => '1x1', 'label' => '1:1'],
+                    ['value' => '9x16', 'label' => '9:16'],
+                ]),
+                self::text('poster', 'LIB_MBLOCKS_FIELD_POSTER'),
+                self::select('require_consent', 'LIB_MBLOCKS_FIELD_REQUIRE_CONSENT', 'auto', [
+                    ['value' => 'auto', 'label' => 'LIB_MBLOCKS_OPT_CONSENT_AUTO'],
+                    ['value' => '0', 'label' => 'LIB_MBLOCKS_OPT_CONSENT_DIRECT'],
+                    ['value' => '1', 'label' => 'LIB_MBLOCKS_OPT_CONSENT_GATE'],
+                ]),
                 self::textarea('transcript', 'LIB_MBLOCKS_FIELD_TRANSCRIPT'),
             ]),
             'image' => self::def($cat, $catLbl, 'fa-regular fa-image', 'LIB_MBLOCKS_BLK_IMAGE', [
@@ -569,14 +583,29 @@ final class BlockRegistry
             ]),
             'map' => self::def($cat, $catLbl, 'fa-solid fa-map-location-dot', 'LIB_MBLOCKS_BLK_MAP', [
                 self::text('title', 'LIB_MBLOCKS_FIELD_TITLE'),
-                self::select('provider', 'LIB_MBLOCKS_FIELD_PROVIDER', 'osm', [
-                    ['value' => 'osm', 'label' => 'LIB_MBLOCKS_OPT_OSM'],
+                self::text('address', 'LIB_MBLOCKS_FIELD_MAP_ADDRESS'),
+                self::text('map_url', 'LIB_MBLOCKS_FIELD_MAP_URL'),
+                self::select('provider', 'LIB_MBLOCKS_FIELD_PROVIDER', 'gmaps', [
                     ['value' => 'gmaps', 'label' => 'LIB_MBLOCKS_OPT_GMAPS'],
+                    ['value' => 'osm', 'label' => 'LIB_MBLOCKS_OPT_OSM'],
                 ]),
-                self::text('lat', 'LIB_MBLOCKS_FIELD_LATITUDE', '-23.5505'),
-                self::text('lng', 'LIB_MBLOCKS_FIELD_LONGITUDE', '-46.6333'),
-                self::number('zoom', 'LIB_MBLOCKS_FIELD_ZOOM', '14'),
+                self::select('ratio', 'LIB_MBLOCKS_FIELD_RATIO', '16x9', [
+                    ['value' => '16x9', 'label' => '16:9'],
+                    ['value' => '21x9', 'label' => '21:9'],
+                    ['value' => '4x3', 'label' => '4:3'],
+                    ['value' => '1x1', 'label' => '1:1'],
+                    ['value' => 'fixed', 'label' => 'LIB_MBLOCKS_OPT_RATIO_FIXED'],
+                ]),
+                self::number('height', 'LIB_MBLOCKS_FIELD_HEIGHT', '400'),
+                self::number('zoom', 'LIB_MBLOCKS_FIELD_ZOOM', '15'),
+                self::text('lat', 'LIB_MBLOCKS_FIELD_LATITUDE'),
+                self::text('lng', 'LIB_MBLOCKS_FIELD_LONGITUDE'),
                 self::text('label', 'LIB_MBLOCKS_FIELD_LABEL'),
+                self::select('require_consent', 'LIB_MBLOCKS_FIELD_REQUIRE_CONSENT', 'auto', [
+                    ['value' => 'auto', 'label' => 'LIB_MBLOCKS_OPT_CONSENT_AUTO'],
+                    ['value' => '0', 'label' => 'LIB_MBLOCKS_OPT_CONSENT_DIRECT'],
+                    ['value' => '1', 'label' => 'LIB_MBLOCKS_OPT_CONSENT_GATE'],
+                ]),
             ]),
             'social' => self::def($cat, $catLbl, 'fa-solid fa-share-nodes', 'LIB_MBLOCKS_BLK_SOCIAL', [
                 self::text('title', 'LIB_MBLOCKS_FIELD_TITLE'),

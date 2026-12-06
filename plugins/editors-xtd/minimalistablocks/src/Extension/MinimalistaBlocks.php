@@ -113,6 +113,10 @@ final class MinimalistaBlocks extends CMSPlugin implements SubscriberInterface
             'LIB_MBLOCKS_VALIGN_END',
             'LIB_MBLOCKS_VALIGN_START',
             'LIB_MBLOCKS_VALIGN_STRETCH',
+            'PLG_EDITORSXTD_MINIMALISTABLOCKS_WIZ_PH_MAP',
+            'PLG_EDITORSXTD_MINIMALISTABLOCKS_WIZ_PH_VIDEO',
+            'PLG_EDITORSXTD_MINIMALISTABLOCKS_WIZ_TITLE_MAP',
+            'PLG_EDITORSXTD_MINIMALISTABLOCKS_WIZ_TITLE_VIDEO',
         ] as $jsKey) {
             Text::script($jsKey);
         }
@@ -209,6 +213,41 @@ final class MinimalistaBlocks extends CMSPlugin implements SubscriberInterface
             }
         }
         $out .= '<div data-mb-xtd-pane="shortcodes" hidden>';
+        $out .= '<div class="card mb-3 border-primary" data-mb-xtd-wizard-box="1" hidden>';
+        $out .= '<div class="card-header d-flex justify-content-between align-items-center fw-semibold">';
+        $out .= '<span><i class="fa-solid fa-wand-magic-sparkles text-primary me-2" aria-hidden="true"></i><span data-mb-xtd-wiz-heading="1">' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_WIZ_TITLE'), \ENT_QUOTES, 'UTF-8') . '</span></span>';
+        $out .= '<button type="button" class="btn-close" data-mb-xtd-wiz-close="1" aria-label="' . htmlspecialchars(Text::_('LIB_MBLOCKS_CLOSE'), \ENT_QUOTES, 'UTF-8') . '"></button>';
+        $out .= '</div>';
+        $out .= '<div class="card-body">';
+        $out .= '<div class="row g-2 align-items-end">';
+        $out .= '<div class="col-md-5">';
+        $out .= '<label class="form-label small fw-semibold" data-mb-xtd-wiz-input-label="1">' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_WIZ_INPUT'), \ENT_QUOTES, 'UTF-8') . '</label>';
+        $out .= '<input type="text" class="form-control form-control-sm" data-mb-xtd-wiz-input="1" placeholder="' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_WIZ_PH_VIDEO'), \ENT_QUOTES, 'UTF-8') . '">';
+        $out .= '</div>';
+        $out .= '<div class="col-md-3">';
+        $out .= '<label class="form-label small fw-semibold">' . htmlspecialchars(Text::_('LIB_MBLOCKS_FIELD_RATIO'), \ENT_QUOTES, 'UTF-8') . '</label>';
+        $out .= '<select class="form-select form-select-sm" data-mb-xtd-wiz-ratio="1">';
+        $out .= '<option value="16x9">16:9</option>';
+        $out .= '<option value="21x9">21:9</option>';
+        $out .= '<option value="4x3">4:3</option>';
+        $out .= '<option value="1x1">1:1</option>';
+        $out .= '<option value="9x16">9:16 (Vertical)</option>';
+        $out .= '</select>';
+        $out .= '</div>';
+        $out .= '<div class="col-md-4">';
+        $out .= '<label class="form-label small fw-semibold">' . htmlspecialchars(Text::_('LIB_MBLOCKS_FIELD_REQUIRE_CONSENT'), \ENT_QUOTES, 'UTF-8') . '</label>';
+        $out .= '<select class="form-select form-select-sm" data-mb-xtd-wiz-consent="1">';
+        $out .= '<option value="0">' . htmlspecialchars(Text::_('LIB_MBLOCKS_OPT_CONSENT_DIRECT'), \ENT_QUOTES, 'UTF-8') . '</option>';
+        $out .= '<option value="auto">' . htmlspecialchars(Text::_('LIB_MBLOCKS_OPT_CONSENT_AUTO'), \ENT_QUOTES, 'UTF-8') . '</option>';
+        $out .= '<option value="1">' . htmlspecialchars(Text::_('LIB_MBLOCKS_OPT_CONSENT_GATE'), \ENT_QUOTES, 'UTF-8') . '</option>';
+        $out .= '</select>';
+        $out .= '</div>';
+        $out .= '</div>';
+        $out .= '<div class="d-flex flex-wrap gap-2 mt-3">';
+        $out .= '<button type="button" class="btn btn-sm btn-primary" data-mb-xtd-wiz-insert="html"><i class="fa-brands fa-bootstrap me-1" aria-hidden="true"></i>' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_WIZ_INSERT_HTML'), \ENT_QUOTES, 'UTF-8') . '</button>';
+        $out .= '<button type="button" class="btn btn-sm btn-outline-primary" data-mb-xtd-wiz-insert="shortcode"><i class="fa-solid fa-code me-1" aria-hidden="true"></i>' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_WIZ_INSERT_SC'), \ENT_QUOTES, 'UTF-8') . '</button>';
+        $out .= '</div>';
+        $out .= '</div></div>';
         $out .= '<div class="card mb-3 border-primary"><div class="card-body d-flex justify-content-between align-items-center">';
         $out .= '<div><strong>{mblocks}</strong> — <span class="text-muted">' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_MBLOCKS_DESC'), \ENT_QUOTES, 'UTF-8') . '</span></div>';
         $out .= '<button type="button" class="btn btn-sm btn-primary" data-mb-insert-snippet="" data-mb-raw-snippet="{mblocks}">' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_INSERT'), \ENT_QUOTES, 'UTF-8') . '</button>';
@@ -232,7 +271,11 @@ final class MinimalistaBlocks extends CMSPlugin implements SubscriberInterface
             if ($desc !== $labelKey . '_DESC') {
                 $out .= '<p class="mb-xtd-desc small text-body-secondary mb-3">' . htmlspecialchars($desc, \ENT_QUOTES, 'UTF-8') . '</p>';
             }
-            $out      .= '<button type="button" class="btn btn-sm btn-outline-primary mt-auto" data-mb-insert-snippet="" data-mb-raw-snippet="' . htmlspecialchars($shortcode, \ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_INSERT_SHORTCODE'), \ENT_QUOTES, 'UTF-8') . '</button>';
+            if ($type === 'video' || $type === 'map') {
+                $out .= '<button type="button" class="btn btn-sm btn-primary mt-auto" data-mb-xtd-wizard="' . htmlspecialchars($type, \ENT_QUOTES, 'UTF-8') . '"><i class="fa-solid fa-wand-magic-sparkles me-1" aria-hidden="true"></i>' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_CONFIGURE_INSERT'), \ENT_QUOTES, 'UTF-8') . '</button>';
+            } else {
+                $out .= '<button type="button" class="btn btn-sm btn-outline-primary mt-auto" data-mb-insert-snippet="" data-mb-raw-snippet="' . htmlspecialchars($shortcode, \ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_INSERT_SHORTCODE'), \ENT_QUOTES, 'UTF-8') . '</button>';
+            }
             $out      .= '</div></div></div>';
         }
         $out .= '</div></div></div>';

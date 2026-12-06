@@ -46,7 +46,7 @@ final class BootstrapPresetRegistry
             self::item('stacks', 'LIB_MBLOCKS_BS_STACKS', 'LIB_MBLOCKS_BS_CAT_LAYOUT', 'fa-solid fa-layer-group',
                 "<div class=\"vstack gap-3 my-3\">\n  <div class=\"p-3 bg-body-tertiary border rounded\">{$colA}</div>\n  <div class=\"hstack gap-3\">\n    <div class=\"p-3 bg-body-tertiary border rounded\">{$colB}</div>\n    <div class=\"vr\"></div>\n    <div class=\"p-3 bg-body-tertiary border rounded ms-auto\">{$colC}</div>\n  </div>\n</div>"),
             self::item('ratio-16x9', 'LIB_MBLOCKS_BS_RATIO', 'LIB_MBLOCKS_BS_CAT_LAYOUT', 'fa-solid fa-expand',
-                "<div class=\"ratio ratio-16x9 my-3 rounded overflow-hidden\">\n  <iframe src=\"https://www.openstreetmap.org/export/embed.html\" title=\"{$title}\" loading=\"lazy\"></iframe>\n</div>"),
+                "<div class=\"ratio ratio-16x9 my-3 rounded border bg-body-tertiary overflow-hidden\">\n  <div class=\"d-flex flex-column align-items-center justify-content-center p-4 text-center\">\n    <h4 class=\"mb-2\">{$title}</h4>\n    <p class=\"mb-0 text-body-secondary\">{$text}</p>\n  </div>\n</div>"),
             self::item('hero', 'LIB_MBLOCKS_BS_HERO', 'LIB_MBLOCKS_BS_CAT_COMPONENTS', 'fa-solid fa-star',
                 "<div class=\"p-5 mb-4 bg-body-tertiary rounded-3 border\">\n  <div class=\"container-fluid py-3\">\n    <h1 class=\"display-5 fw-bold\">{$title}</h1>\n    <p class=\"col-md-8 fs-4\">{$text}</p>\n    <a class=\"btn btn-primary btn-lg\" href=\"#\">{$action}</a>\n  </div>\n</div>"),
             self::item('accordion', 'LIB_MBLOCKS_BS_ACCORDION', 'LIB_MBLOCKS_BS_CAT_COMPONENTS', 'fa-solid fa-bars-staggered',
