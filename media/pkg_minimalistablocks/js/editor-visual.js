@@ -9,7 +9,7 @@
     const GRID_STYLE_ID = 'mb-inline-grid-css';
     const HEADING_REGEX = /^H[1-6]$/;
     const ITEM_TAGS = new Set(['SECTION', 'P', 'A', 'IMG', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'TABLE', 'UL', 'OL', 'BLOCKQUOTE']);
-    const ITEM_CLASSES = ['container', 'container-fluid', 'card', 'alert', 'accordion', 'list-group', 'badge', 'carousel', 'nav-tabs', 'nav-pills', 'nav-underline', 'tab-content'];
+    const ITEM_CLASSES = ['container', 'container-fluid', 'card', 'alert', 'accordion', 'list-group', 'badge', 'carousel', 'nav-tabs', 'nav-pills', 'nav-underline', 'tab-content', 'btn-group', 'btn-group-vertical', 'progress', 'progress-stacked', 'modal', 'offcanvas', 'ratio', 'dropdown', 'dropup', 'dropend', 'dropstart', 'breadcrumb', 'pagination'];
 
     function getCatalog() {
         return window.MinimalistaBsCatalog || {

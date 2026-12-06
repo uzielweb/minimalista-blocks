@@ -55,7 +55,7 @@ Construtor visual inline Bootstrap 5.3, blocos de conteúdo em **Joomla Layouts*
 
 ## Instalação / Installation
 
-1. Baixe `pkg_minimalistablocks-0.0.11.zip` na página de [Releases](https://github.com/uzielweb/minimalista-blocks/releases).
+1. Baixe `pkg_minimalistablocks-0.0.12.zip` na página de [Releases](https://github.com/uzielweb/minimalista-blocks/releases).
 2. No painel administrativo do Joomla 6, acesse **Sistema > Instalar > Extensões**.
 3. Envie o arquivo `.zip` para instalar biblioteca, componente, plugins e layouts em um único passo.
 4. Acesse **Componentes > Minimalista Blocks** para criar seus Layouts reutilizáveis ou use o botão e a aba **Minimalista Blocks** em qualquer artigo/módulo/conteúdo.

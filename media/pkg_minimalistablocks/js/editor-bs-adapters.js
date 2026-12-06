@@ -1,11 +1,13 @@
 /**
- * Minimalista Blocks - Inline Bootstrap 5.3 Component Adapters
- * Live structural & visual editors for Carousel, Tabs/Pills, Accordion, and List Group inside TinyMCE.
+ * Minimalista Blocks - Complete Inline Bootstrap 5.3 Component Studio Adapters
+ * Supports Carousel, Tabs/Pills, Accordion, List Group, Card, Button, Button Group,
+ * Alert, Table, Progress, Modal, Offcanvas, Image, Ratio, Dropdown, Breadcrumb & Pagination.
  */
 (function () {
     'use strict';
 
     let uidSeq = 0;
+    const SEMANTIC_COLORS = ['primary', 'secondary', 'success', 'danger', 'warning', 'info', 'light', 'dark'];
 
     function uid(prefix) {
         uidSeq += 1;
@@ -71,11 +73,11 @@
         return makeBtn(label, label, onClick, 'mb-ve-adp-pill' + (isActive ? ' is-active' : ''));
     }
 
-    function makeInput(value, placeholder, onChange) {
+    function makeInput(value, placeholder, onChange, type) {
         const input = document.createElement('input');
-        input.type = 'text';
+        input.type = type || 'text';
         input.className = 'mb-ve-adp-input';
-        input.value = value || '';
+        input.value = value !== undefined && value !== null ? String(value) : '';
         if (placeholder) {
             input.placeholder = placeholder;
         }
@@ -102,9 +104,6 @@
         }
     }
 
-    // -------------------------------------------------------------------------
-    // Component Detection & Root Resolution
-    // -------------------------------------------------------------------------
     function findPairedTabNav(tabContentEl) {
         let prev = tabContentEl ? tabContentEl.previousElementSibling : null;
         while (prev) {
@@ -132,47 +131,64 @@
             return null;
         }
         if (el.classList.contains('carousel')) {
-            return {
-                id: 'carousel',
-                root: el,
-                key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_CAROUSEL',
-                fallback: 'Carousel'
-            };
+            return { id: 'carousel', root: el, key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_CAROUSEL', fallback: 'Carousel' };
         }
         if (el.classList.contains('nav-tabs') || el.classList.contains('nav-pills') || el.classList.contains('nav-underline')) {
-            return {
-                id: 'tabs',
-                root: el,
-                key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_TABS',
-                fallback: 'Tabs / Pills'
-            };
+            return { id: 'tabs', root: el, key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_TABS', fallback: 'Tabs / Pills' };
         }
         if (el.classList.contains('tab-content')) {
             const paired = findPairedTabNav(el);
             if (paired) {
-                return {
-                    id: 'tabs',
-                    root: paired,
-                    key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_TABS',
-                    fallback: 'Tabs / Pills'
-                };
+                return { id: 'tabs', root: paired, key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_TABS', fallback: 'Tabs / Pills' };
             }
         }
         if (el.classList.contains('accordion')) {
-            return {
-                id: 'accordion',
-                root: el,
-                key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_ACCORDION',
-                fallback: 'Accordion'
-            };
+            return { id: 'accordion', root: el, key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_ACCORDION', fallback: 'Accordion' };
         }
         if (el.classList.contains('list-group')) {
-            return {
-                id: 'listgroup',
-                root: el,
-                key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_LISTGROUP',
-                fallback: 'List Group'
-            };
+            return { id: 'listgroup', root: el, key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_LISTGROUP', fallback: 'List Group' };
+        }
+        if (el.tagName === 'A' && el.classList.contains('btn')) {
+            return { id: 'button', root: el, key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_BUTTON', fallback: 'Button' };
+        }
+        if (el.classList.contains('btn-group') || el.classList.contains('btn-group-vertical')) {
+            return { id: 'btngroup', root: el, key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_BTN_GROUP', fallback: 'Button Group' };
+        }
+        if (el.classList.contains('card')) {
+            return { id: 'card', root: el, key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_CARD', fallback: 'Card' };
+        }
+        if (el.classList.contains('alert')) {
+            return { id: 'alert', root: el, key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_ALERT', fallback: 'Alert' };
+        }
+        if (el.tagName === 'TABLE' || el.classList.contains('table')) {
+            return { id: 'table', root: el, key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_TABLE', fallback: 'Table' };
+        }
+        if (el.classList.contains('progress-stacked') || el.classList.contains('progress')) {
+            const pRoot = (el.parentElement && el.parentElement.classList.contains('progress-stacked')) ? el.parentElement : el;
+            return { id: 'progress', root: pRoot, key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_PROGRESS', fallback: 'Progress Bar' };
+        }
+        if (el.classList.contains('modal')) {
+            return { id: 'modal', root: el, key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_MODAL', fallback: 'Modal' };
+        }
+        if (el.classList.contains('offcanvas') || /^offcanvas-(?:start|end|top|bottom)$/.test(el.className)) {
+            return { id: 'offcanvas', root: el, key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_OFFCANVAS', fallback: 'Offcanvas' };
+        }
+        if (el.classList.contains('ratio')) {
+            return { id: 'ratio', root: el, key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_RATIO', fallback: 'Aspect Ratio' };
+        }
+        if (el.classList.contains('dropdown') || el.classList.contains('dropup') || el.classList.contains('dropend') || el.classList.contains('dropstart')) {
+            return { id: 'dropdown', root: el, key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_DROPDOWN', fallback: 'Dropdown' };
+        }
+        if (el.classList.contains('breadcrumb') || (el.tagName === 'NAV' && el.querySelector('.breadcrumb'))) {
+            const bcRoot = el.classList.contains('breadcrumb') ? el : el.querySelector('.breadcrumb');
+            return { id: 'breadcrumb', root: bcRoot, key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_BREADCRUMB', fallback: 'Breadcrumb' };
+        }
+        if (el.classList.contains('pagination') || (el.tagName === 'NAV' && el.querySelector('.pagination'))) {
+            const pgRoot = el.classList.contains('pagination') ? el : el.querySelector('.pagination');
+            return { id: 'pagination', root: pgRoot, key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_PAGINATION', fallback: 'Pagination' };
+        }
+        if (el.tagName === 'IMG') {
+            return { id: 'image', root: el, key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_IMAGE', fallback: 'Image' };
         }
         return null;
     }
@@ -190,7 +206,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 1. CAROUSEL ADAPTER
+    // 1. CAROUSEL
     // -------------------------------------------------------------------------
     function renderCarouselAdapter(container, carousel, editor, helpers) {
         const t = helpers.t;
@@ -204,11 +220,7 @@
         }
 
         function getInner() {
-            let inner = carousel.querySelector(':scope > .carousel-inner');
-            if (!inner) {
-                inner = carousel.querySelector('.carousel-inner');
-            }
-            return inner;
+            return carousel.querySelector(':scope > .carousel-inner') || carousel.querySelector('.carousel-inner');
         }
 
         function getSlides() {
@@ -268,7 +280,6 @@
             }
             const activeSlide = slides[activeIdx] || null;
 
-            // Slide navigator + actions
             const navSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_SLIDE', 'Slide') + ' (' + (slides.length ? (activeIdx + 1) : 0) + '/' + slides.length + ')');
             const navRow = makeRow();
             navRow.appendChild(makeBtn('', t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_PREV', 'Previous'), function () {
@@ -347,11 +358,11 @@
             navSec.appendChild(navRow);
             container.appendChild(navSec);
 
-            // Active slide image + caption
             if (activeSlide) {
                 const slideSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_IMG_URL', 'Image URL'));
                 const activeImg = activeSlide.querySelector('img');
-                const srcInput = makeInput(activeImg ? (activeImg.getAttribute('src') || '') : '', 'images/... or https://...', function (val) {
+                const imgRow = makeRow();
+                imgRow.appendChild(makeInput(activeImg ? (activeImg.getAttribute('src') || '') : '', 'images/... or https://...', function (val) {
                     const clean = val.trim();
                     commit(editor, helpers, function () {
                         if (!clean) {
@@ -368,9 +379,8 @@
                         }
                         imgEl.setAttribute('src', clean);
                     });
-                });
-                const imgRow = makeRow();
-                imgRow.appendChild(srcInput);
+                    redraw();
+                }));
                 slideSec.appendChild(imgRow);
 
                 if (activeImg) {
@@ -383,9 +393,8 @@
                     slideSec.appendChild(altRow);
                 }
 
-                const hasCaption = Boolean(activeSlide.querySelector('.carousel-caption'));
                 const capRow = makeRow();
-                capRow.appendChild(makeTogglePill(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_CAPTION', 'Caption'), hasCaption, function () {
+                capRow.appendChild(makeTogglePill(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_CAPTION', 'Caption'), Boolean(activeSlide.querySelector('.carousel-caption')), function () {
                     commit(editor, helpers, function () {
                         const existing = activeSlide.querySelector('.carousel-caption');
                         if (existing && existing.parentNode) {
@@ -408,8 +417,7 @@
                 container.appendChild(slideSec);
             }
 
-            // Carousel global options
-            const optSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_BTN', 'Component options'));
+            const optSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_STYLE', 'Options'));
             const optRow = makeRow();
             const hasIndicators = Boolean(carousel.querySelector(':scope > .carousel-indicators'));
             const hasArrows = Boolean(carousel.querySelector(':scope > .carousel-control-prev'));
@@ -454,7 +462,7 @@
                         }
                     } else {
                         const carId = ensureId();
-                        const makeArrow = function (dir) {
+                        ['prev', 'next'].forEach(function (dir) {
                             const b = doc.createElement('button');
                             b.className = 'carousel-control-' + dir;
                             b.type = 'button';
@@ -468,10 +476,8 @@
                             vh.textContent = dir === 'prev' ? 'Previous' : 'Next';
                             b.appendChild(ic);
                             b.appendChild(vh);
-                            return b;
-                        };
-                        carousel.appendChild(makeArrow('prev'));
-                        carousel.appendChild(makeArrow('next'));
+                            carousel.appendChild(b);
+                        });
                     }
                 });
                 redraw();
@@ -498,7 +504,7 @@
                         carousel.removeAttribute('data-bs-interval');
                     }
                 });
-            }));
+            }, 'number'));
             optSec.appendChild(intRow);
             container.appendChild(optSec);
         }
@@ -507,7 +513,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 2. TABS & PILLS ADAPTER
+    // 2. TABS & PILLS
     // -------------------------------------------------------------------------
     function renderTabsAdapter(container, nav, editor, helpers) {
         const t = helpers.t;
@@ -528,8 +534,7 @@
                     return match;
                 }
             }
-            const panes = contentEl.querySelectorAll(':scope > .tab-pane');
-            return panes[idx] || null;
+            return contentEl.querySelectorAll(':scope > .tab-pane')[idx] || null;
         }
 
         function activateTab(idx) {
@@ -658,23 +663,20 @@
             if (activeLink) {
                 const titleRow = makeRow();
                 titleRow.appendChild(makeInput(activeLink.textContent.trim(), t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_TITLE', 'Title'), function (val) {
-                    if (!val.trim()) {
-                        return;
+                    if (val.trim()) {
+                        commit(editor, helpers, function () {
+                            activeLink.textContent = val.trim();
+                        });
                     }
-                    commit(editor, helpers, function () {
-                        activeLink.textContent = val.trim();
-                    });
                 }));
                 navSec.appendChild(titleRow);
             }
             container.appendChild(navSec);
 
-            // Style & Layout toggles
             const styleSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_STYLE', 'Style'));
             const styleRow = makeRow();
             ['nav-tabs', 'nav-pills', 'nav-underline'].forEach(function (cls) {
-                const label = cls.replace('nav-', '');
-                styleRow.appendChild(makeTogglePill(label, nav.classList.contains(cls), function () {
+                styleRow.appendChild(makeTogglePill(cls.replace('nav-', ''), nav.classList.contains(cls), function () {
                     commit(editor, helpers, function () {
                         nav.classList.remove('nav-tabs', 'nav-pills', 'nav-underline');
                         nav.classList.add(cls);
@@ -728,7 +730,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // 3. ACCORDION ADAPTER
+    // 3. ACCORDION
     // -------------------------------------------------------------------------
     function renderAccordionAdapter(container, accordion, editor, helpers) {
         const t = helpers.t;
@@ -876,12 +878,11 @@
                 if (headerBtn) {
                     const titleRow = makeRow();
                     titleRow.appendChild(makeInput(headerBtn.textContent.trim(), t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_TITLE', 'Title'), function (val) {
-                        if (!val.trim()) {
-                            return;
+                        if (val.trim()) {
+                            commit(editor, helpers, function () {
+                                headerBtn.textContent = val.trim();
+                            });
                         }
-                        commit(editor, helpers, function () {
-                            headerBtn.textContent = val.trim();
-                        });
                     }));
                     itemSec.appendChild(titleRow);
                 }
@@ -938,14 +939,12 @@
     }
 
     // -------------------------------------------------------------------------
-    // 4. LIST GROUP ADAPTER
+    // 4. LIST GROUP
     // -------------------------------------------------------------------------
     function renderListGroupAdapter(container, listGroup, editor, helpers) {
         const t = helpers.t;
         const doc = editor.getDoc();
         let selectedIdx = 0;
-
-        const ITEM_COLORS = ['primary', 'secondary', 'success', 'danger', 'warning', 'info', 'dark'];
 
         function getItems() {
             return Array.prototype.slice.call(listGroup.querySelectorAll(':scope > .list-group-item'));
@@ -1063,12 +1062,12 @@
                 }
 
                 const colorRow = makeRow();
-                ITEM_COLORS.forEach(function (clr) {
+                SEMANTIC_COLORS.forEach(function (clr) {
                     const cls = 'list-group-item-' + clr;
                     colorRow.appendChild(makeTogglePill(clr, activeItem.classList.contains(cls), function () {
                         commit(editor, helpers, function () {
                             const wasActive = activeItem.classList.contains(cls);
-                            ITEM_COLORS.forEach(function (c) {
+                            SEMANTIC_COLORS.forEach(function (c) {
                                 activeItem.classList.remove('list-group-item-' + c);
                             });
                             if (!wasActive) {
@@ -1109,25 +1108,1154 @@
         redraw();
     }
 
+    // -------------------------------------------------------------------------
+    // 5. CARD
+    // -------------------------------------------------------------------------
+    function renderCardAdapter(container, card, editor, helpers) {
+        const t = helpers.t;
+        const doc = editor.getDoc();
+
+        function redraw() {
+            clearEl(container);
+            const imgTop = card.querySelector(':scope > .card-img-top');
+            const header = card.querySelector(':scope > .card-header');
+            const footer = card.querySelector(':scope > .card-footer');
+            const overlay = card.querySelector(':scope > .card-img-overlay');
+
+            const partSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_STYLE', 'Structure'));
+            const partRow = makeRow();
+            partRow.appendChild(makeTogglePill(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_IMG_TOP', 'Top image'), Boolean(imgTop), function () {
+                commit(editor, helpers, function () {
+                    if (imgTop && imgTop.parentNode) {
+                        imgTop.parentNode.removeChild(imgTop);
+                    } else {
+                        const img = doc.createElement('img');
+                        img.className = 'card-img-top';
+                        img.setAttribute('src', 'https://placehold.co/800x400?text=Image');
+                        img.setAttribute('alt', t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_CARD_TITLE', 'Card image'));
+                        card.insertBefore(img, card.firstChild);
+                    }
+                });
+                redraw();
+            }));
+            partRow.appendChild(makeTogglePill(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_HEADER', 'Header'), Boolean(header), function () {
+                commit(editor, helpers, function () {
+                    if (header && header.parentNode) {
+                        header.parentNode.removeChild(header);
+                    } else {
+                        const h = doc.createElement('div');
+                        h.className = 'card-header';
+                        h.textContent = t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_HEADER', 'Header');
+                        const ref = card.querySelector(':scope > .card-img-top') ? card.querySelector(':scope > .card-img-top').nextSibling : card.firstChild;
+                        card.insertBefore(h, ref);
+                    }
+                });
+                redraw();
+            }));
+            partRow.appendChild(makeTogglePill(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_FOOTER', 'Footer'), Boolean(footer), function () {
+                commit(editor, helpers, function () {
+                    if (footer && footer.parentNode) {
+                        footer.parentNode.removeChild(footer);
+                    } else {
+                        const f = doc.createElement('div');
+                        f.className = 'card-footer text-muted';
+                        f.textContent = t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_FOOTER', 'Footer');
+                        card.appendChild(f);
+                    }
+                });
+                redraw();
+            }));
+            partRow.appendChild(makeTogglePill(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_OVERLAY', 'Overlay'), Boolean(overlay), function () {
+                const body = card.querySelector(':scope > .card-body');
+                commit(editor, helpers, function () {
+                    if (overlay) {
+                        overlay.classList.remove('card-img-overlay');
+                        overlay.classList.add('card-body');
+                    } else if (body) {
+                        body.classList.remove('card-body');
+                        body.classList.add('card-img-overlay');
+                    }
+                });
+                redraw();
+            }));
+            partRow.appendChild(makeTogglePill(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_EQUAL_HEIGHT', 'Equal height'), card.classList.contains('h-100'), function () {
+                commit(editor, helpers, function () {
+                    card.classList.toggle('h-100');
+                });
+                redraw();
+            }));
+            partRow.appendChild(makeTogglePill('border-0', card.classList.contains('border-0'), function () {
+                commit(editor, helpers, function () {
+                    card.classList.toggle('border-0');
+                });
+                redraw();
+            }));
+            partRow.appendChild(makeTogglePill('shadow-sm', card.classList.contains('shadow-sm'), function () {
+                commit(editor, helpers, function () {
+                    card.classList.toggle('shadow-sm');
+                });
+                redraw();
+            }));
+            partSec.appendChild(partRow);
+            container.appendChild(partSec);
+
+            if (imgTop) {
+                const imgSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_IMG_URL', 'Image URL'));
+                const r1 = makeRow();
+                r1.appendChild(makeInput(imgTop.getAttribute('src') || '', 'images/... or https://...', function (val) {
+                    if (val.trim()) {
+                        commit(editor, helpers, function () {
+                            imgTop.setAttribute('src', val.trim());
+                        });
+                    }
+                }));
+                imgSec.appendChild(r1);
+                const r2 = makeRow();
+                r2.appendChild(makeInput(imgTop.getAttribute('alt') || '', t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_IMG_ALT', 'Alt text'), function (val) {
+                    commit(editor, helpers, function () {
+                        imgTop.setAttribute('alt', val);
+                    });
+                }));
+                imgSec.appendChild(r2);
+                container.appendChild(imgSec);
+            }
+
+            const clrSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_COLOR', 'Theme'));
+            const clrRow = makeRow();
+            ['primary', 'secondary', 'success', 'danger', 'warning', 'info', 'dark', 'light'].forEach(function (clr) {
+                const cls = 'text-bg-' + clr;
+                clrRow.appendChild(makeTogglePill(clr, card.classList.contains(cls), function () {
+                    commit(editor, helpers, function () {
+                        const was = card.classList.contains(cls);
+                        SEMANTIC_COLORS.forEach(function (c) {
+                            card.classList.remove('text-bg-' + c);
+                        });
+                        if (!was) {
+                            card.classList.add(cls);
+                        }
+                    });
+                    redraw();
+                }));
+            });
+            clrSec.appendChild(clrRow);
+            container.appendChild(clrSec);
+        }
+
+        redraw();
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. BUTTON & BUTTON GROUP
+    // -------------------------------------------------------------------------
+    function renderButtonAdapter(container, btnEl, editor, helpers) {
+        const t = helpers.t;
+
+        function isOutline() {
+            return SEMANTIC_COLORS.some(function (c) {
+                return btnEl.classList.contains('btn-outline-' + c);
+            });
+        }
+
+        function redraw() {
+            clearEl(container);
+            const linkSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_LINK_URL', 'Link URL'));
+            const linkRow = makeRow();
+            linkRow.appendChild(makeInput(btnEl.getAttribute('href') || '#', 'https://... or #anchor', function (val) {
+                commit(editor, helpers, function () {
+                    btnEl.setAttribute('href', val.trim() || '#');
+                });
+            }));
+            linkSec.appendChild(linkRow);
+
+            const targetRow = makeRow();
+            targetRow.appendChild(makeTogglePill(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_NEW_TAB', 'New tab'), btnEl.getAttribute('target') === '_blank', function () {
+                commit(editor, helpers, function () {
+                    if (btnEl.getAttribute('target') === '_blank') {
+                        btnEl.removeAttribute('target');
+                        btnEl.removeAttribute('rel');
+                    } else {
+                        btnEl.setAttribute('target', '_blank');
+                        btnEl.setAttribute('rel', 'noopener noreferrer');
+                    }
+                });
+                redraw();
+            }));
+            targetRow.appendChild(makeTogglePill(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_OUTLINE', 'Outline'), isOutline(), function () {
+                commit(editor, helpers, function () {
+                    SEMANTIC_COLORS.forEach(function (c) {
+                        if (btnEl.classList.contains('btn-' + c)) {
+                            btnEl.classList.remove('btn-' + c);
+                            btnEl.classList.add('btn-outline-' + c);
+                        } else if (btnEl.classList.contains('btn-outline-' + c)) {
+                            btnEl.classList.remove('btn-outline-' + c);
+                            btnEl.classList.add('btn-' + c);
+                        }
+                    });
+                });
+                redraw();
+            }));
+            targetRow.appendChild(makeTogglePill(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_PILL', 'Pill'), btnEl.classList.contains('rounded-pill'), function () {
+                commit(editor, helpers, function () {
+                    btnEl.classList.toggle('rounded-pill');
+                });
+                redraw();
+            }));
+            targetRow.appendChild(makeTogglePill(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_FULL_WIDTH', '100%'), btnEl.classList.contains('w-100'), function () {
+                commit(editor, helpers, function () {
+                    btnEl.classList.toggle('w-100');
+                });
+                redraw();
+            }));
+            linkSec.appendChild(targetRow);
+            container.appendChild(linkSec);
+
+            const clrSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_COLOR', 'Color'));
+            const clrRow = makeRow();
+            const prefix = isOutline() ? 'btn-outline-' : 'btn-';
+            SEMANTIC_COLORS.forEach(function (clr) {
+                const cls = prefix + clr;
+                clrRow.appendChild(makeTogglePill(clr, btnEl.classList.contains(cls), function () {
+                    commit(editor, helpers, function () {
+                        btnEl.classList.add('btn');
+                        SEMANTIC_COLORS.forEach(function (c) {
+                            btnEl.classList.remove('btn-' + c, 'btn-outline-' + c);
+                        });
+                        btnEl.classList.add(cls);
+                    });
+                    redraw();
+                }));
+            });
+            clrSec.appendChild(clrRow);
+            container.appendChild(clrSec);
+
+            const szSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_SIZE', 'Size'));
+            const szRow = makeRow();
+            [
+                { cls: 'btn-sm', label: 'sm' },
+                { cls: '', label: 'md' },
+                { cls: 'btn-lg', label: 'lg' }
+            ].forEach(function (sz) {
+                const isAct = sz.cls === '' ? (!btnEl.classList.contains('btn-sm') && !btnEl.classList.contains('btn-lg')) : btnEl.classList.contains(sz.cls);
+                szRow.appendChild(makeTogglePill(sz.label, isAct, function () {
+                    commit(editor, helpers, function () {
+                        btnEl.classList.remove('btn-sm', 'btn-lg');
+                        if (sz.cls) {
+                            btnEl.classList.add(sz.cls);
+                        }
+                    });
+                    redraw();
+                }));
+            });
+            szSec.appendChild(szRow);
+            container.appendChild(szSec);
+        }
+
+        redraw();
+    }
+
+    function renderButtonGroupAdapter(container, groupEl, editor, helpers) {
+        const t = helpers.t;
+        const doc = editor.getDoc();
+
+        function getButtons() {
+            return Array.prototype.slice.call(groupEl.querySelectorAll(':scope > .btn'));
+        }
+
+        function redraw() {
+            clearEl(container);
+            const btns = getButtons();
+
+            const actSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_BTN_GROUP', 'Button Group') + ' (' + btns.length + ')');
+            const actRow = makeRow();
+            actRow.appendChild(makeBtn(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_ADD_BTN', '+ Button'), '', function () {
+                commit(editor, helpers, function () {
+                    const a = doc.createElement('a');
+                    a.className = 'btn btn-outline-primary';
+                    a.setAttribute('href', '#');
+                    a.textContent = t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_BUTTON', 'Button') + ' ' + (btns.length + 1);
+                    groupEl.appendChild(a);
+                });
+                redraw();
+            }));
+            if (btns.length > 1) {
+                actRow.appendChild(makeBtn('', t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_DEL', 'Delete'), function () {
+                    commit(editor, helpers, function () {
+                        groupEl.removeChild(btns[btns.length - 1]);
+                    });
+                    redraw();
+                }, 'mb-ve-adp-btn-danger', 'fa-solid fa-trash'));
+            }
+            actRow.appendChild(makeTogglePill(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_VERTICAL', 'Vertical'), groupEl.classList.contains('btn-group-vertical'), function () {
+                commit(editor, helpers, function () {
+                    if (groupEl.classList.contains('btn-group-vertical')) {
+                        groupEl.classList.remove('btn-group-vertical');
+                        groupEl.classList.add('btn-group');
+                    } else {
+                        groupEl.classList.remove('btn-group');
+                        groupEl.classList.add('btn-group-vertical');
+                    }
+                });
+                redraw();
+            }));
+            actSec.appendChild(actRow);
+            container.appendChild(actSec);
+
+            const szSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_SIZE', 'Size'));
+            const szRow = makeRow();
+            [
+                { cls: 'btn-group-sm', label: 'sm' },
+                { cls: '', label: 'md' },
+                { cls: 'btn-group-lg', label: 'lg' }
+            ].forEach(function (sz) {
+                const isAct = sz.cls === '' ? (!groupEl.classList.contains('btn-group-sm') && !groupEl.classList.contains('btn-group-lg')) : groupEl.classList.contains(sz.cls);
+                szRow.appendChild(makeTogglePill(sz.label, isAct, function () {
+                    commit(editor, helpers, function () {
+                        groupEl.classList.remove('btn-group-sm', 'btn-group-lg');
+                        if (sz.cls) {
+                            groupEl.classList.add(sz.cls);
+                        }
+                    });
+                    redraw();
+                }));
+            });
+            szSec.appendChild(szRow);
+            container.appendChild(szSec);
+        }
+
+        redraw();
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. ALERT
+    // -------------------------------------------------------------------------
+    function renderAlertAdapter(container, alertEl, editor, helpers) {
+        const t = helpers.t;
+        const doc = editor.getDoc();
+
+        function redraw() {
+            clearEl(container);
+            const clrSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_COLOR', 'Variant'));
+            const clrRow = makeRow();
+            SEMANTIC_COLORS.forEach(function (clr) {
+                const cls = 'alert-' + clr;
+                clrRow.appendChild(makeTogglePill(clr, alertEl.classList.contains(cls), function () {
+                    commit(editor, helpers, function () {
+                        SEMANTIC_COLORS.forEach(function (c) {
+                            alertEl.classList.remove('alert-' + c);
+                        });
+                        alertEl.classList.add('alert', cls);
+                    });
+                    redraw();
+                }));
+            });
+            clrSec.appendChild(clrRow);
+            container.appendChild(clrSec);
+
+            const optSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_STYLE', 'Options'));
+            const optRow = makeRow();
+            const isDismissible = Boolean(alertEl.querySelector(':scope > .btn-close'));
+            const hasHeading = Boolean(alertEl.querySelector('.alert-heading'));
+
+            optRow.appendChild(makeTogglePill(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_DISMISSIBLE', 'Dismissible'), isDismissible, function () {
+                commit(editor, helpers, function () {
+                    const existing = alertEl.querySelector(':scope > .btn-close');
+                    if (existing && existing.parentNode) {
+                        existing.parentNode.removeChild(existing);
+                        alertEl.classList.remove('alert-dismissible', 'fade', 'show');
+                    } else {
+                        alertEl.classList.add('alert-dismissible', 'fade', 'show');
+                        const closeBtn = doc.createElement('button');
+                        closeBtn.type = 'button';
+                        closeBtn.className = 'btn-close';
+                        closeBtn.setAttribute('data-bs-dismiss', 'alert');
+                        closeBtn.setAttribute('aria-label', 'Close');
+                        alertEl.appendChild(closeBtn);
+                    }
+                });
+                redraw();
+            }));
+            optRow.appendChild(makeTogglePill(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_HEADING', 'Heading'), hasHeading, function () {
+                commit(editor, helpers, function () {
+                    const existing = alertEl.querySelector('.alert-heading');
+                    if (existing && existing.parentNode) {
+                        existing.parentNode.removeChild(existing);
+                    } else {
+                        const h4 = doc.createElement('h4');
+                        h4.className = 'alert-heading h5 fw-bold mb-1';
+                        h4.textContent = t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_HEADING', 'Notice');
+                        alertEl.insertBefore(h4, alertEl.firstChild);
+                    }
+                });
+                redraw();
+            }));
+            optSec.appendChild(optRow);
+            container.appendChild(optSec);
+        }
+
+        redraw();
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. TABLE
+    // -------------------------------------------------------------------------
+    function renderTableAdapter(container, table, editor, helpers) {
+        const t = helpers.t;
+        const doc = editor.getDoc();
+
+        function ensureTbody() {
+            let tbody = table.querySelector('tbody');
+            if (!tbody) {
+                tbody = doc.createElement('tbody');
+                table.appendChild(tbody);
+            }
+            return tbody;
+        }
+
+        function getColCount() {
+            const firstRow = table.querySelector('tr');
+            return firstRow ? firstRow.children.length : 3;
+        }
+
+        function redraw() {
+            clearEl(container);
+            const isResp = Boolean(table.parentElement && table.parentElement.classList.contains('table-responsive'));
+            const hasThead = Boolean(table.querySelector('thead'));
+
+            const strSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_TABLE', 'Table'));
+            const strRow = makeRow();
+            strRow.appendChild(makeBtn(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_ADD_ROW', '+ Row'), '', function () {
+                commit(editor, helpers, function () {
+                    const tbody = ensureTbody();
+                    const tr = doc.createElement('tr');
+                    const count = Math.max(1, getColCount());
+                    for (let i = 0; i < count; i += 1) {
+                        const td = doc.createElement('td');
+                        td.textContent = t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_ITEM', 'Cell');
+                        tr.appendChild(td);
+                    }
+                    tbody.appendChild(tr);
+                });
+                redraw();
+            }));
+            strRow.appendChild(makeBtn(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_DEL_ROW', '- Row'), '', function () {
+                const tbody = table.querySelector('tbody');
+                const rows = tbody ? tbody.querySelectorAll('tr') : [];
+                if (rows.length > 1) {
+                    commit(editor, helpers, function () {
+                        tbody.removeChild(rows[rows.length - 1]);
+                    });
+                    redraw();
+                }
+            }));
+            strRow.appendChild(makeBtn(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_ADD_COL', '+ Col'), '', function () {
+                commit(editor, helpers, function () {
+                    table.querySelectorAll('tr').forEach(function (tr) {
+                        const isHead = Boolean(tr.closest('thead'));
+                        const cell = doc.createElement(isHead ? 'th' : 'td');
+                        cell.textContent = isHead ? t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_TABLE_COL', 'Column') : t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_ITEM', 'Cell');
+                        tr.appendChild(cell);
+                    });
+                });
+                redraw();
+            }));
+            strRow.appendChild(makeBtn(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_DEL_COL', '- Col'), '', function () {
+                if (getColCount() <= 1) {
+                    return;
+                }
+                commit(editor, helpers, function () {
+                    table.querySelectorAll('tr').forEach(function (tr) {
+                        if (tr.lastElementChild) {
+                            tr.removeChild(tr.lastElementChild);
+                        }
+                    });
+                });
+                redraw();
+            }));
+            strSec.appendChild(strRow);
+            container.appendChild(strSec);
+
+            const optSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_STYLE', 'Options'));
+            const optRow = makeRow();
+            optRow.appendChild(makeTogglePill(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_THEAD', 'Header (thead)'), hasThead, function () {
+                commit(editor, helpers, function () {
+                    const existing = table.querySelector('thead');
+                    if (existing && existing.parentNode) {
+                        existing.parentNode.removeChild(existing);
+                    } else {
+                        const thead = doc.createElement('thead');
+                        const tr = doc.createElement('tr');
+                        const count = Math.max(1, getColCount());
+                        for (let i = 0; i < count; i += 1) {
+                            const th = doc.createElement('th');
+                            th.textContent = t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_TABLE_COL', 'Column') + ' ' + (i + 1);
+                            tr.appendChild(th);
+                        }
+                        thead.appendChild(tr);
+                        table.insertBefore(thead, table.firstChild);
+                    }
+                });
+                redraw();
+            }));
+            optRow.appendChild(makeTogglePill(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RESPONSIVE', 'Responsive'), isResp, function () {
+                commit(editor, helpers, function () {
+                    if (isResp) {
+                        const wrap = table.parentElement;
+                        wrap.parentNode.insertBefore(table, wrap);
+                        if (!wrap.children.length) {
+                            wrap.parentNode.removeChild(wrap);
+                        }
+                    } else {
+                        const wrap = doc.createElement('div');
+                        wrap.className = 'table-responsive mb-3';
+                        table.parentNode.insertBefore(wrap, table);
+                        wrap.appendChild(table);
+                    }
+                });
+                redraw();
+            }));
+            [
+                { cls: 'table-striped', key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_STRIPED', fallback: 'Striped' },
+                { cls: 'table-hover', key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_HOVER', fallback: 'Hover' },
+                { cls: 'table-bordered', key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_BORDERED', fallback: 'Bordered' },
+                { cls: 'table-sm', key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_COMPACT', fallback: 'Compact' },
+                { cls: 'table-dark', key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_DARK', fallback: 'Dark' },
+                { cls: 'align-middle', key: 'align-middle', fallback: 'align-middle' }
+            ].forEach(function (opt) {
+                const label = opt.key === 'align-middle' ? 'align-middle' : t(opt.key, opt.fallback);
+                optRow.appendChild(makeTogglePill(label, table.classList.contains(opt.cls), function () {
+                    commit(editor, helpers, function () {
+                        table.classList.toggle(opt.cls);
+                    });
+                    redraw();
+                }));
+            });
+            optSec.appendChild(optRow);
+            container.appendChild(optSec);
+        }
+
+        redraw();
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. PROGRESS BAR / STACKED
+    // -------------------------------------------------------------------------
+    function renderProgressAdapter(container, progRoot, editor, helpers) {
+        const t = helpers.t;
+        const doc = editor.getDoc();
+        let selectedIdx = 0;
+
+        function getWrappers() {
+            if (progRoot.classList.contains('progress-stacked')) {
+                return Array.prototype.slice.call(progRoot.querySelectorAll(':scope > .progress'));
+            }
+            return [progRoot];
+        }
+
+        function getBar(wrap) {
+            return wrap.querySelector('.progress-bar');
+        }
+
+        function getPct(wrap) {
+            const val = parseInt(wrap.getAttribute('aria-valuenow') || '50', 10);
+            return Number.isFinite(val) ? Math.max(0, Math.min(100, val)) : 50;
+        }
+
+        function setPct(wrap, pct) {
+            const clamped = Math.max(0, Math.min(100, pct));
+            wrap.setAttribute('aria-valuenow', String(clamped));
+            const bar = getBar(wrap);
+            if (progRoot.classList.contains('progress-stacked')) {
+                wrap.style.width = clamped + '%';
+                if (bar) {
+                    bar.style.width = '100%';
+                    bar.textContent = clamped + '%';
+                }
+            } else if (bar) {
+                bar.style.width = clamped + '%';
+                bar.textContent = clamped + '%';
+            }
+        }
+
+        function redraw() {
+            clearEl(container);
+            const wraps = getWrappers();
+            if (selectedIdx >= wraps.length) {
+                selectedIdx = Math.max(0, wraps.length - 1);
+            }
+            const activeWrap = wraps[selectedIdx] || null;
+            const activeBar = activeWrap ? getBar(activeWrap) : null;
+
+            const navSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_PROGRESS', 'Progress') + ' (' + (selectedIdx + 1) + '/' + wraps.length + ')');
+            const navRow = makeRow();
+            navRow.appendChild(makeBtn('', t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_PREV', 'Previous'), function () {
+                selectedIdx = (selectedIdx - 1 + wraps.length) % wraps.length;
+                redraw();
+            }, '', 'fa-solid fa-chevron-left'));
+            navRow.appendChild(makeBtn('', t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_NEXT', 'Next'), function () {
+                selectedIdx = (selectedIdx + 1) % wraps.length;
+                redraw();
+            }, '', 'fa-solid fa-chevron-right'));
+            navRow.appendChild(makeBtn(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_ADD_BAR', '+ Bar'), '', function () {
+                commit(editor, helpers, function () {
+                    let targetStack = progRoot;
+                    if (!targetStack.classList.contains('progress-stacked')) {
+                        const stacked = doc.createElement('div');
+                        stacked.className = 'progress-stacked mb-3';
+                        targetStack.parentNode.insertBefore(stacked, targetStack);
+                        const firstPct = getPct(targetStack);
+                        targetStack.style.width = firstPct + '%';
+                        const firstBar = getBar(targetStack);
+                        if (firstBar) {
+                            firstBar.style.width = '100%';
+                        }
+                        stacked.appendChild(targetStack);
+                        progRoot = stacked;
+                        targetStack = stacked;
+                    }
+                    const newWrap = doc.createElement('div');
+                    newWrap.className = 'progress';
+                    newWrap.setAttribute('role', 'progressbar');
+                    newWrap.setAttribute('aria-valuenow', '25');
+                    newWrap.setAttribute('aria-valuemin', '0');
+                    newWrap.setAttribute('aria-valuemax', '100');
+                    newWrap.style.width = '25%';
+                    const newBar = doc.createElement('div');
+                    newBar.className = 'progress-bar bg-success';
+                    newBar.style.width = '100%';
+                    newBar.textContent = '25%';
+                    newWrap.appendChild(newBar);
+                    targetStack.appendChild(newWrap);
+                    selectedIdx = wraps.length;
+                });
+                redraw();
+            }));
+            if (wraps.length > 1 && activeWrap) {
+                navRow.appendChild(makeBtn('', t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_DEL', 'Delete'), function () {
+                    commit(editor, helpers, function () {
+                        progRoot.removeChild(activeWrap);
+                    });
+                    selectedIdx = Math.max(0, selectedIdx - 1);
+                    redraw();
+                }, 'mb-ve-adp-btn-danger', 'fa-solid fa-trash'));
+            }
+            navSec.appendChild(navRow);
+
+            if (activeWrap && activeBar) {
+                const currentPct = getPct(activeWrap);
+                const pctRow = makeRow();
+                pctRow.appendChild(makeInput(currentPct, t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_PERCENT', '%'), function (val) {
+                    const num = parseInt(val, 10);
+                    if (Number.isFinite(num)) {
+                        commit(editor, helpers, function () {
+                            setPct(activeWrap, num);
+                        });
+                        redraw();
+                    }
+                }, 'number'));
+                [25, 50, 75, 100].forEach(function (presetPct) {
+                    pctRow.appendChild(makeTogglePill(presetPct + '%', currentPct === presetPct, function () {
+                        commit(editor, helpers, function () {
+                            setPct(activeWrap, presetPct);
+                        });
+                        redraw();
+                    }));
+                });
+                navSec.appendChild(pctRow);
+
+                const optRow = makeRow();
+                optRow.appendChild(makeTogglePill(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_STRIPED', 'Striped'), activeBar.classList.contains('progress-bar-striped'), function () {
+                    commit(editor, helpers, function () {
+                        activeBar.classList.toggle('progress-bar-striped');
+                    });
+                    redraw();
+                }));
+                optRow.appendChild(makeTogglePill(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_ANIMATED', 'Animated'), activeBar.classList.contains('progress-bar-animated'), function () {
+                    commit(editor, helpers, function () {
+                        if (!activeBar.classList.contains('progress-bar-animated')) {
+                            activeBar.classList.add('progress-bar-striped', 'progress-bar-animated');
+                        } else {
+                            activeBar.classList.remove('progress-bar-animated');
+                        }
+                    });
+                    redraw();
+                }));
+                navSec.appendChild(optRow);
+
+                const clrRow = makeRow();
+                ['primary', 'success', 'info', 'warning', 'danger', 'dark'].forEach(function (clr) {
+                    const cls = 'bg-' + clr;
+                    clrRow.appendChild(makeTogglePill(clr, activeBar.classList.contains(cls), function () {
+                        commit(editor, helpers, function () {
+                            SEMANTIC_COLORS.forEach(function (c) {
+                                activeBar.classList.remove('bg-' + c);
+                            });
+                            if (clr !== 'primary') {
+                                activeBar.classList.add(cls);
+                            }
+                        });
+                        redraw();
+                    }));
+                });
+                navSec.appendChild(clrRow);
+            }
+            container.appendChild(navSec);
+        }
+
+        redraw();
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. MODAL & OFFCANVAS
+    // -------------------------------------------------------------------------
+    function renderModalAdapter(container, modal, editor, helpers) {
+        const t = helpers.t;
+
+        function getDialog() {
+            return modal.querySelector('.modal-dialog');
+        }
+
+        function redraw() {
+            clearEl(container);
+            if (!modal.id) {
+                modal.id = uid('mbModal');
+            }
+            const dialog = getDialog();
+
+            const idSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_TRIGGER_ID', 'Trigger ID'));
+            const idRow = makeRow();
+            idRow.appendChild(makeInput('#' + modal.id, '#id', function (val) {
+                const clean = val.replace(/^#+/, '').replace(/[^a-zA-Z0-9_-]/g, '');
+                if (clean) {
+                    commit(editor, helpers, function () {
+                        modal.id = clean;
+                    });
+                    redraw();
+                }
+            }));
+            idSec.appendChild(idRow);
+            container.appendChild(idSec);
+
+            if (dialog) {
+                const szSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_SIZE', 'Size & Behavior'));
+                const szRow = makeRow();
+                ['modal-sm', '', 'modal-lg', 'modal-xl', 'modal-fullscreen'].forEach(function (cls) {
+                    const label = cls ? cls.replace('modal-', '') : 'default';
+                    const isAct = cls === '' ? !dialog.className.match(/\bmodal-(?:sm|lg|xl|fullscreen)\b/) : dialog.classList.contains(cls);
+                    szRow.appendChild(makeTogglePill(label, isAct, function () {
+                        commit(editor, helpers, function () {
+                            dialog.classList.remove('modal-sm', 'modal-lg', 'modal-xl', 'modal-fullscreen');
+                            if (cls) {
+                                dialog.classList.add(cls);
+                            }
+                        });
+                        redraw();
+                    }));
+                });
+                szRow.appendChild(makeTogglePill(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_CENTERED', 'Centered'), dialog.classList.contains('modal-dialog-centered'), function () {
+                    commit(editor, helpers, function () {
+                        dialog.classList.toggle('modal-dialog-centered');
+                    });
+                    redraw();
+                }));
+                szRow.appendChild(makeTogglePill(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_SCROLLABLE', 'Scrollable'), dialog.classList.contains('modal-dialog-scrollable'), function () {
+                    commit(editor, helpers, function () {
+                        dialog.classList.toggle('modal-dialog-scrollable');
+                    });
+                    redraw();
+                }));
+                szSec.appendChild(szRow);
+                container.appendChild(szSec);
+            }
+        }
+
+        redraw();
+    }
+
+    function renderOffcanvasAdapter(container, offcanvas, editor, helpers) {
+        const t = helpers.t;
+
+        function redraw() {
+            clearEl(container);
+            if (!offcanvas.id) {
+                offcanvas.id = uid('mbOff');
+            }
+            const idSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_TRIGGER_ID', 'Trigger ID'));
+            const idRow = makeRow();
+            idRow.appendChild(makeInput('#' + offcanvas.id, '#id', function (val) {
+                const clean = val.replace(/^#+/, '').replace(/[^a-zA-Z0-9_-]/g, '');
+                if (clean) {
+                    commit(editor, helpers, function () {
+                        offcanvas.id = clean;
+                    });
+                    redraw();
+                }
+            }));
+            idSec.appendChild(idRow);
+            container.appendChild(idSec);
+
+            const sideSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_SIDE', 'Placement'));
+            const sideRow = makeRow();
+            ['start', 'end', 'top', 'bottom'].forEach(function (side) {
+                const cls = 'offcanvas-' + side;
+                sideRow.appendChild(makeTogglePill(side, offcanvas.classList.contains(cls), function () {
+                    commit(editor, helpers, function () {
+                        offcanvas.classList.remove('offcanvas-start', 'offcanvas-end', 'offcanvas-top', 'offcanvas-bottom');
+                        offcanvas.classList.add(cls);
+                    });
+                    redraw();
+                }));
+            });
+            sideSec.appendChild(sideRow);
+            container.appendChild(sideSec);
+        }
+
+        redraw();
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. IMAGE & RATIO
+    // -------------------------------------------------------------------------
+    function renderImageAdapter(container, img, editor, helpers) {
+        const t = helpers.t;
+        const doc = editor.getDoc();
+
+        function redraw() {
+            clearEl(container);
+            const srcSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_IMG_URL', 'Image URL'));
+            const r1 = makeRow();
+            r1.appendChild(makeInput(img.getAttribute('src') || '', 'images/... or https://...', function (val) {
+                if (val.trim()) {
+                    commit(editor, helpers, function () {
+                        img.setAttribute('src', val.trim());
+                    });
+                }
+            }));
+            srcSec.appendChild(r1);
+            const r2 = makeRow();
+            r2.appendChild(makeInput(img.getAttribute('alt') || '', t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_IMG_ALT', 'Alt text'), function (val) {
+                commit(editor, helpers, function () {
+                    img.setAttribute('alt', val);
+                });
+            }));
+            srcSec.appendChild(r2);
+            container.appendChild(srcSec);
+
+            const stSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_STYLE', 'Style'));
+            const stRow = makeRow();
+            stRow.appendChild(makeTogglePill('img-fluid', img.classList.contains('img-fluid'), function () {
+                commit(editor, helpers, function () {
+                    img.classList.toggle('img-fluid');
+                });
+                redraw();
+            }));
+            stRow.appendChild(makeTogglePill('img-thumbnail', img.classList.contains('img-thumbnail'), function () {
+                commit(editor, helpers, function () {
+                    img.classList.toggle('img-thumbnail');
+                });
+                redraw();
+            }));
+            stRow.appendChild(makeTogglePill('rounded-3', img.classList.contains('rounded-3'), function () {
+                commit(editor, helpers, function () {
+                    img.classList.remove('rounded-circle');
+                    img.classList.toggle('rounded-3');
+                });
+                redraw();
+            }));
+            stRow.appendChild(makeTogglePill(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_CIRCLE', 'Circle'), img.classList.contains('rounded-circle'), function () {
+                commit(editor, helpers, function () {
+                    img.classList.remove('rounded-3');
+                    img.classList.toggle('rounded-circle');
+                });
+                redraw();
+            }));
+            const inFigure = Boolean(img.parentElement && img.parentElement.tagName === 'FIGURE');
+            stRow.appendChild(makeTogglePill(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_FIGURE', 'Figure'), inFigure, function () {
+                commit(editor, helpers, function () {
+                    if (inFigure) {
+                        const fig = img.parentElement;
+                        fig.parentNode.insertBefore(img, fig);
+                        fig.parentNode.removeChild(fig);
+                    } else {
+                        const fig = doc.createElement('figure');
+                        fig.className = 'figure mb-3';
+                        img.classList.add('figure-img', 'img-fluid', 'rounded');
+                        const cap = doc.createElement('figcaption');
+                        cap.className = 'figure-caption';
+                        cap.textContent = img.getAttribute('alt') || t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_CAPTION', 'Image caption.');
+                        img.parentNode.insertBefore(fig, img);
+                        fig.appendChild(img);
+                        fig.appendChild(cap);
+                    }
+                });
+                redraw();
+            }));
+            stSec.appendChild(stRow);
+            container.appendChild(stSec);
+        }
+
+        redraw();
+    }
+
+    function renderRatioAdapter(container, ratioEl, editor, helpers) {
+        const t = helpers.t;
+
+        function redraw() {
+            clearEl(container);
+            const rSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_RATIO', 'Aspect Ratio'));
+            const rRow = makeRow();
+            ['ratio-1x1', 'ratio-4x3', 'ratio-16x9', 'ratio-21x9'].forEach(function (cls) {
+                rRow.appendChild(makeTogglePill(cls.replace('ratio-', ''), ratioEl.classList.contains(cls), function () {
+                    commit(editor, helpers, function () {
+                        ratioEl.classList.remove('ratio-1x1', 'ratio-4x3', 'ratio-16x9', 'ratio-21x9');
+                        ratioEl.classList.add(cls);
+                    });
+                    redraw();
+                }));
+            });
+            rSec.appendChild(rRow);
+
+            const iframeEl = ratioEl.querySelector('iframe');
+            if (iframeEl) {
+                const srcRow = makeRow();
+                srcRow.appendChild(makeInput(iframeEl.getAttribute('src') || '', 'https://...', function (val) {
+                    if (val.trim()) {
+                        commit(editor, helpers, function () {
+                            iframeEl.setAttribute('src', val.trim());
+                        });
+                    }
+                }));
+                rSec.appendChild(srcRow);
+            }
+            container.appendChild(rSec);
+        }
+
+        redraw();
+    }
+
+    // -------------------------------------------------------------------------
+    // 12. DROPDOWN, BREADCRUMB & PAGINATION
+    // -------------------------------------------------------------------------
+    function renderDropdownAdapter(container, ddEl, editor, helpers) {
+        const t = helpers.t;
+        const doc = editor.getDoc();
+
+        function getMenu() {
+            return ddEl.querySelector('.dropdown-menu');
+        }
+
+        function redraw() {
+            clearEl(container);
+            const menu = getMenu();
+            const items = menu ? menu.querySelectorAll('li') : [];
+
+            const actSec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_DROPDOWN', 'Dropdown') + ' (' + items.length + ')');
+            const actRow = makeRow();
+            actRow.appendChild(makeBtn(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_ADD_ITEM', '+ Item'), '', function () {
+                if (!menu) {
+                    return;
+                }
+                commit(editor, helpers, function () {
+                    const li = doc.createElement('li');
+                    const a = doc.createElement('a');
+                    a.className = 'dropdown-item';
+                    a.setAttribute('href', '#');
+                    a.textContent = t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_ITEM', 'Action') + ' ' + (items.length + 1);
+                    li.appendChild(a);
+                    menu.appendChild(li);
+                });
+                redraw();
+            }));
+            actRow.appendChild(makeBtn(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_ADD_DIVIDER', '+ Divider'), '', function () {
+                if (!menu) {
+                    return;
+                }
+                commit(editor, helpers, function () {
+                    const li = doc.createElement('li');
+                    const hr = doc.createElement('hr');
+                    hr.className = 'dropdown-divider';
+                    li.appendChild(hr);
+                    menu.appendChild(li);
+                });
+                redraw();
+            }));
+            if (menu && items.length > 1) {
+                actRow.appendChild(makeBtn('', t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_DEL', 'Delete'), function () {
+                    commit(editor, helpers, function () {
+                        menu.removeChild(items[items.length - 1]);
+                    });
+                    redraw();
+                }, 'mb-ve-adp-btn-danger', 'fa-solid fa-trash'));
+            }
+            actSec.appendChild(actRow);
+
+            const optRow = makeRow();
+            if (menu) {
+                optRow.appendChild(makeTogglePill('menu-dark', menu.classList.contains('dropdown-menu-dark'), function () {
+                    commit(editor, helpers, function () {
+                        menu.classList.toggle('dropdown-menu-dark');
+                    });
+                    redraw();
+                }));
+                optRow.appendChild(makeTogglePill('menu-end', menu.classList.contains('dropdown-menu-end'), function () {
+                    commit(editor, helpers, function () {
+                        menu.classList.toggle('dropdown-menu-end');
+                    });
+                    redraw();
+                }));
+            }
+            ['dropdown', 'dropup', 'dropend', 'dropstart'].forEach(function (dir) {
+                optRow.appendChild(makeTogglePill(dir, ddEl.classList.contains(dir), function () {
+                    commit(editor, helpers, function () {
+                        ddEl.classList.remove('dropdown', 'dropup', 'dropend', 'dropstart');
+                        ddEl.classList.add(dir);
+                    });
+                    redraw();
+                }));
+            });
+            actSec.appendChild(optRow);
+            container.appendChild(actSec);
+        }
+
+        redraw();
+    }
+
+    function renderBreadcrumbAdapter(container, bcEl, editor, helpers) {
+        const t = helpers.t;
+        const doc = editor.getDoc();
+
+        function redraw() {
+            clearEl(container);
+            const items = Array.prototype.slice.call(bcEl.querySelectorAll(':scope > .breadcrumb-item'));
+
+            const sec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_BREADCRUMB', 'Breadcrumb') + ' (' + items.length + ')');
+            const row = makeRow();
+            row.appendChild(makeBtn(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_ADD_ITEM', '+ Item'), '', function () {
+                commit(editor, helpers, function () {
+                    const last = items[items.length - 1];
+                    if (last && last.classList.contains('active')) {
+                        const txt = last.textContent.trim();
+                        last.classList.remove('active');
+                        last.removeAttribute('aria-current');
+                        clearEl(last);
+                        const a = doc.createElement('a');
+                        a.setAttribute('href', '#');
+                        a.textContent = txt;
+                        last.appendChild(a);
+                    }
+                    const li = doc.createElement('li');
+                    li.className = 'breadcrumb-item active';
+                    li.setAttribute('aria-current', 'page');
+                    li.textContent = t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_ITEM', 'Page') + ' ' + (items.length + 1);
+                    bcEl.appendChild(li);
+                });
+                redraw();
+            }));
+            if (items.length > 1) {
+                row.appendChild(makeBtn('', t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_DEL', 'Delete'), function () {
+                    commit(editor, helpers, function () {
+                        bcEl.removeChild(items[items.length - 1]);
+                    });
+                    redraw();
+                }, 'mb-ve-adp-btn-danger', 'fa-solid fa-trash'));
+            }
+            sec.appendChild(row);
+            container.appendChild(sec);
+        }
+
+        redraw();
+    }
+
+    function renderPaginationAdapter(container, pgEl, editor, helpers) {
+        const t = helpers.t;
+        const doc = editor.getDoc();
+
+        function redraw() {
+            clearEl(container);
+            const items = Array.prototype.slice.call(pgEl.querySelectorAll(':scope > .page-item'));
+
+            const sec = makeSection(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_PAGINATION', 'Pagination') + ' (' + items.length + ')');
+            const row = makeRow();
+            row.appendChild(makeBtn(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_ADD_ITEM', '+ Page'), '', function () {
+                commit(editor, helpers, function () {
+                    const li = doc.createElement('li');
+                    li.className = 'page-item';
+                    const a = doc.createElement('a');
+                    a.className = 'page-link';
+                    a.setAttribute('href', '#');
+                    a.textContent = String(items.length + 1);
+                    li.appendChild(a);
+                    pgEl.appendChild(li);
+                });
+                redraw();
+            }));
+            if (items.length > 1) {
+                row.appendChild(makeBtn('', t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ADP_DEL', 'Delete'), function () {
+                    commit(editor, helpers, function () {
+                        pgEl.removeChild(items[items.length - 1]);
+                    });
+                    redraw();
+                }, 'mb-ve-adp-btn-danger', 'fa-solid fa-trash'));
+            }
+            ['pagination-sm', '', 'pagination-lg'].forEach(function (cls) {
+                const label = cls ? cls.replace('pagination-', '') : 'md';
+                const isAct = cls === '' ? (!pgEl.classList.contains('pagination-sm') && !pgEl.classList.contains('pagination-lg')) : pgEl.classList.contains(cls);
+                row.appendChild(makeTogglePill(label, isAct, function () {
+                    commit(editor, helpers, function () {
+                        pgEl.classList.remove('pagination-sm', 'pagination-lg');
+                        if (cls) {
+                            pgEl.classList.add(cls);
+                        }
+                    });
+                    redraw();
+                }));
+            });
+            row.appendChild(makeTogglePill('center', pgEl.classList.contains('justify-content-center'), function () {
+                commit(editor, helpers, function () {
+                    pgEl.classList.remove('justify-content-end');
+                    pgEl.classList.toggle('justify-content-center');
+                });
+                redraw();
+            }));
+            row.appendChild(makeTogglePill('end', pgEl.classList.contains('justify-content-end'), function () {
+                commit(editor, helpers, function () {
+                    pgEl.classList.remove('justify-content-center');
+                    pgEl.classList.toggle('justify-content-end');
+                });
+                redraw();
+            }));
+            sec.appendChild(row);
+            container.appendChild(sec);
+        }
+
+        redraw();
+    }
+
     function renderPanel(container, match, editor, helpers) {
         if (!match || !match.root) {
             return;
         }
-        switch (match.id) {
-            case 'carousel':
-                renderCarouselAdapter(container, match.root, editor, helpers);
-                break;
-            case 'tabs':
-                renderTabsAdapter(container, match.root, editor, helpers);
-                break;
-            case 'accordion':
-                renderAccordionAdapter(container, match.root, editor, helpers);
-                break;
-            case 'listgroup':
-                renderListGroupAdapter(container, match.root, editor, helpers);
-                break;
-            default:
-                break;
+        const map = {
+            carousel: renderCarouselAdapter,
+            tabs: renderTabsAdapter,
+            accordion: renderAccordionAdapter,
+            listgroup: renderListGroupAdapter,
+            card: renderCardAdapter,
+            button: renderButtonAdapter,
+            btngroup: renderButtonGroupAdapter,
+            alert: renderAlertAdapter,
+            table: renderTableAdapter,
+            progress: renderProgressAdapter,
+            modal: renderModalAdapter,
+            offcanvas: renderOffcanvasAdapter,
+            image: renderImageAdapter,
+            ratio: renderRatioAdapter,
+            dropdown: renderDropdownAdapter,
+            breadcrumb: renderBreadcrumbAdapter,
+            pagination: renderPaginationAdapter
+        };
+        const fn = map[match.id];
+        if (fn) {
+            fn(container, match.root, editor, helpers);
         }
     }
 

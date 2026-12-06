@@ -295,6 +295,86 @@
             }
         },
         {
+            id: 'table',
+            icon: 'fa-solid fa-table',
+            key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_TABLE',
+            fallback: 'Table',
+            buildHtml: function (t) {
+                const col = escapeHtml(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_TABLE_COL', 'Column'));
+                return '<div class="table-responsive mb-3"><table class="table table-striped table-hover align-middle">' +
+                    '<thead><tr><th>#</th><th>' + col + ' 1</th><th>' + col + ' 2</th></tr></thead>' +
+                    '<tbody><tr><td>1</td><td>' + col + ' A</td><td>' + col + ' B</td></tr>' +
+                    '<tr><td>2</td><td>' + col + ' C</td><td>' + col + ' D</td></tr></tbody></table></div>';
+            }
+        },
+        {
+            id: 'progress',
+            icon: 'fa-solid fa-bars-progress',
+            key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_PROGRESS',
+            fallback: 'Progress Bar',
+            buildHtml: function () {
+                return '<div class="progress mb-3" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100">' +
+                    '<div class="progress-bar" style="width: 60%;">60%</div></div>';
+            }
+        },
+        {
+            id: 'ratio',
+            icon: 'fa-solid fa-expand',
+            key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_RATIO',
+            fallback: '16:9 Ratio',
+            buildHtml: function (t) {
+                const title = escapeHtml(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_RATIO', 'Embedded frame'));
+                return '<div class="ratio ratio-16x9 rounded-3 overflow-hidden mb-3">' +
+                    '<iframe src="https://www.openstreetmap.org/export/embed.html" title="' + title + '" loading="lazy"></iframe></div>';
+            }
+        },
+        {
+            id: 'dropdown',
+            icon: 'fa-solid fa-caret-down',
+            key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_DROPDOWN',
+            fallback: 'Dropdown',
+            buildHtml: function (t) {
+                const btn = escapeHtml(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_BTN_TEXT', 'Menu'));
+                const i1 = escapeHtml(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_LIST_1', 'First action'));
+                const i2 = escapeHtml(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_LIST_2', 'Second action'));
+                return '<div class="dropdown mb-3"><button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">' +
+                    btn + '</button><ul class="dropdown-menu"><li><a class="dropdown-item" href="#">' + i1 + '</a></li>' +
+                    '<li><a class="dropdown-item" href="#">' + i2 + '</a></li></ul></div>';
+            }
+        },
+        {
+            id: 'modal',
+            icon: 'fa-solid fa-window-maximize',
+            key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_MODAL',
+            fallback: 'Modal',
+            buildHtml: function (t) {
+                const id = nextUid('mbModal');
+                const btn = escapeHtml(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_BTN_TEXT', 'Open modal'));
+                const title = escapeHtml(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_MODAL_TITLE', 'Modal title'));
+                const body = escapeHtml(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_MODAL_TEXT', 'Bootstrap 5.3 modal dialog content.'));
+                return '<p class="mb-2"><button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#' + id + '">' + btn + '</button></p>' +
+                    '<div class="modal fade" id="' + id + '" tabindex="-1" aria-hidden="true"><div class="modal-dialog"><div class="modal-content">' +
+                    '<div class="modal-header"><h5 class="modal-title">' + title + '</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>' +
+                    '<div class="modal-body"><p class="mb-0">' + body + '</p></div></div></div></div>';
+            }
+        },
+        {
+            id: 'offcanvas',
+            icon: 'fa-solid fa-right-from-bracket',
+            key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_OFFCANVAS',
+            fallback: 'Offcanvas',
+            buildHtml: function (t) {
+                const id = nextUid('mbOff');
+                const btn = escapeHtml(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_BTN_TEXT', 'Open panel'));
+                const title = escapeHtml(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_OFFCANVAS_TITLE', 'Offcanvas title'));
+                const body = escapeHtml(t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_MODAL_TEXT', 'Side panel content.'));
+                return '<p class="mb-2"><button type="button" class="btn btn-primary" data-bs-toggle="offcanvas" data-bs-target="#' + id + '">' + btn + '</button></p>' +
+                    '<div class="offcanvas offcanvas-end" tabindex="-1" id="' + id + '"><div class="offcanvas-header">' +
+                    '<h5 class="offcanvas-title">' + title + '</h5><button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button></div>' +
+                    '<div class="offcanvas-body"><p class="mb-0">' + body + '</p></div></div>';
+            }
+        },
+        {
             id: 'section',
             icon: 'fa-regular fa-object-group',
             key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_COMP_SECTION',
@@ -509,7 +589,25 @@
             '.nav-pills .nav-link.active { background-color: #0d6efd; color: #fff; }',
             '.nav-underline .nav-link.active { border-bottom: 2px solid #0d6efd; font-weight: 600; border-radius: 0; }',
             '.tab-content > .tab-pane { display: none; }',
-            '.tab-content > .tab-pane.active { display: block; }'
+            '.tab-content > .tab-pane.active { display: block; }',
+            '.btn-group, .btn-group-vertical { display: inline-flex; gap: 2px; }',
+            '.btn-group-vertical { flex-direction: column; }',
+            '.progress { display: flex; height: 1.15rem; overflow: hidden; font-size: 0.75rem; background-color: rgba(128, 128, 128, 0.22); border-radius: 0.375rem; }',
+            '.progress-stacked { display: flex; overflow: hidden; height: 1.15rem; background-color: rgba(128, 128, 128, 0.22); border-radius: 0.375rem; }',
+            '.progress-bar { display: flex; align-items: center; justify-content: center; background-color: #0d6efd; color: #fff; font-weight: 600; transition: width 0.2s ease; }',
+            '.progress-bar-striped { background-image: linear-gradient(45deg, rgba(255,255,255,0.18) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.18) 50%, rgba(255,255,255,0.18) 75%, transparent 75%, transparent); background-size: 1rem 1rem; }',
+            '.modal, .offcanvas { position: static !important; display: block !important; visibility: visible !important; opacity: 1 !important; border: 1px dashed rgba(99, 102, 241, 0.45); border-radius: 0.375rem; padding: 0.5rem; margin: 0.35rem 0; background: rgba(99, 102, 241, 0.04); }',
+            '.modal-dialog { max-width: 100%; margin: 0; }',
+            '.modal-content { border: 1px solid rgba(128, 128, 128, 0.25); border-radius: 0.375rem; padding: 0.65rem; }',
+            '.ratio { position: relative; width: 100%; border: 1px dashed rgba(128, 128, 128, 0.35); min-height: 120px; }',
+            '.ratio-1x1 { aspect-ratio: 1 / 1; } .ratio-4x3 { aspect-ratio: 4 / 3; } .ratio-16x9 { aspect-ratio: 16 / 9; } .ratio-21x9 { aspect-ratio: 21 / 9; }',
+            '.ratio > iframe { width: 100%; height: 100%; min-height: 120px; border: 0; }',
+            '.dropdown-menu { display: block; position: static; padding: 0.35rem 0; margin-top: 0.25rem; border: 1px solid rgba(128, 128, 128, 0.3); border-radius: 0.375rem; list-style: none; }',
+            '.dropdown-item { display: block; padding: 0.25rem 0.75rem; text-decoration: none; color: inherit; }',
+            '.breadcrumb { display: flex; flex-wrap: wrap; list-style: none; padding: 0.4rem 0.75rem; gap: 0.4rem; background: rgba(128, 128, 128, 0.1); border-radius: 0.375rem; }',
+            '.breadcrumb-item + .breadcrumb-item::before { content: "/"; margin-right: 0.4rem; opacity: 0.6; }',
+            '.pagination { display: flex; list-style: none; padding-left: 0; gap: 0.25rem; }',
+            '.page-link { display: block; padding: 0.3rem 0.65rem; border: 1px solid rgba(128, 128, 128, 0.3); border-radius: 0.25rem; text-decoration: none; color: inherit; }'
         );
 
         return rules.join('\n');

@@ -341,7 +341,9 @@
     position: absolute;
     top: calc(100% + 4px);
     right: 0;
-    min-width: 175px;
+    min-width: 185px;
+    max-height: 290px;
+    overflow-y: auto;
     padding: 4px;
     background-color: rgba(17, 24, 39, 0.96);
     color: #e5e7eb;
