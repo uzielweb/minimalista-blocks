@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Uzielweb\Library\MinimalistaBlocks\Registry;
 
 use Joomla\CMS\Language\Text;
+use Uzielweb\Library\MinimalistaBlocks\Helper\ThumbnailHelper;
 
 \defined('_JEXEC') or die;
 
@@ -20,7 +21,7 @@ use Joomla\CMS\Language\Text;
 final class BootstrapPresetRegistry
 {
     /**
-     * @return array<int, array{id:string,title:string,category:string,icon:string,html:string}>
+     * @return array<int, array{id:string,title:string,description:string,category:string,icon:string,thumbnail:string,html:string}>
      */
     public static function getPresets(): array
     {
@@ -98,16 +99,18 @@ final class BootstrapPresetRegistry
     }
 
     /**
-     * @return array{id:string,title:string,category:string,icon:string,html:string}
+     * @return array{id:string,title:string,description:string,category:string,icon:string,thumbnail:string,html:string}
      */
     private static function item(string $id, string $titleKey, string $categoryKey, string $icon, string $html): array
     {
         return [
-            'id'       => $id,
-            'title'    => Text::_($titleKey),
-            'category' => Text::_($categoryKey),
-            'icon'     => $icon,
-            'html'     => $html,
+            'id'          => $id,
+            'title'       => Text::_($titleKey),
+            'description' => Text::_($titleKey . '_DESC'),
+            'category'    => Text::_($categoryKey),
+            'icon'        => $icon,
+            'thumbnail'   => ThumbnailHelper::render($id),
+            'html'        => $html,
         ];
     }
 }

@@ -51,14 +51,34 @@
       });
     });
 
-    if (searchInput) {
-      searchInput.addEventListener('input', () => {
-        const query = searchInput.value.trim().toLowerCase();
-        root.querySelectorAll('[data-mb-xtd-card]').forEach((card) => {
+    function applyFilters() {
+      const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      root.querySelectorAll('[data-mb-xtd-pane]').forEach((pane) => {
+        const activePill = pane.querySelector('.mb-xtd-cat-pill.active');
+        const activeCat = activePill ? (activePill.getAttribute('data-mb-xtd-cat-value') || '') : '';
+        pane.querySelectorAll('[data-mb-xtd-card]').forEach((card) => {
           const haystack = (card.getAttribute('data-mb-xtd-card') || '').toLowerCase();
-          card.hidden = query !== '' && !haystack.includes(query);
+          const cardCat = card.getAttribute('data-mb-xtd-cat') || '';
+          const matchSearch = query === '' || haystack.includes(query);
+          const matchCat = activeCat === '' || cardCat === activeCat;
+          card.hidden = !(matchSearch && matchCat);
         });
       });
+    }
+
+    root.querySelectorAll('[data-mb-xtd-cat-filter]').forEach((bar) => {
+      bar.addEventListener('click', (event) => {
+        const pill = event.target.closest('.mb-xtd-cat-pill');
+        if (!pill) {
+          return;
+        }
+        bar.querySelectorAll('.mb-xtd-cat-pill').forEach((p) => p.classList.toggle('active', p === pill));
+        applyFilters();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', applyFilters);
     }
 
     root.addEventListener('click', (event) => {

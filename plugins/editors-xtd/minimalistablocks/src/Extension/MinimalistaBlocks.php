@@ -18,6 +18,7 @@ use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Session\Session;
 use Joomla\Event\SubscriberInterface;
 use Uzielweb\Library\MinimalistaBlocks\Helper\ConfigHelper;
+use Uzielweb\Library\MinimalistaBlocks\Helper\ThumbnailHelper;
 use Uzielweb\Library\MinimalistaBlocks\Registry\BlockRegistry;
 use Uzielweb\Library\MinimalistaBlocks\Registry\BootstrapPresetRegistry;
 
@@ -135,14 +136,21 @@ final class MinimalistaBlocks extends CMSPlugin implements SubscriberInterface
         $out .= '<div data-mb-xtd-pane="gridbuilder"><div data-mb-xtd-grid-stage="1"></div></div>';
 
         // Tab 1: Pure Bootstrap 5.3 HTML Presets (30)
-        $out .= '<div data-mb-xtd-pane="bootstrap" hidden><div class="row row-cols-1 row-cols-md-3 g-3">';
+        $bsCategories = array_values(array_unique(array_column($presets, 'category')));
+        $out         .= '<div data-mb-xtd-pane="bootstrap" hidden>';
+        $out         .= self::renderCategoryBar($bsCategories);
+        $out         .= '<div class="row row-cols-1 row-cols-md-3 g-3">';
         foreach ($presets as $preset) {
             $tplId    = 'mb-tpl-bs-' . preg_replace('/[^a-z0-9_-]/', '', $preset['id']);
-            $haystack = htmlspecialchars($preset['title'] . ' ' . $preset['category'] . ' ' . $preset['id'], \ENT_QUOTES, 'UTF-8');
-            $out     .= '<div class="col" data-mb-xtd-card="' . $haystack . '">';
-            $out     .= '<div class="card h-100"><div class="card-body d-flex flex-column">';
-            $out     .= '<div class="small text-muted mb-1">' . htmlspecialchars($preset['category'], \ENT_QUOTES, 'UTF-8') . '</div>';
-            $out     .= '<h2 class="h6 card-title"><i class="' . htmlspecialchars($preset['icon'], \ENT_QUOTES, 'UTF-8') . ' me-2 text-primary" aria-hidden="true"></i>' . htmlspecialchars($preset['title'], \ENT_QUOTES, 'UTF-8') . '</h2>';
+            $catAttr  = htmlspecialchars($preset['category'], \ENT_QUOTES, 'UTF-8');
+            $haystack = htmlspecialchars($preset['title'] . ' ' . $preset['description'] . ' ' . $preset['category'] . ' ' . $preset['id'], \ENT_QUOTES, 'UTF-8');
+            $out     .= '<div class="col" data-mb-xtd-card="' . $haystack . '" data-mb-xtd-cat="' . $catAttr . '">';
+            $out     .= '<div class="card h-100 mb-xtd-card">';
+            $out     .= '<div class="mb-xtd-thumb">' . $preset['thumbnail'] . '</div>';
+            $out     .= '<div class="card-body d-flex flex-column">';
+            $out     .= '<div class="small text-muted mb-1">' . $catAttr . '</div>';
+            $out     .= '<h2 class="h6 card-title mb-2"><i class="' . htmlspecialchars($preset['icon'], \ENT_QUOTES, 'UTF-8') . ' me-2 text-primary" aria-hidden="true"></i>' . htmlspecialchars($preset['title'], \ENT_QUOTES, 'UTF-8') . '</h2>';
+            $out     .= '<p class="mb-xtd-desc small text-body-secondary mb-3">' . htmlspecialchars($preset['description'], \ENT_QUOTES, 'UTF-8') . '</p>';
             $out     .= '<textarea class="d-none" id="' . $tplId . '">' . htmlspecialchars($preset['html'], \ENT_QUOTES, 'UTF-8') . '</textarea>';
             $out     .= '<button type="button" class="btn btn-sm btn-primary mt-auto" data-mb-insert-snippet="' . $tplId . '">' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_INSERT'), \ENT_QUOTES, 'UTF-8') . '</button>';
             $out     .= '</div></div></div>';
@@ -174,27 +182,63 @@ final class MinimalistaBlocks extends CMSPlugin implements SubscriberInterface
         }
         $out .= '</div>';
 
-        // Tab 3: Minimalista Block Shortcodes (53 blocks + {mblocks} marker)
+        // Tab 3: Minimalista Block Shortcodes (54 blocks + {mblocks} marker)
+        $scCategories = [];
+        foreach ($blocks as $def) {
+            $catText = Text::_((string) ($def['categoryLabel'] ?? ''));
+            if ($catText !== '' && !\in_array($catText, $scCategories, true)) {
+                $scCategories[] = $catText;
+            }
+        }
         $out .= '<div data-mb-xtd-pane="shortcodes" hidden>';
         $out .= '<div class="card mb-3 border-primary"><div class="card-body d-flex justify-content-between align-items-center">';
         $out .= '<div><strong>{mblocks}</strong> — <span class="text-muted">' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_MBLOCKS_DESC'), \ENT_QUOTES, 'UTF-8') . '</span></div>';
         $out .= '<button type="button" class="btn btn-sm btn-primary" data-mb-insert-snippet="" data-mb-raw-snippet="{mblocks}">' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_INSERT'), \ENT_QUOTES, 'UTF-8') . '</button>';
         $out .= '</div></div>';
+        $out .= self::renderCategoryBar($scCategories);
         $out .= '<div class="row row-cols-1 row-cols-md-3 g-3">';
         foreach ($blocks as $type => $def) {
-            $label     = Text::_((string) ($def['label'] ?? $type));
+            $labelKey  = (string) ($def['label'] ?? $type);
+            $label     = Text::_($labelKey);
+            $desc      = Text::_($labelKey . '_DESC');
             $catLabel  = Text::_((string) ($def['categoryLabel'] ?? ''));
+            $catAttr   = htmlspecialchars($catLabel, \ENT_QUOTES, 'UTF-8');
             $shortcode = '{mblock type="' . $type . '" title="' . htmlspecialchars($label, \ENT_QUOTES, 'UTF-8') . '"}{/mblock}';
-            $haystack  = htmlspecialchars($label . ' ' . $catLabel . ' ' . $type, \ENT_QUOTES, 'UTF-8');
-            $out      .= '<div class="col" data-mb-xtd-card="' . $haystack . '">';
-            $out      .= '<div class="card h-100"><div class="card-body d-flex flex-column">';
-            $out      .= '<div class="small text-muted mb-1">' . htmlspecialchars($catLabel, \ENT_QUOTES, 'UTF-8') . '</div>';
-            $out      .= '<h2 class="h6 card-title"><i class="' . htmlspecialchars((string) ($def['icon'] ?? 'fa-solid fa-cube'), \ENT_QUOTES, 'UTF-8') . ' me-2" aria-hidden="true"></i>' . htmlspecialchars($label, \ENT_QUOTES, 'UTF-8') . '</h2>';
+            $haystack  = htmlspecialchars($label . ' ' . $desc . ' ' . $catLabel . ' ' . $type, \ENT_QUOTES, 'UTF-8');
+            $out      .= '<div class="col" data-mb-xtd-card="' . $haystack . '" data-mb-xtd-cat="' . $catAttr . '">';
+            $out      .= '<div class="card h-100 mb-xtd-card">';
+            $out      .= '<div class="mb-xtd-thumb">' . ThumbnailHelper::render((string) $type) . '</div>';
+            $out      .= '<div class="card-body d-flex flex-column">';
+            $out      .= '<div class="small text-muted mb-1">' . $catAttr . '</div>';
+            $out      .= '<h2 class="h6 card-title mb-2"><i class="' . htmlspecialchars((string) ($def['icon'] ?? 'fa-solid fa-cube'), \ENT_QUOTES, 'UTF-8') . ' me-2 text-primary" aria-hidden="true"></i>' . htmlspecialchars($label, \ENT_QUOTES, 'UTF-8') . '</h2>';
+            if ($desc !== $labelKey . '_DESC') {
+                $out .= '<p class="mb-xtd-desc small text-body-secondary mb-3">' . htmlspecialchars($desc, \ENT_QUOTES, 'UTF-8') . '</p>';
+            }
             $out      .= '<button type="button" class="btn btn-sm btn-outline-primary mt-auto" data-mb-insert-snippet="" data-mb-raw-snippet="' . htmlspecialchars($shortcode, \ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_INSERT_SHORTCODE'), \ENT_QUOTES, 'UTF-8') . '</button>';
             $out      .= '</div></div></div>';
         }
         $out .= '</div></div></div>';
 
         $event->addResult($out);
+    }
+
+    /**
+     * @param   array<int, string>  $categories
+     */
+    private static function renderCategoryBar(array $categories): string
+    {
+        if ($categories === []) {
+            return '';
+        }
+        $allLabel = htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_ALL_CATEGORIES'), \ENT_QUOTES, 'UTF-8');
+        $html     = '<div class="mb-xtd-cat-bar" data-mb-xtd-cat-filter="1">';
+        $html    .= '<button type="button" class="mb-xtd-cat-pill active" data-mb-xtd-cat-value="">' . $allLabel . '</button>';
+        foreach ($categories as $cat) {
+            $safe = htmlspecialchars($cat, \ENT_QUOTES, 'UTF-8');
+            $html .= '<button type="button" class="mb-xtd-cat-pill" data-mb-xtd-cat-value="' . $safe . '">' . $safe . '</button>';
+        }
+        $html .= '</div>';
+
+        return $html;
     }
 }
