@@ -1,11 +1,26 @@
 /**
- * Minimalista Blocks - Ultra-Minimalist Visual Bootstrap 5.3 Grid Editor for TinyMCE
+ * Minimalista Blocks - Universal Inline Bootstrap 5.3 Visual Grid & Utility Inspector
  */
 (function () {
     'use strict';
 
     const COL_CLASS_REGEX = /^col(?:-(sm|md|lg|xl|xxl))?-(\d{1,2})$/;
+    const CORE_COL_REGEX = /^col(?:-\d{1,2}|-md-\d{1,2})$/;
     const GRID_STYLE_ID = 'mb-inline-grid-css';
+    const HEADING_REGEX = /^H[1-6]$/;
+    const ITEM_TAGS = new Set(['SECTION', 'P', 'A', 'IMG', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'TABLE', 'UL', 'OL', 'BLOCKQUOTE']);
+    const ITEM_CLASSES = ['container', 'container-fluid', 'card', 'alert', 'accordion', 'list-group', 'badge'];
+
+    function getCatalog() {
+        return window.MinimalistaBsCatalog || {
+            TABS: [],
+            TAB_PRESETS: {},
+            CONTEXT_PRESETS: {},
+            AUTOCOMPLETE_CLASSES: [],
+            COMPONENTS: [],
+            buildPreviewCss: null
+        };
+    }
 
     function t(key, fallback) {
         if (window.Joomla && Joomla.Text && typeof Joomla.Text._ === 'function') {
@@ -17,75 +32,21 @@
         return fallback || key;
     }
 
-    function buildInlineGridCss() {
-        const rules = [
-            '.row {',
-            '  display: flex;',
-            '  flex-wrap: wrap;',
-            '  margin: 0;',
-            '  padding: 0;',
-            '  min-height: 1.5rem;',
-            '  outline: 1px solid rgba(128, 128, 128, 0.14);',
-            '  outline-offset: -1px;',
-            '}',
-            '.row + .row {',
-            '  margin-top: 2px;',
-            '}',
-            '.row > * {',
-            '  box-sizing: border-box;',
-            '  flex-shrink: 0;',
-            '  width: 100%;',
-            '  max-width: 100%;',
-            '}',
-            '.row > .col,',
-            '.row > [class*="col-"] {',
-            '  outline: 1px dashed rgba(128, 128, 128, 0.18);',
-            '  outline-offset: -1px;',
-            '  min-height: 1.75rem;',
-            '  padding: 4px 8px;',
-            '}',
-            '.row > .col > p:first-child,',
-            '.row > [class*="col-"] > p:first-child { margin-top: 0; }',
-            '.row > .col > p:last-child,',
-            '.row > [class*="col-"] > p:last-child { margin-bottom: 0; }',
-            '.col { flex: 1 0 0%; }',
-            '.text-center { text-align: center; }',
-            '.text-end { text-align: right; }',
-            '.p-3 { padding: 1rem !important; }',
-            '.p-4 { padding: 1.5rem !important; }',
-            '.border { border: 1px solid rgba(128, 128, 128, 0.4) !important; }',
-            '.rounded-3 { border-radius: 0.5rem !important; }',
-            '.shadow-sm { box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.15) !important; }',
-            '.bg-light { background-color: #f8f9fa !important; color: #212529 !important; }',
-            '.bg-dark { background-color: #212529 !important; color: #f8f9fa !important; }',
-            '.d-flex { display: flex !important; flex-direction: column; }',
-            '.align-items-center { align-items: center !important; }'
-        ];
-
-        for (let i = 1; i <= 12; i += 1) {
-            const pct = ((i / 12) * 100).toFixed(6) + '%';
-            rules.push('.col-' + i + ' { flex: 0 0 auto; width: ' + pct + '; }');
-        }
-        ['sm', 'md', 'lg', 'xl', 'xxl'].forEach(function (bp) {
-            for (let i = 1; i <= 12; i += 1) {
-                const pct = ((i / 12) * 100).toFixed(6) + '%';
-                rules.push('.col-' + bp + '-' + i + ' { flex: 0 0 auto; width: ' + pct + '; }');
-            }
-        });
-
-        return rules.join('\n');
-    }
-
     function ensureEditorGridCss(editor) {
         const doc = editor.getDoc();
         if (!doc || !doc.head || doc.getElementById(GRID_STYLE_ID)) {
+            return;
+        }
+        const catalog = getCatalog();
+        const cssText = typeof catalog.buildPreviewCss === 'function' ? catalog.buildPreviewCss() : '';
+        if (!cssText) {
             return;
         }
         const style = doc.createElement('style');
         style.id = GRID_STYLE_ID;
         style.type = 'text/css';
         style.setAttribute('data-mce-bogus', 'all');
-        style.textContent = buildInlineGridCss();
+        style.textContent = cssText;
         doc.head.appendChild(style);
     }
 
@@ -207,44 +168,154 @@
         });
     }
 
-    function getCustomColClasses(colEl) {
-        if (!colEl || !colEl.classList) {
-            return [];
+    function detectElementKind(el) {
+        if (!el || el.nodeType !== 1 || !el.classList) {
+            return 'generic';
         }
-        const custom = [];
-        for (let i = 0; i < colEl.classList.length; i += 1) {
-            const cls = colEl.classList[i];
-            if (cls !== 'col' && !COL_CLASS_REGEX.test(cls)) {
-                custom.push(cls);
-            }
+        const tag = el.tagName;
+        if (tag === 'SECTION' || el.classList.contains('container') || el.classList.contains('container-fluid')) {
+            return 'section';
         }
-        return custom;
+        if (el.classList.contains('row')) {
+            return 'row';
+        }
+        if (isColElement(el)) {
+            return 'col';
+        }
+        if (tag === 'A') {
+            return 'a';
+        }
+        if (tag === 'IMG') {
+            return 'img';
+        }
+        if (HEADING_REGEX.test(tag)) {
+            return 'heading';
+        }
+        if (el.classList.contains('card')) {
+            return 'card';
+        }
+        if (el.classList.contains('alert')) {
+            return 'alert';
+        }
+        if (tag === 'TABLE') {
+            return 'table';
+        }
+        if (tag === 'UL' || tag === 'OL') {
+            return 'list';
+        }
+        if (tag === 'P' || tag === 'BLOCKQUOTE') {
+            return 'text';
+        }
+        return 'generic';
     }
 
-    function applyCustomColClasses(colEl, rawText) {
-        if (!colEl || !colEl.classList) {
+    function getTargetLabel(el, kind) {
+        if (!el || el.nodeType !== 1) {
+            return '';
+        }
+        if (kind === 'row') {
+            return '<div.row>';
+        }
+        if (kind === 'col') {
+            return '<div.col-md-' + getColSpan(el) + '>';
+        }
+        const tag = el.tagName.toLowerCase();
+        if (el.classList.contains('card')) {
+            return '<' + tag + '.card>';
+        }
+        if (el.classList.contains('alert')) {
+            return '<' + tag + '.alert>';
+        }
+        if (el.classList.contains('container-fluid')) {
+            return '<' + tag + '.container-fluid>';
+        }
+        if (el.classList.contains('container')) {
+            return '<' + tag + '.container>';
+        }
+        return '<' + tag + '>';
+    }
+
+    function getItemBadgeText(el) {
+        if (!el || el.nodeType !== 1) {
+            return '';
+        }
+        if (el.classList.contains('card')) {
+            return 'card';
+        }
+        if (el.classList.contains('alert')) {
+            return 'alert';
+        }
+        if (el.classList.contains('accordion')) {
+            return 'accordion';
+        }
+        if (el.classList.contains('list-group')) {
+            return 'list-group';
+        }
+        if (el.classList.contains('badge')) {
+            return 'badge';
+        }
+        if (el.classList.contains('container-fluid') || el.classList.contains('container')) {
+            return 'container';
+        }
+        return el.tagName.toLowerCase();
+    }
+
+    function getEditableClasses(el, kind) {
+        if (!el || !el.classList) {
             return [];
         }
-        const gridClasses = [];
-        for (let i = 0; i < colEl.classList.length; i += 1) {
-            const cls = colEl.classList[i];
-            if (cls === 'col' || COL_CLASS_REGEX.test(cls)) {
-                gridClasses.push(cls);
+        const list = [];
+        for (let i = 0; i < el.classList.length; i += 1) {
+            const cls = el.classList[i];
+            if (kind === 'col' && (cls === 'col' || CORE_COL_REGEX.test(cls))) {
+                continue;
+            }
+            if (kind === 'row' && cls === 'row') {
+                continue;
+            }
+            list.push(cls);
+        }
+        return list;
+    }
+
+    function applyElementClasses(el, kind, rawText) {
+        if (!el || !el.classList) {
+            return [];
+        }
+        const preserved = [];
+        for (let i = 0; i < el.classList.length; i += 1) {
+            const cls = el.classList[i];
+            if (kind === 'col' && (cls === 'col' || CORE_COL_REGEX.test(cls))) {
+                preserved.push(cls);
+            } else if (kind === 'row' && cls === 'row') {
+                preserved.push(cls);
             }
         }
 
         const seen = Object.create(null);
-        const cleanCustom = [];
+        const cleanList = [];
         String(rawText || '').split(/\s+/).forEach(function (token) {
             const clean = token.replace(/[^a-zA-Z0-9_-]/g, '');
-            if (clean && clean !== 'col' && !COL_CLASS_REGEX.test(clean) && !seen[clean]) {
-                seen[clean] = true;
-                cleanCustom.push(clean);
+            if (!clean || seen[clean]) {
+                return;
             }
+            if (kind === 'col' && (clean === 'col' || CORE_COL_REGEX.test(clean))) {
+                return;
+            }
+            if (kind === 'row' && clean === 'row') {
+                return;
+            }
+            seen[clean] = true;
+            cleanList.push(clean);
         });
 
-        colEl.className = gridClasses.concat(cleanCustom).join(' ');
-        return cleanCustom;
+        const merged = preserved.concat(cleanList).join(' ');
+        if (merged) {
+            el.className = merged;
+        } else {
+            el.removeAttribute('class');
+        }
+        return cleanList;
     }
 
     function createColumnElement(doc, span) {
@@ -265,25 +336,44 @@
         return row;
     }
 
-    function findGridFromNode(body, node) {
+    function isInspectableItem(el) {
+        if (!el || el.nodeType !== 1 || !el.classList) {
+            return false;
+        }
+        if (el.classList.contains('row') || isColElement(el)) {
+            return false;
+        }
+        if (ITEM_TAGS.has(el.tagName)) {
+            return true;
+        }
+        for (let i = 0; i < ITEM_CLASSES.length; i += 1) {
+            if (el.classList.contains(ITEM_CLASSES[i])) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function findGridAndItemFromNode(body, node) {
         if (!body || !node || !body.contains(node)) {
-            return { row: null, col: null };
+            return { row: null, col: null, item: null };
         }
         let col = null;
         let row = null;
+        let item = null;
         let cur = node.nodeType === 1 ? node : node.parentElement;
 
         while (cur && cur !== body) {
             if (!col && isColElement(cur) && cur.parentElement && cur.parentElement.classList && cur.parentElement.classList.contains('row')) {
                 col = cur;
-            }
-            if (!row && cur.nodeType === 1 && cur.classList && cur.classList.contains('row')) {
+            } else if (!row && cur.nodeType === 1 && cur.classList && cur.classList.contains('row')) {
                 row = cur;
-                break;
+            } else if (!item && isInspectableItem(cur)) {
+                item = cur;
             }
             cur = cur.parentElement;
         }
-        return { row: row, col: col };
+        return { row: row, col: col, item: item };
     }
 
     function createActionButton(className, label, title, onClick, iconClass) {
@@ -390,7 +480,9 @@
         editor.mbVisualAttached = true;
         ensureEditorGridCss(editor);
 
-        // Minimal ghost quickbar inserted cleanly BEFORE TinyMCE container (never reparenting container)
+        const catalog = getCatalog();
+
+        // Quickbar inserted cleanly BEFORE TinyMCE container (never reparenting container)
         const quickbar = document.createElement('div');
         quickbar.className = 'mb-ve-quickbar';
 
@@ -413,6 +505,46 @@
             { spans: [8, 4], key: 'PLG_SYSTEM_MINIMALISTABLOCKS_VE_PRESET_8_4', fallback: '+ 8 + 4' }
         ];
 
+        presets.forEach(function (preset) {
+            const label = t(preset.key, preset.fallback);
+            quickbar.appendChild(createActionButton('mb-ve-btn', label, label, function () {
+                insertRowPreset(preset.spans, null, 'after');
+            }));
+        });
+
+        // + Bootstrap Component Quick-Inserter Dropdown
+        const bsWrap = document.createElement('div');
+        bsWrap.className = 'mb-ve-bs-wrap';
+        const bsBtnLabel = t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_INSERT_BS', '+ Bootstrap');
+        const bsMenu = document.createElement('div');
+        bsMenu.className = 'mb-ve-bs-menu mb-ve-hidden';
+
+        const bsToggleBtn = createActionButton('mb-ve-btn', bsBtnLabel, bsBtnLabel, function () {
+            bsMenu.classList.toggle('mb-ve-hidden');
+        });
+
+        (catalog.COMPONENTS || []).forEach(function (comp) {
+            const compLabel = t(comp.key, comp.fallback);
+            const itemBtn = createActionButton('mb-ve-bs-item', '', compLabel, function () {
+                bsMenu.classList.add('mb-ve-hidden');
+                ensureEditorGridCss(editor);
+                const html = comp.buildHtml(t);
+                editor.undoManager.transact(function () {
+                    editor.insertContent(html);
+                });
+                editor.nodeChanged();
+                syncOverlay();
+            }, comp.icon);
+            const textSpan = document.createElement('span');
+            textSpan.textContent = compLabel;
+            itemBtn.appendChild(textSpan);
+            bsMenu.appendChild(itemBtn);
+        });
+
+        bsWrap.appendChild(bsToggleBtn);
+        bsWrap.appendChild(bsMenu);
+        quickbar.appendChild(bsWrap);
+
         container.parentNode.insertBefore(quickbar, container);
 
         // Overlay mounted directly in document.body to keep the iframe intact
@@ -420,6 +552,7 @@
         overlay.className = 'mb-ve-overlay';
         document.body.appendChild(overlay);
 
+        // Row box + handles
         const rowBox = document.createElement('div');
         rowBox.className = 'mb-ve-row-box mb-ve-hidden';
 
@@ -469,6 +602,20 @@
                 syncOverlay();
             }
         ));
+
+        const rowClassesBtn = createActionButton(
+            'mb-ve-side-btn',
+            '',
+            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ROW_CLASSES', 'Row CSS classes'),
+            function (e) {
+                if (activeRow) {
+                    toggleInspectorFor(activeRow, 'row', e.currentTarget);
+                }
+            },
+            'fa-solid fa-code'
+        );
+        rowSide.appendChild(rowClassesBtn);
+
         rowSide.appendChild(createActionButton(
             'mb-ve-side-btn mb-ve-side-btn-danger',
             '×',
@@ -477,9 +624,11 @@
                 if (!activeRow || !activeRow.parentNode) {
                     return;
                 }
+                closeInspector();
                 const target = activeRow;
                 activeRow = null;
                 activeCol = null;
+                activeItem = null;
                 editor.undoManager.transact(function () {
                     target.parentNode.removeChild(target);
                 });
@@ -493,6 +642,7 @@
         rowBox.appendChild(rowSide);
         overlay.appendChild(rowBox);
 
+        // Column box + chip + resize handle
         const colBox = document.createElement('div');
         colBox.className = 'mb-ve-col-box mb-ve-hidden';
 
@@ -511,24 +661,21 @@
         spanBadge.className = 'mb-ve-span-badge';
         spanBadge.textContent = '12';
 
-        colChip.appendChild(colDragHandle);
-        colChip.appendChild(spanBadge);
-
-        const classToggleBtn = createActionButton(
+        const colClassesBtn = createActionButton(
             'mb-ve-mini-btn',
             '',
             t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_COL_CLASSES', 'Column CSS classes'),
-            function () {
-                if (isPopoverOpen) {
-                    closeClassPopover();
-                } else {
-                    openClassPopover();
+            function (e) {
+                if (activeCol) {
+                    toggleInspectorFor(activeCol, 'col', e.currentTarget);
                 }
             },
             'fa-solid fa-code'
         );
-        colChip.appendChild(classToggleBtn);
 
+        colChip.appendChild(colDragHandle);
+        colChip.appendChild(spanBadge);
+        colChip.appendChild(colClassesBtn);
         colChip.appendChild(createActionButton(
             'mb-ve-mini-btn',
             '+',
@@ -537,6 +684,7 @@
                 if (!activeCol || !activeRow) {
                     return;
                 }
+                closeInspector();
                 const doc = editor.getDoc();
                 const currentSpan = getColSpan(activeCol);
                 let newCol = null;
@@ -565,10 +713,12 @@
                 if (!activeCol || !activeRow) {
                     return;
                 }
+                closeInspector();
                 const colTarget = activeCol;
                 const rowTarget = activeRow;
                 const sibling = colTarget.previousElementSibling || colTarget.nextElementSibling;
                 activeCol = isColElement(sibling) ? sibling : null;
+                activeItem = null;
                 editor.undoManager.transact(function () {
                     rowTarget.removeChild(colTarget);
                     if (!getDirectColumns(rowTarget).length && rowTarget.parentNode) {
@@ -593,9 +743,97 @@
         const dropLine = document.createElement('div');
         dropLine.className = 'mb-ve-drop-line mb-ve-hidden';
 
+        colBox.appendChild(colChip);
+        colBox.appendChild(resizeHandle);
+        overlay.appendChild(colBox);
+        overlay.appendChild(dropLine);
+
+        // Inner item / section box + chip
+        const itemBox = document.createElement('div');
+        itemBox.className = 'mb-ve-item-box mb-ve-hidden';
+        const itemChip = document.createElement('div');
+        itemChip.className = 'mb-ve-item-chip';
+
+        const itemTag = document.createElement('span');
+        itemTag.className = 'mb-ve-item-tag';
+        itemTag.textContent = 'p';
+
+        const itemClassesBtn = createActionButton(
+            'mb-ve-mini-btn',
+            '',
+            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_ITEM_CLASSES', 'Element CSS classes'),
+            function (e) {
+                if (activeItem) {
+                    toggleInspectorFor(activeItem, detectElementKind(activeItem), e.currentTarget);
+                }
+            },
+            'fa-solid fa-code'
+        );
+
+        const itemDelBtn = createActionButton(
+            'mb-ve-mini-btn mb-ve-mini-btn-danger',
+            '×',
+            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_DEL_ITEM', 'Delete element'),
+            function () {
+                if (!activeItem || !activeItem.parentNode) {
+                    return;
+                }
+                closeInspector();
+                const target = activeItem;
+                activeItem = null;
+                editor.undoManager.transact(function () {
+                    target.parentNode.removeChild(target);
+                });
+                editor.nodeChanged();
+                syncOverlay();
+            }
+        );
+
+        itemChip.appendChild(itemTag);
+        itemChip.appendChild(itemClassesBtn);
+        itemChip.appendChild(itemDelBtn);
+        itemBox.appendChild(itemChip);
+        overlay.appendChild(itemBox);
+
+        // Shared Universal Class Inspector Popover (fixed in document.body)
         const classPopover = document.createElement('div');
         classPopover.className = 'mb-ve-class-popover mb-ve-hidden';
 
+        const popHead = document.createElement('div');
+        popHead.className = 'mb-ve-pop-head';
+        const popTarget = document.createElement('span');
+        popTarget.className = 'mb-ve-pop-target';
+        const popClose = createActionButton(
+            'mb-ve-mini-btn',
+            '×',
+            t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_CLOSE_INSPECTOR', 'Close inspector'),
+            function () {
+                closeInspector();
+            }
+        );
+        popHead.appendChild(popTarget);
+        popHead.appendChild(popClose);
+        classPopover.appendChild(popHead);
+
+        const tabsBar = document.createElement('div');
+        tabsBar.className = 'mb-ve-class-tabs';
+        const tabButtons = [];
+        let currentTabId = 'context';
+
+        (catalog.TABS || []).forEach(function (tab) {
+            const tabTitle = t(tab.key, tab.fallback);
+            const btn = createActionButton('mb-ve-tab-btn', '', tabTitle, function () {
+                currentTabId = tab.id;
+                renderInspectorTabsAndChips();
+            }, tab.icon);
+            btn.setAttribute('data-tab-id', tab.id);
+            tabButtons.push(btn);
+            tabsBar.appendChild(btn);
+        });
+        classPopover.appendChild(tabsBar);
+
+        const acWrap = document.createElement('div');
+        acWrap.className = 'mb-ve-ac-wrap';
         const classRow = document.createElement('div');
         classRow.className = 'mb-ve-class-row';
 
@@ -609,130 +847,288 @@
         classApplyBtn.className = 'mb-ve-class-apply';
         classApplyBtn.textContent = t('PLG_SYSTEM_MINIMALISTABLOCKS_VE_APPLY', 'Apply');
 
+        const acList = document.createElement('div');
+        acList.className = 'mb-ve-ac-list mb-ve-hidden';
+
         classRow.appendChild(classInput);
         classRow.appendChild(classApplyBtn);
-        classPopover.appendChild(classRow);
+        acWrap.appendChild(classRow);
+        acWrap.appendChild(acList);
+        classPopover.appendChild(acWrap);
 
         const classChipsWrap = document.createElement('div');
         classChipsWrap.className = 'mb-ve-class-chips';
-        const utilityPresets = [
-            'p-3',
-            'p-4',
-            'border',
-            'rounded-3',
-            'shadow-sm',
-            'text-center',
-            'bg-light',
-            'bg-dark',
-            'd-flex',
-            'align-items-center'
-        ];
-        const chipButtons = [];
-
-        function syncClassChips() {
-            const activeTokens = classInput.value.trim() ? classInput.value.trim().split(/\s+/) : [];
-            chipButtons.forEach(function (chipBtn) {
-                const clsName = chipBtn.getAttribute('data-class-name');
-                chipBtn.classList.toggle('is-active', activeTokens.indexOf(clsName) !== -1);
-            });
-        }
-
-        function commitClassInput(shouldClose) {
-            if (!activeCol) {
-                return;
-            }
-            let updated = [];
-            editor.undoManager.transact(function () {
-                updated = applyCustomColClasses(activeCol, classInput.value);
-            });
-            classInput.value = updated.join(' ');
-            syncClassChips();
-            editor.nodeChanged();
-            syncOverlay();
-            if (shouldClose) {
-                closeClassPopover();
-            }
-        }
-
-        utilityPresets.forEach(function (clsName) {
-            const chipBtn = document.createElement('button');
-            chipBtn.type = 'button';
-            chipBtn.className = 'mb-ve-class-chip';
-            chipBtn.textContent = clsName;
-            chipBtn.setAttribute('data-class-name', clsName);
-            chipBtn.addEventListener('click', function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                if (!activeCol) {
-                    return;
-                }
-                const tokens = classInput.value.trim() ? classInput.value.trim().split(/\s+/) : [];
-                const idx = tokens.indexOf(clsName);
-                if (idx === -1) {
-                    tokens.push(clsName);
-                } else {
-                    tokens.splice(idx, 1);
-                }
-                classInput.value = tokens.join(' ');
-                commitClassInput(false);
-            });
-            chipButtons.push(chipBtn);
-            classChipsWrap.appendChild(chipBtn);
-        });
-
         classPopover.appendChild(classChipsWrap);
-
-        classPopover.addEventListener('pointerdown', function (e) {
-            e.stopPropagation();
-        });
-        classInput.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                commitClassInput(true);
-            } else if (e.key === 'Escape') {
-                e.preventDefault();
-                closeClassPopover();
-            }
-        });
-        classApplyBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            commitClassInput(true);
-        });
-
-        colBox.appendChild(colChip);
-        colBox.appendChild(resizeHandle);
-        colBox.appendChild(classPopover);
-        overlay.appendChild(colBox);
-        overlay.appendChild(dropLine);
+        document.body.appendChild(classPopover);
 
         let activeRow = null;
         let activeCol = null;
+        let activeItem = null;
+        let inspectTargetEl = null;
+        let inspectTargetKind = 'col';
+        let inspectTriggerBtn = null;
         let hoverCount = 0;
         let isInteracting = false;
         let isPopoverOpen = false;
         let hideTimer = null;
         let rafPending = false;
+        let acMatches = [];
+        let acSelectedIdx = -1;
 
-        function openClassPopover() {
-            if (!activeCol) {
+        function getCurrentTokenBounds() {
+            const val = classInput.value;
+            const pos = typeof classInput.selectionStart === 'number' ? classInput.selectionStart : val.length;
+            let start = pos;
+            while (start > 0 && !/\s/.test(val.charAt(start - 1))) {
+                start -= 1;
+            }
+            let end = pos;
+            while (end < val.length && !/\s/.test(val.charAt(end))) {
+                end += 1;
+            }
+            return {
+                start: start,
+                end: end,
+                word: val.slice(start, end)
+            };
+        }
+
+        function hideAutocomplete() {
+            acMatches = [];
+            acSelectedIdx = -1;
+            acList.classList.add('mb-ve-hidden');
+        }
+
+        function applyAutocompleteChoice(clsName) {
+            const bounds = getCurrentTokenBounds();
+            const val = classInput.value;
+            const before = val.slice(0, bounds.start);
+            const after = val.slice(bounds.end);
+            const nextVal = (before + clsName + (after ? ' ' + after.trimStart() : ' ')).replace(/\s+/g, ' ');
+            classInput.value = nextVal;
+            commitInspectorInput(false);
+            hideAutocomplete();
+            classInput.focus();
+            classInput.setSelectionRange(classInput.value.length, classInput.value.length);
+        }
+
+        function updateAutocomplete() {
+            const bounds = getCurrentTokenBounds();
+            const query = bounds.word.trim().toLowerCase();
+            if (!query) {
+                hideAutocomplete();
+                return;
+            }
+
+            const starts = [];
+            const contains = [];
+            (catalog.AUTOCOMPLETE_CLASSES || []).forEach(function (cls) {
+                const low = cls.toLowerCase();
+                if (low.indexOf(query) === 0) {
+                    starts.push(cls);
+                } else if (low.indexOf(query) !== -1) {
+                    contains.push(cls);
+                }
+            });
+
+            acMatches = starts.concat(contains).slice(0, 8);
+            if (!acMatches.length) {
+                hideAutocomplete();
+                return;
+            }
+
+            acSelectedIdx = 0;
+            renderAutocompleteList();
+        }
+
+        function renderAutocompleteList() {
+            while (acList.firstChild) {
+                acList.removeChild(acList.firstChild);
+            }
+            acMatches.forEach(function (cls, idx) {
+                const opt = document.createElement('button');
+                opt.type = 'button';
+                opt.className = 'mb-ve-ac-item' + (idx === acSelectedIdx ? ' is-selected' : '');
+                opt.textContent = cls;
+                opt.addEventListener('mousedown', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    applyAutocompleteChoice(cls);
+                });
+                acList.appendChild(opt);
+            });
+            acList.classList.remove('mb-ve-hidden');
+        }
+
+        function renderInspectorTabsAndChips() {
+            tabButtons.forEach(function (btn) {
+                btn.classList.toggle('is-active', btn.getAttribute('data-tab-id') === currentTabId);
+            });
+
+            while (classChipsWrap.firstChild) {
+                classChipsWrap.removeChild(classChipsWrap.firstChild);
+            }
+
+            let presetList = [];
+            if (currentTabId === 'context') {
+                const ctxMap = catalog.CONTEXT_PRESETS || {};
+                presetList = ctxMap[inspectTargetKind] || ctxMap.generic || [];
+            } else {
+                presetList = (catalog.TAB_PRESETS && catalog.TAB_PRESETS[currentTabId]) || [];
+            }
+
+            const activeTokens = classInput.value.trim() ? classInput.value.trim().split(/\s+/) : [];
+            presetList.forEach(function (clsName) {
+                const chipBtn = document.createElement('button');
+                chipBtn.type = 'button';
+                chipBtn.className = 'mb-ve-class-chip' + (activeTokens.indexOf(clsName) !== -1 ? ' is-active' : '');
+                chipBtn.textContent = clsName;
+                chipBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (!inspectTargetEl) {
+                        return;
+                    }
+                    const tokens = classInput.value.trim() ? classInput.value.trim().split(/\s+/) : [];
+                    const idx = tokens.indexOf(clsName);
+                    if (idx === -1) {
+                        tokens.push(clsName);
+                    } else {
+                        tokens.splice(idx, 1);
+                    }
+                    classInput.value = tokens.join(' ');
+                    commitInspectorInput(false);
+                });
+                classChipsWrap.appendChild(chipBtn);
+            });
+        }
+
+        function commitInspectorInput(shouldClose) {
+            if (!inspectTargetEl) {
+                return;
+            }
+            let updated = [];
+            editor.undoManager.transact(function () {
+                updated = applyElementClasses(inspectTargetEl, inspectTargetKind, classInput.value);
+            });
+            classInput.value = updated.join(' ');
+            renderInspectorTabsAndChips();
+            editor.nodeChanged();
+            syncOverlay();
+            if (shouldClose) {
+                closeInspector();
+            }
+        }
+
+        function positionPopover(triggerEl) {
+            const popW = 264;
+            const popH = 260;
+            const margin = 8;
+            let left = margin;
+            let top = margin;
+
+            if (triggerEl && typeof triggerEl.getBoundingClientRect === 'function') {
+                const r = triggerEl.getBoundingClientRect();
+                left = r.right - popW;
+                top = r.bottom + 6;
+                if (left < margin) {
+                    left = r.left;
+                }
+                if (top + popH > window.innerHeight - margin) {
+                    top = Math.max(margin, r.top - popH - 6);
+                }
+            }
+
+            left = Math.max(margin, Math.min(window.innerWidth - popW - margin, left));
+            top = Math.max(margin, Math.min(window.innerHeight - popH - margin, top));
+            classPopover.style.setProperty('--mb-pop-left', Math.round(left) + 'px');
+            classPopover.style.setProperty('--mb-pop-top', Math.round(top) + 'px');
+        }
+
+        function openInspector(targetEl, kind, triggerBtn) {
+            if (!targetEl) {
                 return;
             }
             cancelHide();
+            inspectTargetEl = targetEl;
+            inspectTargetKind = kind;
+            inspectTriggerBtn = triggerBtn || null;
+            currentTabId = 'context';
             isPopoverOpen = true;
-            classInput.value = getCustomColClasses(activeCol).join(' ');
-            syncClassChips();
+
+            popTarget.textContent = getTargetLabel(targetEl, kind);
+            classInput.value = getEditableClasses(targetEl, kind).join(' ');
+            hideAutocomplete();
+            renderInspectorTabsAndChips();
+            positionPopover(triggerBtn);
             classPopover.classList.remove('mb-ve-hidden');
+            positionPopover(triggerBtn);
+
             window.setTimeout(function () {
                 classInput.focus();
                 classInput.select();
             }, 0);
         }
 
-        function closeClassPopover() {
+        function closeInspector() {
             isPopoverOpen = false;
+            inspectTargetEl = null;
+            inspectTriggerBtn = null;
+            hideAutocomplete();
             classPopover.classList.add('mb-ve-hidden');
         }
+
+        function toggleInspectorFor(targetEl, kind, triggerBtn) {
+            if (isPopoverOpen && inspectTargetEl === targetEl) {
+                closeInspector();
+            } else {
+                openInspector(targetEl, kind, triggerBtn);
+            }
+        }
+
+        classPopover.addEventListener('pointerdown', function (e) {
+            e.stopPropagation();
+        });
+        classInput.addEventListener('input', updateAutocomplete);
+        classInput.addEventListener('keydown', function (e) {
+            if (!acList.classList.contains('mb-ve-hidden') && acMatches.length) {
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    acSelectedIdx = (acSelectedIdx + 1) % acMatches.length;
+                    renderAutocompleteList();
+                    return;
+                }
+                if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    acSelectedIdx = (acSelectedIdx - 1 + acMatches.length) % acMatches.length;
+                    renderAutocompleteList();
+                    return;
+                }
+                if (e.key === 'Tab' || (e.key === 'Enter' && acSelectedIdx >= 0)) {
+                    e.preventDefault();
+                    applyAutocompleteChoice(acMatches[acSelectedIdx]);
+                    return;
+                }
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    hideAutocomplete();
+                    return;
+                }
+            }
+
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                commitInspectorInput(true);
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                closeInspector();
+            }
+        });
+        classApplyBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            commitInspectorInput(true);
+        });
 
         function insertRowPreset(spans, refRow, position) {
             ensureEditorGridCss(editor);
@@ -745,7 +1141,7 @@
                     refRow.parentNode.insertBefore(newRow, insertAt);
                 } else {
                     const body = editor.getBody();
-                    const ctx = findGridFromNode(body, editor.selection ? editor.selection.getNode() : null);
+                    const ctx = findGridAndItemFromNode(body, editor.selection ? editor.selection.getNode() : null);
                     if (ctx.row && ctx.row.parentNode) {
                         ctx.row.parentNode.insertBefore(newRow, ctx.row.nextSibling);
                     } else {
@@ -763,16 +1159,10 @@
             }
             activeRow = newRow;
             activeCol = firstCol || null;
+            activeItem = null;
             editor.nodeChanged();
             syncOverlay();
         }
-
-        presets.forEach(function (preset) {
-            const label = t(preset.key, preset.fallback);
-            quickbar.appendChild(createActionButton('mb-ve-btn', label, label, function () {
-                insertRowPreset(preset.spans, null, 'after');
-            }));
-        });
 
         function cancelHide() {
             if (hideTimer !== null) {
@@ -790,12 +1180,13 @@
                 if (hoverCount === 0 && !isInteracting && !isPopoverOpen) {
                     activeRow = null;
                     activeCol = null;
+                    activeItem = null;
                     syncOverlay();
                 }
             }, 180);
         }
 
-        [rowSide, midTopBtn, midBottomBtn, colChip, resizeHandle, classPopover].forEach(function (handle) {
+        [rowSide, midTopBtn, midBottomBtn, colChip, resizeHandle, itemChip, classPopover].forEach(function (handle) {
             handle.addEventListener('pointerenter', function () {
                 hoverCount += 1;
                 cancelHide();
@@ -814,6 +1205,7 @@
             if (!iframe || !body) {
                 rowBox.classList.add('mb-ve-hidden');
                 colBox.classList.add('mb-ve-hidden');
+                itemBox.classList.add('mb-ve-hidden');
                 return;
             }
 
@@ -821,6 +1213,7 @@
             if (iframeRect.width === 0 || iframeRect.height === 0) {
                 rowBox.classList.add('mb-ve-hidden');
                 colBox.classList.add('mb-ve-hidden');
+                itemBox.classList.add('mb-ve-hidden');
                 return;
             }
 
@@ -829,35 +1222,51 @@
             overlay.style.setProperty('--mb-vp-w', Math.round(iframeRect.width) + 'px');
             overlay.style.setProperty('--mb-vp-h', Math.round(iframeRect.height) + 'px');
 
-            if (!activeRow || !body.contains(activeRow)) {
+            if (activeRow && body.contains(activeRow)) {
+                const rRect = activeRow.getBoundingClientRect();
+                if (rRect.bottom >= 0 && rRect.top <= iframeRect.height) {
+                    rowBox.classList.remove('mb-ve-hidden');
+                    setBoxVars(rowBox, rRect.left, rRect.top, rRect.width, rRect.height);
+                } else {
+                    rowBox.classList.add('mb-ve-hidden');
+                }
+            } else {
                 rowBox.classList.add('mb-ve-hidden');
-                colBox.classList.add('mb-ve-hidden');
-                return;
             }
-
-            const rRect = activeRow.getBoundingClientRect();
-            if (rRect.bottom < 0 || rRect.top > iframeRect.height) {
-                rowBox.classList.add('mb-ve-hidden');
-                colBox.classList.add('mb-ve-hidden');
-                return;
-            }
-
-            rowBox.classList.remove('mb-ve-hidden');
-            setBoxVars(rowBox, rRect.left, rRect.top, rRect.width, rRect.height);
 
             if (activeCol && body.contains(activeCol)) {
                 const cRect = activeCol.getBoundingClientRect();
-                const span = getColSpan(activeCol);
-                spanBadge.textContent = String(span);
-                dragTooltip.textContent = span + '/12';
-                colBox.classList.remove('mb-ve-hidden');
-                setBoxVars(colBox, cRect.left, cRect.top, cRect.width, cRect.height);
+                if (cRect.bottom >= 0 && cRect.top <= iframeRect.height) {
+                    const span = getColSpan(activeCol);
+                    spanBadge.textContent = String(span);
+                    dragTooltip.textContent = span + '/12';
+                    colBox.classList.remove('mb-ve-hidden');
+                    setBoxVars(colBox, cRect.left, cRect.top, cRect.width, cRect.height);
+                } else {
+                    colBox.classList.add('mb-ve-hidden');
+                }
             } else {
                 colBox.classList.add('mb-ve-hidden');
             }
+
+            if (activeItem && body.contains(activeItem) && activeItem !== activeRow && activeItem !== activeCol) {
+                const iRect = activeItem.getBoundingClientRect();
+                if (iRect.bottom >= 0 && iRect.top <= iframeRect.height && iRect.width > 0 && iRect.height > 0) {
+                    itemTag.textContent = getItemBadgeText(activeItem);
+                    itemBox.classList.remove('mb-ve-hidden');
+                    setBoxVars(itemBox, iRect.left, iRect.top, iRect.width, iRect.height);
+                } else {
+                    itemBox.classList.add('mb-ve-hidden');
+                }
+            } else {
+                itemBox.classList.add('mb-ve-hidden');
+            }
+
+            if (isPopoverOpen && inspectTriggerBtn) {
+                positionPopover(inspectTriggerBtn);
+            }
         }
 
-        // Hover detection inside TinyMCE iframe
         const editorDoc = editor.getDoc();
         if (editorDoc) {
             editorDoc.addEventListener('mousemove', function (e) {
@@ -871,11 +1280,12 @@
                         return;
                     }
                     ensureEditorGridCss(editor);
-                    const ctx = findGridFromNode(editor.getBody(), e.target);
-                    if (ctx.row) {
+                    const ctx = findGridAndItemFromNode(editor.getBody(), e.target);
+                    if (ctx.row || ctx.item) {
                         cancelHide();
                         activeRow = ctx.row;
                         activeCol = ctx.col;
+                        activeItem = ctx.item;
                         syncOverlay();
                     } else if (hoverCount === 0) {
                         scheduleHide();
@@ -884,8 +1294,11 @@
             }, { passive: true });
 
             editorDoc.addEventListener('pointerdown', function () {
+                if (!bsMenu.classList.contains('mb-ve-hidden')) {
+                    bsMenu.classList.add('mb-ve-hidden');
+                }
                 if (isPopoverOpen) {
-                    closeClassPopover();
+                    closeInspector();
                 }
             }, { passive: true });
 
@@ -897,8 +1310,11 @@
         }
 
         function onOutsidePointerDown(e) {
-            if (isPopoverOpen && !classPopover.contains(e.target) && !classToggleBtn.contains(e.target)) {
-                closeClassPopover();
+            if (!bsMenu.classList.contains('mb-ve-hidden') && !bsWrap.contains(e.target)) {
+                bsMenu.classList.add('mb-ve-hidden');
+            }
+            if (isPopoverOpen && !classPopover.contains(e.target) && (!inspectTriggerBtn || !inspectTriggerBtn.contains(e.target))) {
+                closeInspector();
             }
         }
         document.addEventListener('pointerdown', onOutsidePointerDown, true);
@@ -1062,14 +1478,15 @@
         });
 
         editor.on('NodeChange keyup focus SetContent', function () {
-            if (isInteracting) {
+            if (isInteracting || isPopoverOpen) {
                 return;
             }
             ensureEditorGridCss(editor);
-            const ctx = findGridFromNode(editor.getBody(), editor.selection ? editor.selection.getNode() : null);
-            if (ctx.row) {
+            const ctx = findGridAndItemFromNode(editor.getBody(), editor.selection ? editor.selection.getNode() : null);
+            if (ctx.row || ctx.item) {
                 activeRow = ctx.row;
                 activeCol = ctx.col;
+                activeItem = ctx.item;
                 syncOverlay();
             }
         });
@@ -1091,6 +1508,9 @@
             document.removeEventListener('pointerdown', onOutsidePointerDown, true);
             window.removeEventListener('scroll', syncOverlay, true);
             window.removeEventListener('resize', syncOverlay, { passive: true });
+            if (classPopover.parentNode) {
+                classPopover.parentNode.removeChild(classPopover);
+            }
             if (overlay.parentNode) {
                 overlay.parentNode.removeChild(overlay);
             }

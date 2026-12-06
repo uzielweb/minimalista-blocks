@@ -5,12 +5,12 @@
         <description>Universal content block builder, reusable layout manager, and pure Bootstrap 5.3 preset kit for Joomla 6+.</description>
         <element>pkg_minimalistablocks</element>
         <type>package</type>
-        <version>0.0.7</version>
+        <version>0.0.8</version>
         <client>site</client>
         <downloads>
-            <downloadurl type="full" format="zip">https://github.com/uzielweb/minimalista-blocks/releases/download/v0.0.7/pkg_minimalistablocks-0.0.7.zip</downloadurl>
+            <downloadurl type="full" format="zip">https://github.com/uzielweb/minimalista-blocks/releases/download/v0.0.8/pkg_minimalistablocks-0.0.8.zip</downloadurl>
         </downloads>
-        <sha256>56ef69e8592c1297b6baf616adc5809894db4aefd7b679d0e027d0ec7026e8b0</sha256>
+        <sha256>630a083732491dc779ed18ffe7b44b3399e83385008fdb52d219855abae00a5b</sha256>
         <tags>
             <tag>stable</tag>
         </tags>
