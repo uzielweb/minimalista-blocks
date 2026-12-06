@@ -167,8 +167,9 @@ final class BlockRenderer
         array $animCfg,
         string $innerHtml
     ): array {
-        $tag = \in_array($layoutCfg['wrapper'] ?? 'section', ['section', 'aside', 'div'], true)
-            ? (string) $layoutCfg['wrapper']
+        $rawWrapper = (string) ($layoutCfg['wrapper'] ?? 'section');
+        $tag        = \in_array($rawWrapper, ['section', 'aside', 'div', 'article'], true)
+            ? $rawWrapper
             : 'section';
 
         $classes = ['mblock-section', 'mblock-type-' . $type];

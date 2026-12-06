@@ -16,7 +16,7 @@
         <field
             name="html_code"
             type="editor"
-            editor="codemirror|tinymce|none"
+            editor="tinymce|jce|codemirror|none"
             buttons="true"
             label="COM_MINIMALISTABLOCKS_BOOTSTRAP_HTML_LABEL"
             description="COM_MINIMALISTABLOCKS_BOOTSTRAP_HTML_DESC"
@@ -44,6 +44,21 @@
             extension="com_minimalistablocks"
             layout="joomla.form.field.list-fancy-select"
             label="JCATEGORY"
+        />
+        <field
+            name="thumbnail"
+            type="media"
+            directory="minimalista_blocks"
+            label="COM_MINIMALISTABLOCKS_FIELD_THUMBNAIL"
+            description="COM_MINIMALISTABLOCKS_FIELD_THUMBNAIL_DESC"
+        />
+        <field
+            name="description"
+            type="textarea"
+            rows="3"
+            label="COM_MINIMALISTABLOCKS_FIELD_DESCRIPTION"
+            description="COM_MINIMALISTABLOCKS_FIELD_DESCRIPTION_DESC"
+            filter="safehtml"
         />
         <field
             name="published"

@@ -14,6 +14,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Form\FormField;
 use Joomla\CMS\Language\Text;
 use Uzielweb\Library\MinimalistaBlocks\Helper\ConfigHelper;
+use Uzielweb\Library\MinimalistaBlocks\Helper\ThumbnailHelper;
 use Uzielweb\Library\MinimalistaBlocks\Registry\BlockRegistry;
 
 \defined('_JEXEC') or die;
@@ -47,6 +48,15 @@ class BlockbuilderField extends FormField
 
         $catalog = BlockRegistry::getBlocks();
         self::registerJsStrings($catalog);
+
+        foreach ($catalog as $type => &$def) {
+            $labelKey          = (string) ($def['label'] ?? $type);
+            $descKey           = $labelKey . '_DESC';
+            $descText          = Text::_($descKey);
+            $def['description'] = $descText !== $descKey ? $descText : '';
+            $def['thumbnail']   = ThumbnailHelper::render((string) $type);
+        }
+        unset($def);
 
         $rawValue = \is_string($this->value) ? $this->value : json_encode($this->value ?: [], \JSON_UNESCAPED_UNICODE);
         if (!\is_string($rawValue) || trim($rawValue) === '' || $rawValue === 'null') {

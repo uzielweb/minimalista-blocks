@@ -268,10 +268,12 @@ final class MinimalistaBlocks extends CMSPlugin implements SubscriberInterface
                 }
 
                 $block = [
-                    'uid'    => 'mb_sc_' . substr(md5($matches[0]), 0, 8),
-                    'type'   => $type,
-                    'data'   => $attrs,
-                    'layout' => [
+                    'uid'       => 'mb_sc_' . substr(md5($matches[0]), 0, 8),
+                    'type'      => $type,
+                    'data'      => $attrs,
+                    'animation' => [],
+                    'layout'    => [
+                        'wrapper'        => 'section',
                         'pure_bootstrap' => str_starts_with($type, 'bs_') ? '1' : '0',
                     ],
                 ];

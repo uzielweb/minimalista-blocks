@@ -4,81 +4,138 @@
   const STRINGS = {
     pt: {
       nav_features: 'Recursos',
-      nav_catalog: 'Catálogo (84)',
+      nav_starters: 'Layouts (20)',
+      nav_catalog: 'Blocos (84)',
       nav_install: 'Instalação',
-      nav_download: 'Baixar v0.0.12',
+      nav_download: 'Baixar v0.0.13',
       hero_title: 'Construa páginas Bootstrap 5.3 direto no editor do Joomla, sem peso extra.',
-      hero_subtitle: 'Edição visual inline de linhas, colunas e componentes Bootstrap 5.3 no TinyMCE, gerenciador de layouts reutilizáveis, 30 presets HTML puros e 54 blocos em Joomla Layouts sobrescrevíveis — zero page builders proprietários.',
+      hero_subtitle: 'Edite linhas, colunas, carrosséis, abas e botões visualmente dentro do TinyMCE, comece com 20 layouts prontos compartilháveis em JSON com miniatura e acesse 84 blocos e presets puros — sem page builders pesados.',
       hero_cta_download: 'Baixar Pacote (.zip)',
       hero_cta_github: 'Ver no GitHub',
-      demo_hint: 'Experimente redimensionar as colunas como no editor:',
-      demo_slider: 'Proporção cooperativa (1 a 11)',
-      feat_heading: 'Tudo o que você precisa para criar no Joomla nativo',
+      sim_header: 'Simulação real do editor TinyMCE',
+      sim_tab_grid: 'Grid Visual',
+      sim_tab_inspector: 'Inspetor CSS',
+      sim_tab_components: 'Abas / Slides',
+      sim_grid_hint: 'Arraste a divisória vertical entre as colunas ou clique nos atalhos acima:',
+      sim_col_left: 'Área Principal',
+      sim_col_left_txt: 'Conteúdo editável direto no TinyMCE.',
+      sim_col_right: 'Chamada Lateral',
+      sim_sample_btn: 'Saiba mais',
+      sim_insp_hint: 'Clique nas classes para ver a substituição inteligente (sem classes conflitantes):',
+      sim_comp_hint: 'Alterne estilos e itens de componentes Bootstrap 5.3 ao vivo dentro do editor:',
+      feat_heading: 'Tudo o que você precisa no Joomla nativo',
       feat_lead: 'Compatível com Minimalista, Cassiopeia e qualquer template Bootstrap 5.3.',
       feat1_title: 'Grid Visual Inline no TinyMCE',
-      feat1_desc: 'Alças ultraminimalistas nos cantos e meios ao passar o mouse: crie linhas, divida colunas, reordene com arrastar e soltar e redimensione de 1 a 12 colunas em tempo real com Ctrl+Z nativo.',
-      feat2_title: 'Inspetor Universal de Classes Bootstrap',
-      feat2_desc: 'Edite classes CSS em linhas, colunas, seções e qualquer elemento interno com 6 abas por ícone, autocompletar instantâneo e substituição inteligente de classes conflitantes.',
-      feat3_title: 'Estúdio de Componentes Bootstrap 5.3',
-      feat3_desc: 'Configure ao vivo no editor Carrosséis (slides, legenda, autoplay), Abas/Pills, Acordeões, List Groups, Cards, Botões, Alertas, Tabelas, Barras de Progresso, Modais, Offcanvas, Imagens, Ratio e Menus.',
-      feat4_title: '54 Joomla Layouts + Modal Guiada',
-      feat4_desc: 'Modal com miniaturas SVG e descrições claras para leigos, reunindo 30 presets Bootstrap 5.3 puros, layouts reutilizáveis e 54 blocos em Joomla Layouts 100% sobrescrevíveis no seu template.',
-      cat_heading: 'Catálogo Completo (30 Presets + 54 Joomla Layouts)',
-      cat_lead: 'Filtre por tipo ou pesquise para explorar cada recurso incluído no pacote.',
+      feat1_desc: 'Alças discretas ao passar o mouse: crie linhas, divida colunas, reordene com arrastar e soltar e redimensione de 1 a 12 colunas em tempo real com Ctrl+Z nativo.',
+      feat2_title: 'Inspetor de Classes & Estúdio de Componentes',
+      feat2_desc: 'Edite classes Bootstrap sem conflitos e configure ao vivo Carrosséis, Abas/Pills, Acordeões, List Groups, Cards, Botões, Alertas, Tabelas, Modais e Offcanvas.',
+      feat3_title: '20 Layouts Prontos + Exportação em JSON',
+      feat3_desc: 'Inclui 10 seções modulares e 10 páginas completas prontas para personalizar, com miniatura visual personalizada e exportador/importador em JSON para compartilhar entre sites.',
+      feat4_title: '84 Recursos com Miniaturas para Leigos',
+      feat4_desc: 'Modal visual com miniaturas SVG e descrições claras reunindo 30 presets Bootstrap 5.3 puros e 54 blocos dinâmicos (mapas e vídeos LGPD, galerias, preços, gráficos e formulários).',
+      start_heading: '20 Layouts Prontos (10 Seções + 10 Páginas Completas)',
+      start_lead: 'Já instalados com o componente — personalize no editor, adicione miniatura e exporte em JSON.',
+      start_all: 'Todos (20)',
+      start_sec: 'Seções (10)',
+      start_page: 'Páginas Completas (10)',
+      type_section: 'Seção Modular',
+      type_page: 'Página Completa',
+      cat_heading: 'Catálogo Completo (30 Presets + 54 Blocos)',
+      cat_lead: 'Filtre por tipo ou pesquise para explorar cada componente e bloco incluído no pacote.',
       cat_all: 'Todos (84)',
       cat_presets: 'Bootstrap Puro (30)',
-      cat_layouts: 'Joomla Layouts (54)',
+      cat_blocks: 'Blocos de Conteúdo (54)',
       search_ph: 'Buscar preset ou bloco...',
       inst_title: 'Instalação Rápida no Joomla 5 / 6',
-      inst_step1: 'Baixe o arquivo pkg_minimalistablocks-0.0.12.zip na página oficial de Releases no GitHub.',
+      inst_step1: 'Baixe o arquivo pkg_minimalistablocks-0.0.13.zip na página oficial de Releases no GitHub.',
       inst_step2: 'No painel do Joomla, acesse Sistema -> Instalar -> Extensões e envie o pacote .zip.',
-      inst_step3: 'Abra qualquer artigo no TinyMCE e use a barra Grade Bootstrap / + Bootstrap ou o botão Minimalista Blocks.',
-      inst_step4: 'Atualizações futuras aparecem automaticamente pelo servidor nativo via update.xml.',
-      tech_title: 'Arquitetura Limpa & Override',
-      tech_override: 'Sobrescreva qualquer um dos 54 Joomla Layouts diretamente no seu template sem perder alterações em atualizações:',
+      inst_step3: 'Abra qualquer artigo no TinyMCE ou acesse Componentes -> Minimalista Blocks -> Layouts Reutilizáveis.',
+      inst_step4: 'Atualizações futuras aparecem automaticamente no Joomla Updater via update.xml.',
+      tech_title: 'Arquitetura Limpa & Personalização',
+      tech_override: 'Personalize a renderização de qualquer bloco no seu próprio template (Template Override):',
       tech_update: 'URL do servidor de atualização (update.xml):',
       type_preset: 'Bootstrap 5.3 Puro',
-      type_layout: 'Joomla Layout'
+      type_block: 'Bloco de Conteúdo'
     },
     en: {
       nav_features: 'Features',
-      nav_catalog: 'Catalog (84)',
+      nav_starters: 'Layouts (20)',
+      nav_catalog: 'Blocks (84)',
       nav_install: 'Install',
-      nav_download: 'Download v0.0.12',
+      nav_download: 'Download v0.0.13',
       hero_title: 'Build Bootstrap 5.3 pages straight inside the Joomla editor, with zero bloat.',
-      hero_subtitle: 'Inline visual row, column, and Bootstrap 5.3 component editing in TinyMCE, reusable layouts manager, 30 pure HTML presets, and 54 overridable Joomla Layout blocks — without proprietary page builders.',
+      hero_subtitle: 'Visually edit Bootstrap 5.3 rows, columns, carousels, tabs, and buttons inside TinyMCE, start with 20 ready-to-use JSON-shareable layouts with thumbnails, and browse 84 pure presets and blocks.',
       hero_cta_download: 'Download Package (.zip)',
       hero_cta_github: 'View on GitHub',
-      demo_hint: 'Try resizing columns interactively just like in the editor:',
-      demo_slider: 'Cooperative grid split (1 to 11)',
+      sim_header: 'Live TinyMCE visual editor simulation',
+      sim_tab_grid: 'Visual Grid',
+      sim_tab_inspector: 'Class Inspector',
+      sim_tab_components: 'Tabs / Slides',
+      sim_grid_hint: 'Drag the vertical divider between columns or click a preset above:',
+      sim_col_left: 'Main Area',
+      sim_col_left_txt: 'Directly editable inside TinyMCE.',
+      sim_col_right: 'Sidebar Callout',
+      sim_sample_btn: 'Learn more',
+      sim_insp_hint: 'Click utility classes to preview smart replacement without conflicting classes:',
+      sim_comp_hint: 'Switch Bootstrap 5.3 component items and styles live inside the editor:',
       feat_heading: 'Everything you need inside native Joomla',
       feat_lead: 'Works seamlessly with Minimalista, Cassiopeia, and any Bootstrap 5.3 template.',
       feat1_title: 'Inline Visual TinyMCE Grid',
-      feat1_desc: 'Ultra-minimal hover handles on corners and edges: add rows, split columns, drag-and-drop reorder, and drag-resize across 1–12 columns in real time with native Ctrl+Z undo.',
-      feat2_title: 'Universal Bootstrap Class Inspector',
-      feat2_desc: 'Edit CSS classes on rows, columns, sections, and any inner element with 6 icon tabs, live autocomplete, and automatic replacement of mutually exclusive utility classes.',
-      feat3_title: 'Live Bootstrap 5.3 Component Studio',
-      feat3_desc: 'Configure Carousels, Tabs/Pills, Accordions, List Groups, Cards, Buttons, Alerts, Tables, Progress Bars, Modals, Offcanvas, Images, Ratio, Dropdowns, Breadcrumbs, and Pagination right inside TinyMCE.',
-      feat4_title: '54 Joomla Layouts + Guided Modal',
-      feat4_desc: 'Theme-adaptive SVG wireframe thumbnails and jargon-free descriptions covering 30 pure Bootstrap 5.3 HTML presets, saved reusable layouts, and 54 overridable Joomla Layout blocks.',
-      cat_heading: 'Full Catalog (30 Presets + 54 Joomla Layouts)',
-      cat_lead: 'Filter by type or search to inspect every block and preset included in the package.',
+      feat1_desc: 'Subtle hover handles: add rows, split columns, drag-and-drop reorder, and drag-resize across 1–12 columns in real time with native Ctrl+Z undo.',
+      feat2_title: 'Class Inspector & Component Studio',
+      feat2_desc: 'Apply conflict-free Bootstrap utility classes and configure Carousels, Tabs/Pills, Accordions, List Groups, Cards, Buttons, Alerts, Tables, Modals, and Offcanvas live.',
+      feat3_title: '20 Ready Layouts + Shareable JSON Export',
+      feat3_desc: 'Includes 10 modular sections and 10 complete pages out of the box, custom visual thumbnails, and single/batch JSON export & import to share designs across sites.',
+      feat4_title: '84 Guided Resources with Thumbnails',
+      feat4_desc: 'Clear SVG wireframe thumbnails and plain-language descriptions across 30 pure Bootstrap 5.3 HTML presets and 54 content blocks (GDPR maps/videos, galleries, pricing, forms, charts).',
+      start_heading: '20 Starter Layouts (10 Sections + 10 Full Pages)',
+      start_lead: 'Installed with the component — customize in the editor, attach a thumbnail, and export as JSON.',
+      start_all: 'All (20)',
+      start_sec: 'Sections (10)',
+      start_page: 'Full Pages (10)',
+      type_section: 'Modular Section',
+      type_page: 'Full Page',
+      cat_heading: 'Full Catalog (30 Presets + 54 Blocks)',
+      cat_lead: 'Filter by kind or search to explore every Bootstrap preset and content block included.',
       cat_all: 'All (84)',
       cat_presets: 'Pure Bootstrap (30)',
-      cat_layouts: 'Joomla Layouts (54)',
+      cat_blocks: 'Content Blocks (54)',
       search_ph: 'Search preset or block...',
       inst_title: 'Quick Install on Joomla 5 / 6',
-      inst_step1: 'Download pkg_minimalistablocks-0.0.12.zip from the official GitHub Releases page.',
+      inst_step1: 'Download pkg_minimalistablocks-0.0.13.zip from the official GitHub Releases page.',
       inst_step2: 'In Joomla Admin, go to System -> Install -> Extensions and upload the .zip package.',
-      inst_step3: 'Open any article in TinyMCE and use the Bootstrap Grid / + Bootstrap bar or the Minimalista Blocks modal button.',
+      inst_step3: 'Open any article in TinyMCE or go to Components -> Minimalista Blocks -> Reusable Layouts.',
       inst_step4: 'Future releases appear automatically inside Joomla Updater via update.xml.',
       tech_title: 'Clean Architecture & Overrides',
-      tech_override: 'Override any of the 54 Joomla Layouts safely inside your active template:',
+      tech_override: 'Customize any block HTML markup cleanly in your active template (Template Override):',
       tech_update: 'Update server URL (update.xml):',
       type_preset: 'Pure Bootstrap 5.3',
-      type_layout: 'Joomla Layout'
+      type_block: 'Content Block'
     }
   };
+
+  const STARTERS = [
+    ['section', 'Hero Split com Imagem', 'Hero Split with Image', 'Abertura em 2 colunas com chamada e botões.', '2-column opening banner with CTA buttons.'],
+    ['section', 'Grade de 3 Diferenciais', '3-Column Feature Grid', 'Três cards com ícones e resumos objetivos.', 'Three equal cards with icons and highlights.'],
+    ['section', 'Tabela de Planos e Preços', '3-Tier Pricing Table', 'Comparativo em 3 níveis com plano destaque.', 'Three pricing plans with highlighted tier.'],
+    ['section', 'Depoimentos de Clientes', 'Client Testimonials', 'Avaliações com estrelas e cargos em 3 cards.', 'Social-proof quote cards with star ratings.'],
+    ['section', 'Perguntas Frequentes (FAQ)', 'FAQ Accordion', 'Acordeão expansível Bootstrap 5.3 nativo.', 'Expandable Bootstrap 5.3 question panels.'],
+    ['section', 'Faixa de Indicadores (KPIs)', 'KPI & Numbers Strip', 'Números de impacto e métricas da empresa.', 'Four bold metric highlights side by side.'],
+    ['section', 'Equipe e Liderança', 'Team & Leadership (4 Cols)', 'Perfis da equipe em 4 colunas responsivas.', 'Four-column team profile showcase.'],
+    ['section', 'Banner de Chamada (CTA)', 'Call-to-Action Banner', 'Faixa de conversão com botões contrastantes.', 'Conversion banner with clear action buttons.'],
+    ['section', 'Processo em 4 Etapas', '4-Step Process', 'Etapas numeradas do diagnóstico à entrega.', 'Numbered step-by-step workflow cards.'],
+    ['section', 'Contato & Formulário', 'Contact Details Split', 'Canais de atendimento ao lado do formulário.', 'Contact details paired with inquiry card.'],
+    ['page', 'Corporativa / Empresa', 'Corporate & Business', 'Hero, KPIs, serviços, depoimentos e CTA.', 'Hero, KPIs, features, quotes, and CTA.'],
+    ['page', 'Landing Page Produto / SaaS', 'Product & SaaS Landing', 'Conversão completa com planos e FAQ.', 'Product pitch with workflow, pricing, FAQ.'],
+    ['page', 'Institucional / Sobre Nós', 'Institutional & About', 'Missão, visão, valores, equipe e contato.', 'Mission, vision, values, team, and contact.'],
+    ['page', 'Agência & Portfólio', 'Creative Agency & Portfolio', 'Cases em destaque, processo e depoimentos.', 'Featured projects, workflow, and reviews.'],
+    ['page', 'Evento / Conferência', 'Event & Conference', 'Programação por dia, palestrantes e ingressos.', 'Schedule, speakers, ticket tiers, FAQ.'],
+    ['page', 'Restaurante & Cardápio', 'Restaurant & Menu', 'Apresentação, cardápio em duas colunas e reserva.', 'Dining story, two-column menu, booking CTA.'],
+    ['page', 'Clínica & Saúde', 'Medical Clinic & Health', 'Horários, especialidades, corpo clínico e contato.', 'Hours, medical specialties, doctors, CTA.'],
+    ['page', 'Curso Online / Educação', 'Online Course & Education', 'Grade curricular em acordeão, planos e alunos.', 'Curriculum modules accordion, pricing, CTA.'],
+    ['page', 'Imobiliária / Empreendimento', 'Real Estate & Property', 'Tipologias em destaque, números e corretor.', 'Unit floorplans, KPIs, and broker contact.'],
+    ['page', 'Portal Editorial / Blog', 'Editorial Hub & Portal', 'Matéria principal, editorias laterais e newsletter.', 'Lead story, category sidebar, newsletter.']
+  ];
 
   const PRESETS = [
     ['Grid 2 Colunas (6+6)', 'Equal 2-Column Grid (6+6)', 'Divide em 2 metades iguais.', 'Two equal halves side by side.'],
@@ -113,7 +170,7 @@
     ['Tabela & Citação', 'Responsive Table & Quote', 'Tabela zebrada + citação com autor.', 'Striped table plus blockquote.']
   ];
 
-  const LAYOUTS = [
+  const BLOCKS = [
     ['slideshow', 'Slideshow Hero', 'Banner grande rotativo no topo.'],
     ['video', 'Vídeo (LGPD)', 'YouTube/Vimeo com consentimento de privacidade.'],
     ['image', 'Imagem Otimizada', 'WebP responsivo com legenda opcional.'],
@@ -151,8 +208,8 @@
     ['events', 'Lista de Eventos', 'Agenda de datas e horários.'],
     ['articles', 'Artigos Dinâmicos', 'Lista automática de artigos do Joomla.'],
     ['social', 'Links Sociais', 'Botões das redes sociais.'],
-    ['bs_grid', 'Bootstrap 5: Grid', 'Grid nativo puro via Joomla Layout.'],
-    ['bs_row', 'Bootstrap 5: Linha e Colunas', 'Linha e colunas visuais via Joomla Layout.'],
+    ['bs_grid', 'Bootstrap 5: Grid', 'Grid responsivo configurável.'],
+    ['bs_row', 'Bootstrap 5: Linha e Colunas', 'Linha e colunas visuais de 1 a 12.'],
     ['bs_alert', 'Bootstrap 5: Alerta', 'Alerta nativo puro.'],
     ['bs_cards', 'Bootstrap 5: Cards', 'Grade de cards pura.'],
     ['bs_accordion', 'Bootstrap 5: Acordeão', 'Acordeão nativo puro.'],
@@ -170,17 +227,71 @@
     ['bs_raw', 'Bootstrap 5: HTML Livre', 'HTML Bootstrap 5.3 livre.']
   ];
 
+  const PILL_DEMOS = {
+    pt: [
+      ['Carrossel Nativo Bootstrap 5.3', 'Adicione ou remova slides, edite legendas e ative transição automática direto no editor.'],
+      ['Abas e Pílulas (Nav Tabs / Pills)', 'Alterne entre Nav Tabs e Nav Pills, adicione guias e edite painéis em tempo real.'],
+      ['Acordeões, List Groups e Cards', 'Controle estado aberto/fechado, badges coloridos, cabeçalhos e rodapés com um clique.']
+    ],
+    en: [
+      ['Native Bootstrap 5.3 Carousel', 'Add or remove slides, edit captions, and toggle autoplay right inside TinyMCE.'],
+      ['Nav Tabs & Nav Pills', 'Switch between Tabs and Pills, manage tab panes, and rename labels live.'],
+      ['Accordions, List Groups & Cards', 'Toggle open items, update badges, and configure card footers with zero HTML typing.']
+    ]
+  };
+
   let currentLang = 'pt';
   let currentFilter = 'all';
+  let currentStarterFilter = 'all';
 
   const gridEl = document.getElementById('mbCatalogGrid');
+  const starterGridEl = document.getElementById('mbStarterGrid');
   const searchEl = document.getElementById('mbCatalogSearch');
-  const rangeEl = document.getElementById('mbHeroRange');
-  const colA = document.getElementById('mbHeroColA');
-  const colB = document.getElementById('mbHeroColB');
-  const spanEl = document.getElementById('mbHeroSpan');
-  const lblA = document.getElementById('mbHeroLabelA');
-  const lblB = document.getElementById('mbHeroLabelB');
+
+  function renderStarters() {
+    if (!starterGridEl) {
+      return;
+    }
+    const dict = STRINGS[currentLang];
+    while (starterGridEl.firstChild) {
+      starterGridEl.removeChild(starterGridEl.firstChild);
+    }
+
+    STARTERS.forEach(function (st) {
+      const kind = st[0];
+      if (currentStarterFilter !== 'all' && kind !== currentStarterFilter) {
+        return;
+      }
+      const title = currentLang === 'pt' ? st[1] : st[2];
+      const desc = currentLang === 'pt' ? st[3] : st[4];
+
+      const col = document.createElement('div');
+      col.className = 'col';
+      const card = document.createElement('div');
+      card.className = 'card h-100';
+      const body = document.createElement('div');
+      body.className = 'card-body d-flex flex-column';
+
+      const badge = document.createElement('span');
+      badge.className = 'badge rounded-pill mb-cat-badge align-self-start mb-2 ' + (kind === 'page' ? 'text-bg-primary' : 'text-bg-secondary');
+      badge.textContent = kind === 'page' ? dict.type_page : dict.type_section;
+
+      const h3 = document.createElement('h3');
+      h3.className = 'h6 fw-bold mb-1';
+      h3.textContent = title;
+
+      const p = document.createElement('p');
+      p.className = 'small text-body-secondary mb-0';
+      p.textContent = desc;
+
+      body.appendChild(badge);
+      body.appendChild(h3);
+      body.appendChild(p);
+      card.appendChild(body);
+      col.appendChild(card);
+      starterGridEl.appendChild(col);
+    });
+  }
 
   function renderCatalog() {
     if (!gridEl) {
@@ -197,9 +308,9 @@
         items.push({ kind: 'preset', title: title, desc: desc, code: 'HTML Bootstrap 5.3' });
       });
     }
-    if (currentFilter === 'all' || currentFilter === 'layout') {
-      LAYOUTS.forEach(function (l) {
-        items.push({ kind: 'layout', title: l[1], desc: l[2], code: 'type="' + l[0] + '"' });
+    if (currentFilter === 'all' || currentFilter === 'block') {
+      BLOCKS.forEach(function (b) {
+        items.push({ kind: 'block', title: b[1], desc: b[2], code: 'type="' + b[0] + '"' });
       });
     }
 
@@ -224,7 +335,7 @@
       top.className = 'd-flex justify-content-between align-items-center mb-2';
       const badge = document.createElement('span');
       badge.className = 'badge rounded-pill mb-cat-badge ' + (item.kind === 'preset' ? 'text-bg-primary' : 'text-bg-secondary');
-      badge.textContent = item.kind === 'preset' ? dict.type_preset : dict.type_layout;
+      badge.textContent = item.kind === 'preset' ? dict.type_preset : dict.type_block;
       const code = document.createElement('span');
       code.className = 'small font-monospace text-body-secondary';
       code.textContent = item.code;
@@ -264,12 +375,150 @@
     document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
       b.classList.toggle('active', b.getAttribute('data-lang-btn') === currentLang);
     });
+    renderStarters();
     renderCatalog();
+    updatePillDemo(activePillIdx);
   }
+
+  // Interactive TinyMCE Visual Grid Simulator (border drag resize)
+  const simRow = document.getElementById('mbSimRow');
+  const simSplitter = document.getElementById('mbSimSplitter');
+  const simChipA = document.getElementById('mbSimChipA');
+  const simChipB = document.getElementById('mbSimChipB');
+  const simExtraC = document.getElementById('mbSimColC');
+
+  function setSimSplit(a, b, extra) {
+    if (!simRow || !simChipA || !simChipB) {
+      return;
+    }
+    simRow.style.setProperty('--col-a', a + 'fr');
+    simRow.style.setProperty('--col-b', b + 'fr');
+    simChipA.textContent = 'col-md-' + a;
+    simChipB.textContent = 'col-md-' + b;
+    if (simExtraC) {
+      simExtraC.hidden = !extra;
+    }
+  }
+
+  if (simSplitter && simRow) {
+    let dragging = false;
+    simSplitter.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      dragging = true;
+      simSplitter.setPointerCapture(e.pointerId);
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!dragging) {
+        return;
+      }
+      const rect = simRow.getBoundingClientRect();
+      if (rect.width <= 0) {
+        return;
+      }
+      const ratio = Math.max(0.18, Math.min(0.82, (e.clientX - rect.left) / rect.width));
+      const a = Math.max(2, Math.min(10, Math.round(ratio * 12)));
+      setSimSplit(a, 12 - a, false);
+    });
+    window.addEventListener('pointerup', function () {
+      dragging = false;
+    });
+  }
+
+  document.querySelectorAll('[data-sim-preset]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const parts = (btn.getAttribute('data-sim-preset') || '6,6').split(',').map(Number);
+      setSimSplit(parts[0] || 6, parts[1] || 6, parts.length > 2);
+      switchSimTab('grid');
+    });
+  });
+
+  function switchSimTab(name) {
+    document.querySelectorAll('[data-sim-tab]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-sim-tab') === name);
+    });
+    document.querySelectorAll('[data-sim-pane]').forEach(function (p) {
+      p.hidden = p.getAttribute('data-sim-pane') !== name;
+    });
+  }
+
+  document.querySelectorAll('[data-sim-tab]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      switchSimTab(btn.getAttribute('data-sim-tab'));
+    });
+  });
+
+  // Inspector Simulator with mutual exclusion groups
+  const inspState = { variant: 'btn-primary', radius: '', size: '' };
+  const inspPreview = document.getElementById('mbSimInspPreview');
+  const inspOut = document.getElementById('mbSimClassOutput');
+  const targetBtn = document.getElementById('mbSimTargetBtn');
+
+  function updateInspPreview() {
+    const classes = ['btn', inspState.variant, inspState.radius, inspState.size].filter(Boolean).join(' ');
+    if (inspPreview) {
+      inspPreview.className = classes;
+    }
+    if (targetBtn) {
+      targetBtn.className = classes + (inspState.size ? '' : ' btn-sm');
+    }
+    if (inspOut) {
+      inspOut.textContent = classes;
+    }
+    document.querySelectorAll('[data-mb-sim-chip]').forEach(function (chip) {
+      const grp = chip.getAttribute('data-mb-sim-group');
+      const val = chip.getAttribute('data-mb-sim-chip');
+      chip.classList.toggle('active', inspState[grp] === val);
+    });
+  }
+
+  document.querySelectorAll('[data-mb-sim-chip]').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      const grp = chip.getAttribute('data-mb-sim-group');
+      const val = chip.getAttribute('data-mb-sim-chip');
+      if (grp === 'variant') {
+        inspState[grp] = val;
+      } else {
+        inspState[grp] = inspState[grp] === val ? '' : val;
+      }
+      updateInspPreview();
+    });
+  });
+
+  // Pill/Carousel Component Simulator
+  let activePillIdx = 0;
+  function updatePillDemo(idx) {
+    activePillIdx = idx;
+    const list = PILL_DEMOS[currentLang];
+    const titleEl = document.getElementById('mbSimPillTitle');
+    const descEl = document.getElementById('mbSimPillDesc');
+    if (titleEl && descEl && list[idx]) {
+      titleEl.textContent = list[idx][0];
+      descEl.textContent = list[idx][1];
+    }
+    document.querySelectorAll('[data-sim-pill]').forEach(function (p) {
+      p.classList.toggle('active', Number(p.getAttribute('data-sim-pill')) === idx);
+    });
+  }
+
+  document.querySelectorAll('[data-sim-pill]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      updatePillDemo(Number(btn.getAttribute('data-sim-pill')) || 0);
+    });
+  });
 
   document.querySelectorAll('[data-lang-btn]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       applyLanguage(btn.getAttribute('data-lang-btn'));
+    });
+  });
+
+  document.querySelectorAll('[data-starter-filter]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      currentStarterFilter = btn.getAttribute('data-starter-filter') || 'all';
+      document.querySelectorAll('[data-starter-filter]').forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+      renderStarters();
     });
   });
 
@@ -292,18 +541,6 @@
     themeBtn.addEventListener('click', function () {
       const cur = document.documentElement.getAttribute('data-bs-theme') || 'dark';
       document.documentElement.setAttribute('data-bs-theme', cur === 'dark' ? 'light' : 'dark');
-    });
-  }
-
-  if (rangeEl && colA && colB && spanEl && lblA && lblB) {
-    rangeEl.addEventListener('input', function () {
-      const a = parseInt(rangeEl.value, 10) || 7;
-      const b = 12 - a;
-      colA.className = 'col-' + a;
-      colB.className = 'col-' + b;
-      spanEl.textContent = String(a);
-      lblA.textContent = 'col-md-' + a;
-      lblB.textContent = 'col-md-' + b;
     });
   }
 

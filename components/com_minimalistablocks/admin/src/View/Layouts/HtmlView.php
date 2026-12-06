@@ -11,8 +11,10 @@ declare(strict_types=1);
 namespace Uzielweb\Component\MinimalistaBlocks\Administrator\View\Layouts;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
+use Joomla\CMS\Session\Session;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 
 \defined('_JEXEC') or die;
@@ -30,6 +32,7 @@ class HtmlView extends BaseHtmlView
 
     public function display($tpl = null): void
     {
+        HTMLHelper::_('bootstrap.collapse', '#mbImportJsonCard');
         $wa = $this->getDocument()->getWebAssetManager();
         if (is_file(JPATH_ROOT . '/media/pkg_minimalistablocks/joomla.asset.json')) {
             $wa->getRegistry()->addRegistryFile('media/pkg_minimalistablocks/joomla.asset.json');
@@ -65,6 +68,21 @@ class HtmlView extends BaseHtmlView
         }
 
         $bar = $this->getDocument()->getToolbar();
+        if ($user->authorise('core.manage', 'com_minimalistablocks')) {
+            $bar->standardButton('export-json', 'COM_MINIMALISTABLOCKS_EXPORT_JSON')
+                ->task('layouts.export')
+                ->icon('fa-solid fa-file-export')
+                ->listCheck(false);
+        }
+        if ($user->authorise('core.create', 'com_minimalistablocks')) {
+            $bar->linkButton('import-json', 'COM_MINIMALISTABLOCKS_IMPORT_JSON_BTN')
+                ->url('#mbImportJsonCard')
+                ->icon('fa-solid fa-file-import')
+                ->attributes(['data-bs-toggle' => 'collapse', 'role' => 'button', 'aria-controls' => 'mbImportJsonCard']);
+            $bar->linkButton('install-starters', 'COM_MINIMALISTABLOCKS_INSTALL_STARTERS')
+                ->url('index.php?option=com_minimalistablocks&task=layouts.installStarters&' . Session::getFormToken() . '=1')
+                ->icon('fa-solid fa-wand-magic-sparkles');
+        }
         $bar->linkButton('categories', 'COM_MINIMALISTABLOCKS_MENU_CATEGORIES')
             ->url('index.php?option=com_categories&extension=com_minimalistablocks')
             ->icon('fa-solid fa-folder-open');

@@ -53,9 +53,10 @@ class LayoutsModel extends ListModel
         $search = trim((string) $this->getState('filter.search', ''));
         if ($search !== '') {
             $like = '%' . $search . '%';
-            $query->where('(' . $db->quoteName('a.title') . ' LIKE :s1 OR ' . $db->quoteName('a.alias') . ' LIKE :s2)')
+            $query->where('(' . $db->quoteName('a.title') . ' LIKE :s1 OR ' . $db->quoteName('a.alias') . ' LIKE :s2 OR ' . $db->quoteName('a.description') . ' LIKE :s3)')
                 ->bind(':s1', $like, ParameterType::STRING)
-                ->bind(':s2', $like, ParameterType::STRING);
+                ->bind(':s2', $like, ParameterType::STRING)
+                ->bind(':s3', $like, ParameterType::STRING);
         }
 
         $categoryId = $this->getState('filter.category_id', '');

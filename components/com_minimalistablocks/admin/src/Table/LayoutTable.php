@@ -58,6 +58,10 @@ class LayoutTable extends Table
         if ($this->html_code === null) {
             $this->html_code = '';
         }
+        if ($this->description === null) {
+            $this->description = '';
+        }
+        $this->thumbnail = trim((string) ($this->thumbnail ?? ''));
 
         return true;
     }

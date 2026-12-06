@@ -46,3 +46,84 @@
   font-size: 0.72rem;
   font-weight: 600;
 }
+
+/* Interactive TinyMCE + Visual Editor Simulator */
+.mb-sim-quickbar {
+  background-color: var(--bs-tertiary-bg);
+}
+
+.mb-sim-row {
+  display: grid;
+  grid-template-columns: minmax(0, var(--col-a, 7fr)) 14px minmax(0, var(--col-b, 5fr));
+  align-items: stretch;
+  gap: 0;
+  user-select: none;
+}
+
+.mb-sim-col {
+  position: relative;
+  border: 1px dashed var(--bs-border-color);
+  border-radius: 6px;
+  padding: 1.4rem 0.85rem 0.9rem;
+  background-color: var(--bs-tertiary-bg);
+  min-width: 0;
+}
+
+.mb-sim-col-chip {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.45rem;
+  font-size: 0.7rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  background-color: var(--bs-primary);
+  color: #ffffff;
+}
+
+.mb-sim-splitter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.mb-sim-splitter-grip {
+  width: 4px;
+  height: 36px;
+  border-radius: 4px;
+  background-color: var(--bs-primary);
+  opacity: 0.65;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.mb-sim-splitter:hover .mb-sim-splitter-grip {
+  opacity: 1;
+  transform: scaleX(1.25);
+}
+
+.mb-sim-popover {
+  background-color: #111827;
+  color: #e5e7eb;
+  border: 1px solid #374151;
+}
+
+.mb-chip {
+  font-size: 0.72rem;
+  font-family: var(--bs-font-monospace);
+  padding: 0.18rem 0.45rem;
+  background-color: #1f2937;
+  color: #d1d5db;
+  border: 1px solid #4b5563;
+}
+
+.mb-chip:hover {
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+
+.mb-chip.active {
+  background-color: #3b82f6;
+  border-color: #60a5fa;
+  color: #ffffff;
+}

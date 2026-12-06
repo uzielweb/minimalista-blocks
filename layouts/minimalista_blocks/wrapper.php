@@ -11,7 +11,8 @@ declare(strict_types=1);
 \defined('_JEXEC') or die;
 
 /** @var array $displayData */
-$tag          = (string) ($displayData['tag'] ?? 'section');
+$rawTag       = (string) ($displayData['tag'] ?? 'section');
+$tag          = \in_array($rawTag, ['section', 'aside', 'div', 'article'], true) ? $rawTag : 'section';
 $classes      = (string) ($displayData['classes'] ?? 'mblock-section');
 $innerClasses = (string) ($displayData['innerClasses'] ?? 'container mblock-inner');
 $attrs        = \is_array($displayData['attrs'] ?? null) ? $displayData['attrs'] : [];

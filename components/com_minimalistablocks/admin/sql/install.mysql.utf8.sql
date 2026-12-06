@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS `#__mblocks_layouts` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `title` VARCHAR(255) NOT NULL,
     `alias` VARCHAR(255) NOT NULL,
+    `description` TEXT NULL,
+    `thumbnail` VARCHAR(512) NOT NULL DEFAULT '',
     `catid` INT UNSIGNED NOT NULL DEFAULT 0,
     `category` VARCHAR(100) NOT NULL DEFAULT 'general',
     `mode` VARCHAR(32) NOT NULL DEFAULT 'blocks',

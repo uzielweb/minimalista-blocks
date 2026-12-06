@@ -586,6 +586,9 @@
       pendingTargetList = targetArray;
       pendingAfterInsert = afterCallback;
       if (pickerEl) {
+        if (pickerEl.parentElement !== document.body) {
+          document.body.appendChild(pickerEl);
+        }
         pickerEl.hidden = false;
         renderPicker(pickerSearch?.value || '');
         pickerSearch?.focus();
@@ -1012,15 +1015,30 @@
         }
         const labelText = t(def.label || type);
         const catText = t(def.categoryLabel || def.category || '');
-        if (q && !labelText.toLowerCase().includes(q) && !type.toLowerCase().includes(q) && !catText.toLowerCase().includes(q)) {
+        const descText = (def.description || '').trim();
+        const hay = `${labelText} ${catText} ${descText} ${type}`.toLowerCase();
+        if (q && !hay.includes(q)) {
           return;
         }
-        const item = createEl('button', { type: 'button', className: 'mb-picker-item' }, [
+        const thumbBox = createEl('div', { className: 'mb-picker-thumb' });
+        if (def.thumbnail) {
+          thumbBox.innerHTML = def.thumbnail;
+        } else {
+          thumbBox.appendChild(createEl('i', { className: `${def.icon || 'fa-solid fa-cube'} fa-2x text-primary`, 'aria-hidden': 'true' }));
+        }
+        const bodyChildren = [
+          createEl('small', { className: 'text-muted', text: catText }),
           createEl('div', { className: 'd-flex align-items-center gap-2 fw-semibold' }, [
             createEl('i', { className: `${def.icon || 'fa-solid fa-cube'} text-primary`, 'aria-hidden': 'true' }),
             createEl('span', { text: labelText })
-          ]),
-          createEl('small', { className: 'text-muted', text: catText })
+          ])
+        ];
+        if (descText) {
+          bodyChildren.push(createEl('p', { className: 'mb-picker-desc', text: descText }));
+        }
+        const item = createEl('button', { type: 'button', className: 'mb-picker-item' }, [
+          thumbBox,
+          createEl('div', { className: 'mb-picker-body' }, bodyChildren)
         ]);
         item.addEventListener('click', () => {
           const fresh = defaultBlockData(type);
@@ -1081,6 +1099,12 @@
 
     root.querySelector('[data-mb-picker-close]')?.addEventListener('click', () => {
       if (pickerEl) {
+        pickerEl.hidden = true;
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && pickerEl && !pickerEl.hidden) {
         pickerEl.hidden = true;
       }
     });

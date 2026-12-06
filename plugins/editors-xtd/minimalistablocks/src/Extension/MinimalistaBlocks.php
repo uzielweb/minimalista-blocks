@@ -16,6 +16,7 @@ use Joomla\CMS\Event\Editor\EditorButtonsSetupEvent;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Session\Session;
+use Joomla\CMS\Uri\Uri;
 use Joomla\Event\SubscriberInterface;
 use Uzielweb\Library\MinimalistaBlocks\Helper\ConfigHelper;
 use Uzielweb\Library\MinimalistaBlocks\Helper\ThumbnailHelper;
@@ -162,14 +163,31 @@ final class MinimalistaBlocks extends CMSPlugin implements SubscriberInterface
         if ($layouts === []) {
             $out .= '<div class="alert alert-info">' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_NO_LAYOUTS'), \ENT_QUOTES, 'UTF-8') . '</div>';
         } else {
-            $out .= '<div class="row row-cols-1 row-cols-md-2 g-3">';
+            $out .= '<div class="row row-cols-1 row-cols-md-3 g-3">';
             foreach ($layouts as $lay) {
-                $haystack  = htmlspecialchars((string) $lay->title . ' ' . (string) $lay->category . ' ' . (string) $lay->alias, \ENT_QUOTES, 'UTF-8');
+                $desc      = trim((string) ($lay->description ?? ''));
+                $catName   = trim((string) ($lay->category_title ?? $lay->category ?? ''));
+                $haystack  = htmlspecialchars((string) $lay->title . ' ' . $desc . ' ' . $catName . ' ' . (string) $lay->alias, \ENT_QUOTES, 'UTF-8');
                 $shortcode = '{mblock_layout id="' . (int) $lay->id . '"}';
+                $rawThumb  = trim((string) ($lay->thumbnail ?? ''));
+                $cleanThumb = $rawThumb !== '' ? explode('#', $rawThumb)[0] : '';
+                if ($cleanThumb !== '' && is_file(JPATH_ROOT . '/' . ltrim($cleanThumb, '/'))) {
+                    $thumbHtml = '<img class="mb-xtd-layout-img" src="' . htmlspecialchars(Uri::root(true) . '/' . ltrim($cleanThumb, '/'), \ENT_QUOTES, 'UTF-8') . '" alt="' . htmlspecialchars((string) $lay->title, \ENT_QUOTES, 'UTF-8') . '" loading="lazy">';
+                } else {
+                    $thumbHtml = ThumbnailHelper::render(($lay->mode ?? 'blocks') === 'bootstrap' ? 'bs_grid' : 'bs_row');
+                }
                 $out      .= '<div class="col" data-mb-xtd-card="' . $haystack . '">';
-                $out      .= '<div class="card h-100"><div class="card-body d-flex flex-column gap-2">';
-                $out      .= '<h2 class="h6 mb-0">' . htmlspecialchars((string) $lay->title, \ENT_QUOTES, 'UTF-8') . '</h2>';
-                $out      .= '<div class="d-flex flex-wrap gap-2 mt-auto">';
+                $out      .= '<div class="card h-100 mb-xtd-card">';
+                $out      .= '<div class="mb-xtd-thumb">' . $thumbHtml . '</div>';
+                $out      .= '<div class="card-body d-flex flex-column gap-2">';
+                if ($catName !== '') {
+                    $out .= '<div class="small text-muted">' . htmlspecialchars($catName, \ENT_QUOTES, 'UTF-8') . '</div>';
+                }
+                $out      .= '<h2 class="h6 card-title mb-0">' . htmlspecialchars((string) $lay->title, \ENT_QUOTES, 'UTF-8') . '</h2>';
+                if ($desc !== '') {
+                    $out .= '<p class="mb-xtd-desc small text-body-secondary mb-1">' . htmlspecialchars($desc, \ENT_QUOTES, 'UTF-8') . '</p>';
+                }
+                $out      .= '<div class="d-flex flex-wrap gap-2 mt-auto pt-2">';
                 $out      .= '<button type="button" class="btn btn-sm btn-primary" data-mb-insert-snippet="" data-mb-raw-snippet="' . htmlspecialchars($shortcode, \ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars(Text::_('PLG_EDITORSXTD_MINIMALISTABLOCKS_INSERT_DYNAMIC'), \ENT_QUOTES, 'UTF-8') . '</button>';
                 if (($lay->mode ?? 'blocks') === 'bootstrap' && trim((string) ($lay->html_code ?? '')) !== '') {
                     $tplId = 'mb-tpl-lay-' . (int) $lay->id;

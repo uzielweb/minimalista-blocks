@@ -35,8 +35,9 @@ class Pkg_MinimalistablocksInstallerScript extends InstallerScript
         try {
             $db = Factory::getContainer()->get(DatabaseInterface::class);
             $this->ensureTables($db);
-            $this->ensureCatIdColumn($db);
+            $this->ensureLayoutColumns($db);
             $this->ensureDefaultCategory($db);
+            $this->installStarterLayouts($db);
 
             if (\in_array($type, ['install', 'discover_install'], true)) {
                 $this->enablePlugins($db);
@@ -65,6 +66,8 @@ class Pkg_MinimalistablocksInstallerScript extends InstallerScript
             . '`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,'
             . '`title` VARCHAR(255) NOT NULL,'
             . '`alias` VARCHAR(255) NOT NULL,'
+            . '`description` TEXT NULL,'
+            . '`thumbnail` VARCHAR(512) NOT NULL DEFAULT \'\','
             . '`catid` INT UNSIGNED NOT NULL DEFAULT 0,'
             . '`category` VARCHAR(100) NOT NULL DEFAULT \'general\','
             . '`mode` VARCHAR(32) NOT NULL DEFAULT \'blocks\','
@@ -93,15 +96,41 @@ class Pkg_MinimalistablocksInstallerScript extends InstallerScript
         }
     }
 
-    private function ensureCatIdColumn(DatabaseInterface $db): void
+    private function ensureLayoutColumns(DatabaseInterface $db): void
     {
         $cols = $db->getTableColumns('#__mblocks_layouts', false);
+        if (!isset($cols['description'])) {
+            $db->setQuery(
+                'ALTER TABLE ' . $db->quoteName('#__mblocks_layouts')
+                . ' ADD COLUMN `description` TEXT NULL AFTER `alias`'
+            )->execute();
+        }
+        if (!isset($cols['thumbnail'])) {
+            $db->setQuery(
+                'ALTER TABLE ' . $db->quoteName('#__mblocks_layouts')
+                . ' ADD COLUMN `thumbnail` VARCHAR(512) NOT NULL DEFAULT \'\' AFTER `description`'
+            )->execute();
+        }
         if (!isset($cols['catid'])) {
             $db->setQuery(
                 'ALTER TABLE ' . $db->quoteName('#__mblocks_layouts')
-                . ' ADD COLUMN `catid` INT UNSIGNED NOT NULL DEFAULT 0 AFTER `alias`,'
+                . ' ADD COLUMN `catid` INT UNSIGNED NOT NULL DEFAULT 0 AFTER `thumbnail`,'
                 . ' ADD KEY `idx_mblocks_layout_cat` (`catid`)'
             )->execute();
+        }
+    }
+
+    private function installStarterLayouts(DatabaseInterface $db): void
+    {
+        $class = \Uzielweb\Library\MinimalistaBlocks\Helper\StarterLayoutsHelper::class;
+        if (!class_exists($class)) {
+            $helperFile = JPATH_LIBRARIES . '/minimalistablocks/src/Helper/StarterLayoutsHelper.php';
+            if (is_file($helperFile)) {
+                require_once $helperFile;
+            }
+        }
+        if (class_exists($class)) {
+            $class::installDefaults($db);
         }
     }
 

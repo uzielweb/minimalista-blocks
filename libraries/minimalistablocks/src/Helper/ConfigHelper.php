@@ -165,6 +165,8 @@ final class ConfigHelper
                     $db->quoteName('a.id'),
                     $db->quoteName('a.title'),
                     $db->quoteName('a.alias'),
+                    $db->quoteName('a.description'),
+                    $db->quoteName('a.thumbnail'),
                     $db->quoteName('a.catid'),
                     $db->quoteName('c.title', 'category_title'),
                     $db->quoteName('a.category'),
@@ -191,7 +193,7 @@ final class ConfigHelper
         try {
             $db    = Factory::getContainer()->get(DatabaseInterface::class);
             $query = $db->getQuery(true)
-                ->select(['id', 'title', 'alias', 'category', 'mode', 'blocks_json', 'html_code'])
+                ->select(['id', 'title', 'alias', 'description', 'thumbnail', 'category', 'mode', 'blocks_json', 'html_code'])
                 ->from($db->quoteName('#__mblocks_layouts'))
                 ->where($db->quoteName('published') . ' = 1');
 

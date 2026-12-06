@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Minimalista Blocks — Construtor Visual Bootstrap 5.3 &amp; Joomla Layouts para Joomla 5/6</title>
-  <meta name="description" content="Construtor visual inline Bootstrap 5.3 no TinyMCE, gerenciador de layouts reutilizáveis, 54 blocos em Joomla Layouts e 30 presets Bootstrap 5.3 puros para Joomla 5/6.">
+  <title>Minimalista Blocks — Construtor Visual Bootstrap 5.3 para Joomla 5 e 6</title>
+  <meta name="description" content="Edite linhas, colunas e componentes Bootstrap 5.3 direto no TinyMCE do Joomla, com 20 layouts prontos exportáveis em JSON, 30 presets puros e 54 blocos de conteúdo.">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css" crossorigin="anonymous">
   <link rel="stylesheet" href="styles.css">
@@ -18,7 +18,7 @@
             <i class="fa-solid fa-cubes" aria-hidden="true"></i>
           </span>
           <span>Minimalista Blocks</span>
-          <span class="badge text-bg-primary rounded-pill fw-semibold">v0.0.12</span>
+          <span class="badge text-bg-primary rounded-pill fw-semibold">v0.0.13</span>
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mbNav" aria-controls="mbNav" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
@@ -26,7 +26,8 @@
         <div class="collapse navbar-collapse" id="mbNav">
           <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
             <li class="nav-item"><a class="nav-link" href="#features" data-i18n="nav_features">Recursos</a></li>
-            <li class="nav-item"><a class="nav-link" href="#catalog" data-i18n="nav_catalog">Catálogo (84)</a></li>
+            <li class="nav-item"><a class="nav-link" href="#starters" data-i18n="nav_starters">Layouts (20)</a></li>
+            <li class="nav-item"><a class="nav-link" href="#catalog" data-i18n="nav_catalog">Blocos (84)</a></li>
             <li class="nav-item"><a class="nav-link" href="#install" data-i18n="nav_install">Instalação</a></li>
           </ul>
           <div class="d-flex align-items-center gap-2">
@@ -39,7 +40,7 @@
             </button>
             <a class="btn btn-sm btn-primary" href="https://github.com/uzielweb/minimalista-blocks/releases/latest" target="_blank" rel="noopener noreferrer">
               <i class="fa-solid fa-download me-1" aria-hidden="true"></i>
-              <span data-i18n="nav_download">Baixar v0.0.12</span>
+              <span data-i18n="nav_download">Baixar v0.0.13</span>
             </a>
           </div>
         </div>
@@ -49,9 +50,9 @@
 
   <main id="top">
     <section class="py-5 border-bottom mb-hero">
-      <div class="container py-lg-4">
-        <div class="row align-items-center g-5">
-          <div class="col-lg-7">
+      <div class="container py-lg-3">
+        <div class="row align-items-center g-4 g-lg-5">
+          <div class="col-lg-6">
             <div class="d-flex flex-wrap gap-2 mb-3">
               <span class="badge rounded-pill text-bg-secondary"><i class="fa-brands fa-joomla me-1" aria-hidden="true"></i>Joomla 5 / 6</span>
               <span class="badge rounded-pill text-bg-secondary"><i class="fa-brands fa-php me-1" aria-hidden="true"></i>PHP 8.3+</span>
@@ -63,7 +64,7 @@
               Construa páginas Bootstrap 5.3 direto no editor do Joomla, sem peso extra.
             </h1>
             <p class="lead text-body-secondary mb-4" data-i18n="hero_subtitle">
-              Edição visual inline de linhas, colunas e componentes Bootstrap 5.3 no TinyMCE, gerenciador de layouts reutilizáveis, 30 presets HTML puros e 54 blocos em Joomla Layouts sobrescrevíveis — zero page builders proprietários.
+              Edite linhas, colunas, carrosséis, abas e botões visualmente dentro do TinyMCE, comece com 20 layouts prontos compartilháveis em JSON com miniatura e acesse 84 blocos e presets puros — sem page builders pesados.
             </p>
             <div class="d-flex flex-wrap gap-2">
               <a class="btn btn-primary btn-lg" href="https://github.com/uzielweb/minimalista-blocks/releases/latest" target="_blank" rel="noopener noreferrer">
@@ -76,35 +77,90 @@
               </a>
             </div>
           </div>
-          <div class="col-lg-5">
-            <div class="card shadow-sm mb-demo-card">
-              <div class="card-header d-flex align-items-center justify-content-between py-2">
-                <span class="small font-monospace text-body-secondary">TinyMCE + Minimalista Studio</span>
-                <span class="badge text-bg-primary font-monospace">col-md-<span id="mbHeroSpan">7</span></span>
+
+          <div class="col-lg-6">
+            <div class="card shadow-sm mb-studio-sim">
+              <div class="card-header py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <span class="small fw-semibold">
+                  <i class="fa-brands fa-joomla text-primary me-1" aria-hidden="true"></i>
+                  <span data-i18n="sim_header">Simulação real do editor TinyMCE</span>
+                </span>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Simulator modes">
+                  <button type="button" class="btn btn-outline-primary active" data-sim-tab="grid" data-i18n="sim_tab_grid">Grid Visual</button>
+                  <button type="button" class="btn btn-outline-primary" data-sim-tab="inspector" data-i18n="sim_tab_inspector">Inspetor CSS</button>
+                  <button type="button" class="btn btn-outline-primary" data-sim-tab="components" data-i18n="sim_tab_components">Abas / Slides</button>
+                </div>
               </div>
+
+              <!-- Quickbar faithful to editor-visual.js -->
+              <div class="px-3 py-2 border-bottom mb-sim-quickbar d-flex flex-wrap align-items-center gap-1">
+                <span class="small text-body-secondary me-1 font-monospace">+ Grade:</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-sim-preset="6,6">6 + 6</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-sim-preset="8,4">8 + 4</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-sim-preset="4,8">4 + 8</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-sim-preset="3,9">3 + 9</button>
+              </div>
+
               <div class="card-body">
-                <p class="small text-body-secondary mb-2" data-i18n="demo_hint">Experimente redimensionar as colunas como no editor:</p>
-                <div class="row g-2 mb-3">
-                  <div class="col-7" id="mbHeroColA">
-                    <div class="p-3 rounded-2 border text-center bg-body-tertiary">
-                      <div class="small fw-semibold">Col A</div>
-                      <div class="small font-monospace text-primary" id="mbHeroLabelA">col-md-7</div>
+                <!-- Mode 1: Interactive border-drag column grid -->
+                <div data-sim-pane="grid">
+                  <p class="small text-body-secondary mb-2" data-i18n="sim_grid_hint">Arraste a divisória vertical entre as colunas ou clique nos atalhos acima:</p>
+                  <div class="mb-sim-row" id="mbSimRow">
+                    <div class="mb-sim-col" id="mbSimColA" style="--span: 7;">
+                      <div class="mb-sim-col-chip font-monospace" id="mbSimChipA">col-md-7</div>
+                      <div class="fw-semibold small mb-1" data-i18n="sim_col_left">Área Principal</div>
+                      <div class="small text-body-secondary" data-i18n="sim_col_left_txt">Conteúdo editável direto no TinyMCE.</div>
                     </div>
-                  </div>
-                  <div class="col-5" id="mbHeroColB">
-                    <div class="p-3 rounded-2 border text-center bg-body-tertiary">
-                      <div class="small fw-semibold">Col B</div>
-                      <div class="small font-monospace text-body-secondary" id="mbHeroLabelB">col-md-5</div>
+                    <div class="mb-sim-splitter" id="mbSimSplitter" role="separator" aria-orientation="vertical" title="Drag to resize">
+                      <span class="mb-sim-splitter-grip"></span>
+                    </div>
+                    <div class="mb-sim-col" id="mbSimColB" style="--span: 5;">
+                      <div class="mb-sim-col-chip font-monospace" id="mbSimChipB">col-md-5</div>
+                      <div class="fw-semibold small mb-2" data-i18n="sim_col_right">Chamada Lateral</div>
+                      <span class="btn btn-sm btn-primary" id="mbSimTargetBtn" data-i18n="sim_sample_btn">Saiba mais</span>
                     </div>
                   </div>
                 </div>
-                <label class="form-label small text-body-secondary mb-1" for="mbHeroRange" data-i18n="demo_slider">Proporção cooperativa (1 a 11)</label>
-                <input type="range" class="form-range" id="mbHeroRange" min="2" max="10" value="7">
-                <div class="mt-2 pt-2 border-top d-flex flex-wrap gap-1 font-monospace small">
-                  <span class="badge text-bg-dark">row.g-4</span>
-                  <span class="badge text-bg-dark">rounded-3</span>
-                  <span class="badge text-bg-dark">shadow-sm</span>
-                  <span class="badge text-bg-primary">HTML Bootstrap 5.3</span>
+
+                <!-- Mode 2: Faithful Dark Class Inspector Popover with mutual exclusion -->
+                <div data-sim-pane="inspector" hidden>
+                  <p class="small text-body-secondary mb-2" data-i18n="sim_insp_hint">Clique nas classes para ver a substituição inteligente (sem classes conflitantes):</p>
+                  <div class="p-3 border rounded-2 bg-body-tertiary text-center mb-3">
+                    <a href="#preview" class="btn btn-primary" id="mbSimInspPreview" data-i18n="sim_sample_btn">Saiba mais</a>
+                    <div class="small font-monospace text-body-secondary mt-2" id="mbSimClassOutput">btn btn-primary</div>
+                  </div>
+                  <div class="mb-sim-popover p-2 rounded-2">
+                    <div class="d-flex flex-wrap gap-1 mb-2 pb-2 border-bottom border-secondary-subtle small">
+                      <span class="badge text-bg-primary"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span>
+                      <span class="badge text-bg-secondary"><i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i></span>
+                      <span class="badge text-bg-secondary"><i class="fa-solid fa-palette" aria-hidden="true"></i></span>
+                      <span class="badge text-bg-secondary"><i class="fa-regular fa-square" aria-hidden="true"></i></span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-1">
+                      <button type="button" class="btn btn-xs mb-chip active" data-mb-sim-chip="btn-primary" data-mb-sim-group="variant">btn-primary</button>
+                      <button type="button" class="btn btn-xs mb-chip" data-mb-sim-chip="btn-success" data-mb-sim-group="variant">btn-success</button>
+                      <button type="button" class="btn btn-xs mb-chip" data-mb-sim-chip="btn-danger" data-mb-sim-group="variant">btn-danger</button>
+                      <button type="button" class="btn btn-xs mb-chip" data-mb-sim-chip="btn-outline-light" data-mb-sim-group="variant">btn-outline-light</button>
+                      <button type="button" class="btn btn-xs mb-chip" data-mb-sim-chip="rounded-pill" data-mb-sim-group="radius">rounded-pill</button>
+                      <button type="button" class="btn btn-xs mb-chip" data-mb-sim-chip="rounded-0" data-mb-sim-group="radius">rounded-0</button>
+                      <button type="button" class="btn btn-xs mb-chip" data-mb-sim-chip="btn-lg" data-mb-sim-group="size">btn-lg</button>
+                      <button type="button" class="btn btn-xs mb-chip" data-mb-sim-chip="btn-sm" data-mb-sim-group="size">btn-sm</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Mode 3: Component Studio Tabs/Carousel live preview -->
+                <div data-sim-pane="components" hidden>
+                  <p class="small text-body-secondary mb-2" data-i18n="sim_comp_hint">Alterne estilos e itens de componentes Bootstrap 5.3 ao vivo dentro do editor:</p>
+                  <ul class="nav nav-pills nav-fill mb-3 small" id="mbSimPills">
+                    <li class="nav-item"><button type="button" class="nav-link active" data-sim-pill="0">Slide 1</button></li>
+                    <li class="nav-item"><button type="button" class="nav-link" data-sim-pill="1">Slide 2</button></li>
+                    <li class="nav-item"><button type="button" class="nav-link" data-sim-pill="2">Slide 3</button></li>
+                  </ul>
+                  <div class="p-3 rounded-2 border bg-body-tertiary">
+                    <div class="fw-bold mb-1" id="mbSimPillTitle">Carrossel Nativo Bootstrap 5.3</div>
+                    <p class="small text-body-secondary mb-0" id="mbSimPillDesc">Adicione ou remova slides, edite legendas e ative transição automática direto no Inspetor.</p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -116,7 +172,7 @@
     <section id="features" class="py-5 border-bottom">
       <div class="container">
         <div class="mb-4">
-          <h2 class="h2 fw-bold mb-2" data-i18n="feat_heading">Tudo o que você precisa para criar no Joomla nativo</h2>
+          <h2 class="h2 fw-bold mb-2" data-i18n="feat_heading">Tudo o que você precisa no Joomla nativo</h2>
           <p class="text-body-secondary mb-0" data-i18n="feat_lead">Compatível com Minimalista, Cassiopeia e qualquer template Bootstrap 5.3.</p>
         </div>
         <div class="row row-cols-1 row-cols-md-2 g-4">
@@ -125,34 +181,34 @@
               <div class="card-body">
                 <div class="mb-feature-icon mb-3"><i class="fa-solid fa-table-columns" aria-hidden="true"></i></div>
                 <h3 class="h5 fw-bold" data-i18n="feat1_title">Grid Visual Inline no TinyMCE</h3>
-                <p class="text-body-secondary mb-0" data-i18n="feat1_desc">Alças ultraminimalistas nos cantos e meios ao passar o mouse: crie linhas, divida colunas, reordene com arrastar e soltar e redimensione de 1 a 12 colunas em tempo real com Ctrl+Z nativo.</p>
+                <p class="text-body-secondary mb-0" data-i18n="feat1_desc">Alças discretas ao passar o mouse: crie linhas, divida colunas, reordene com arrastar e soltar e redimensione de 1 a 12 colunas em tempo real com Ctrl+Z nativo.</p>
               </div>
             </div>
           </div>
           <div class="col">
             <div class="card h-100">
               <div class="card-body">
-                <div class="mb-feature-icon mb-3"><i class="fa-solid fa-code" aria-hidden="true"></i></div>
-                <h3 class="h5 fw-bold" data-i18n="feat2_title">Inspetor Universal de Classes Bootstrap</h3>
-                <p class="text-body-secondary mb-0" data-i18n="feat2_desc">Edite classes CSS em linhas, colunas, seções e qualquer elemento interno com 6 abas por ícone, autocompletar instantâneo e substituição inteligente de classes conflitantes.</p>
+                <div class="mb-feature-icon mb-3"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></div>
+                <h3 class="h5 fw-bold" data-i18n="feat2_title">Inspetor de Classes &amp; Estúdio de Componentes</h3>
+                <p class="text-body-secondary mb-0" data-i18n="feat2_desc">Edite classes Bootstrap sem conflitos e configure ao vivo Carrosséis, Abas/Pills, Acordeões, List Groups, Cards, Botões, Alertas, Tabelas, Modais e Offcanvas.</p>
               </div>
             </div>
           </div>
           <div class="col">
             <div class="card h-100">
               <div class="card-body">
-                <div class="mb-feature-icon mb-3"><i class="fa-solid fa-sliders" aria-hidden="true"></i></div>
-                <h3 class="h5 fw-bold" data-i18n="feat3_title">Estúdio de Componentes Bootstrap 5.3</h3>
-                <p class="text-body-secondary mb-0" data-i18n="feat3_desc">Configure ao vivo no editor Carrosséis (slides, legenda, autoplay), Abas/Pills, Acordeões, List Groups, Cards, Botões, Alertas, Tabelas, Barras de Progresso, Modais, Offcanvas, Imagens, Ratio e Menus.</p>
+                <div class="mb-feature-icon mb-3"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i></div>
+                <h3 class="h5 fw-bold" data-i18n="feat3_title">20 Layouts Prontos + Exportação em JSON</h3>
+                <p class="text-body-secondary mb-0" data-i18n="feat3_desc">Inclui 10 seções modulares e 10 páginas completas prontas para personalizar, com miniatura visual personalizada e exportador/importador em JSON para compartilhar entre sites.</p>
               </div>
             </div>
           </div>
           <div class="col">
             <div class="card h-100">
               <div class="card-body">
-                <div class="mb-feature-icon mb-3"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></div>
-                <h3 class="h5 fw-bold" data-i18n="feat4_title">54 Joomla Layouts + Modal Guiada</h3>
-                <p class="text-body-secondary mb-0" data-i18n="feat4_desc">Modal com miniaturas SVG e descrições claras para leigos, reunindo 30 presets Bootstrap 5.3 puros, layouts reutilizáveis e 54 blocos em Joomla Layouts 100% sobrescrevíveis no seu template.</p>
+                <div class="mb-feature-icon mb-3"><i class="fa-solid fa-cubes" aria-hidden="true"></i></div>
+                <h3 class="h5 fw-bold" data-i18n="feat4_title">84 Recursos com Miniaturas para Leigos</h3>
+                <p class="text-body-secondary mb-0" data-i18n="feat4_desc">Modal visual com miniaturas SVG e descrições claras reunindo 30 presets Bootstrap 5.3 puros e 54 blocos dinâmicos (mapas e vídeos LGPD, galerias, preços, gráficos e formulários).</p>
               </div>
             </div>
           </div>
@@ -160,18 +216,35 @@
       </div>
     </section>
 
+    <section id="starters" class="py-5 border-bottom">
+      <div class="container">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+          <div>
+            <h2 class="h2 fw-bold mb-1" data-i18n="start_heading">20 Layouts Prontos (10 Seções + 10 Páginas Completas)</h2>
+            <p class="text-body-secondary mb-0" data-i18n="start_lead">Já instalados com o componente — personalize no editor, adicione miniatura e exporte em JSON.</p>
+          </div>
+          <div class="btn-group" role="group" aria-label="Starter layout filter">
+            <button type="button" class="btn btn-outline-primary active" data-starter-filter="all" data-i18n="start_all">Todos (20)</button>
+            <button type="button" class="btn btn-outline-primary" data-starter-filter="section" data-i18n="start_sec">Seções (10)</button>
+            <button type="button" class="btn btn-outline-primary" data-starter-filter="page" data-i18n="start_page">Páginas Completas (10)</button>
+          </div>
+        </div>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3" id="mbStarterGrid"></div>
+      </div>
+    </section>
+
     <section id="catalog" class="py-5 border-bottom">
       <div class="container">
         <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
           <div>
-            <h2 class="h2 fw-bold mb-1" data-i18n="cat_heading">Catálogo Completo (30 Presets + 54 Joomla Layouts)</h2>
-            <p class="text-body-secondary mb-0" data-i18n="cat_lead">Filtre por tipo ou pesquise para explorar cada recurso incluído no pacote.</p>
+            <h2 class="h2 fw-bold mb-1" data-i18n="cat_heading">Catálogo Completo (30 Presets + 54 Blocos)</h2>
+            <p class="text-body-secondary mb-0" data-i18n="cat_lead">Filtre por tipo ou pesquise para explorar cada componente e bloco incluído no pacote.</p>
           </div>
           <div class="d-flex flex-wrap gap-2">
             <div class="btn-group" role="group" aria-label="Catalog filter">
               <button type="button" class="btn btn-outline-primary active" data-cat-filter="all" data-i18n="cat_all">Todos (84)</button>
               <button type="button" class="btn btn-outline-primary" data-cat-filter="preset" data-i18n="cat_presets">Bootstrap Puro (30)</button>
-              <button type="button" class="btn btn-outline-primary" data-cat-filter="layout" data-i18n="cat_layouts">Joomla Layouts (54)</button>
+              <button type="button" class="btn btn-outline-primary" data-cat-filter="block" data-i18n="cat_blocks">Blocos de Conteúdo (54)</button>
             </div>
             <input type="search" class="form-control mb-search-box" id="mbCatalogSearch" placeholder="Buscar..." aria-label="Search catalog">
           </div>
@@ -186,17 +259,17 @@
           <div class="col-lg-6">
             <h2 class="h3 fw-bold mb-3" data-i18n="inst_title">Instalação Rápida no Joomla 5 / 6</h2>
             <ol class="list-group list-group-numbered">
-              <li class="list-group-item" data-i18n="inst_step1">Baixe o arquivo pkg_minimalistablocks-0.0.12.zip na página oficial de Releases no GitHub.</li>
+              <li class="list-group-item" data-i18n="inst_step1">Baixe o arquivo pkg_minimalistablocks-0.0.13.zip na página oficial de Releases no GitHub.</li>
               <li class="list-group-item" data-i18n="inst_step2">No painel do Joomla, acesse Sistema -> Instalar -> Extensões e envie o pacote .zip.</li>
-              <li class="list-group-item" data-i18n="inst_step3">Abra qualquer artigo no TinyMCE e use a barra Grade Bootstrap / + Bootstrap ou o botão Minimalista Blocks.</li>
-              <li class="list-group-item" data-i18n="inst_step4">Atualizações futuras aparecem automaticamente pelo servidor nativo via update.xml.</li>
+              <li class="list-group-item" data-i18n="inst_step3">Abra qualquer artigo no TinyMCE ou acesse Componentes -> Minimalista Blocks -> Layouts Reutilizáveis.</li>
+              <li class="list-group-item" data-i18n="inst_step4">Atualizações futuras aparecem automaticamente no Joomla Updater via update.xml.</li>
             </ol>
           </div>
           <div class="col-lg-6">
-            <h2 class="h3 fw-bold mb-3" data-i18n="tech_title">Arquitetura Limpa &amp; Override</h2>
+            <h2 class="h3 fw-bold mb-3" data-i18n="tech_title">Arquitetura Limpa &amp; Personalização</h2>
             <div class="card">
               <div class="card-body">
-                <p class="small text-body-secondary mb-2" data-i18n="tech_override">Sobrescreva qualquer um dos 54 Joomla Layouts diretamente no seu template sem perder alterações em atualizações:</p>
+                <p class="small text-body-secondary mb-2" data-i18n="tech_override">Personalize a renderização de qualquer bloco no seu próprio template (Template Override):</p>
                 <pre class="p-3 rounded-2 mb-3 mb-code-box"><code>templates/&lt;seu-template&gt;/html/layouts/minimalista_blocks/blocks/&lt;tipo&gt;.php</code></pre>
                 <p class="small text-body-secondary mb-2" data-i18n="tech_update">URL do servidor de atualização (update.xml):</p>
                 <pre class="p-3 rounded-2 mb-0 mb-code-box"><code>https://raw.githubusercontent.com/uzielweb/minimalista-blocks/main/update.xml</code></pre>
